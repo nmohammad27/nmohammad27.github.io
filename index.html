@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nur Mohammad · Statistics by example</title>
+<meta name="description" content="Statistics lessons, R examples and research on air quality from Nur Mohammad, M.S. student and student tutor at the University of Dhaka.">
+<link rel="stylesheet" href="style.css">
+<script src="content.js" defer></script><script src="site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#teaching">Skip to teaching materials</a>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><svg viewBox="0 0 42 36" width="41" height="36" aria-hidden="true"><path d="M2 30C14 30 12 5 21 5S28 30 40 30" fill="none" stroke="currentColor" stroke-width="3"/><path d="M2 30H40" stroke="currentColor" stroke-width="1.5"/><circle cx="30" cy="17" r="4" fill="#c3552b"/></svg>Nur Mohammad</a>
+<nav aria-label="Main"><a href="#teaching">Teaching</a><a href="#notes">Notes</a><a href="#research">Research</a><a href="#about">About</a></nav>
+<a class="scholar" href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ&amp;hl=en">Google Scholar →</a>
+</div></header>
+<main class="wrap">
+<section class="hero" aria-label="Statistics lessons and research">
+<div class="intro">
+<div class="kicker"><i></i> University of Dhaka</div>
+<h1>Statistics,<br><em>by example.</em></h1>
+<p>I’m Nur Mohammad, an M.S. student and tutor in applied statistics and data science. Here you’ll find my slides, worked examples and research notes.</p>
+<a class="action" href="#teaching">Explore teaching materials <span>↓</span></a>
+</div>
+<figure id="demo">
+<div class="kicker">Interactive example <span>01</span></div>
+<h2>Can one trip shift the average?</h2>
+<figcaption>Seven students walk to class. Change the last student’s walking time and watch the mean and median.</figcaption>
+<svg viewBox="0 0 420 161" id="chart" aria-hidden="true"></svg>
+<div class="stats" aria-live="polite"><div><i></i>Mean <b id="avg">12 min</b></div><div><i></i>Median <b>10 min</b></div></div>
+<label for="time">Last student’s walk <output id="mins" for="time">30 min</output></label>
+<input id="time" type="range" min="16" max="44" step="1" value="30" aria-describedby="values">
+<span id="values" class="sr">The first six walks take 12, 6, 10, 4, 14 and 8 minutes.</span>
+</figure>
+</section>
+<section class="block" id="teaching">
+<div class="heading"><h2>Teaching materials</h2><span>Slides &amp; practice</span></div>
+<div id="resources"></div>
+<noscript><p><a href="mean-median.pdf">Mean and median worksheet</a> · <a href="dhaka-air-quality.pdf">Air quality slides</a> · <a href="walking-times.R">R script</a></p></noscript>
+</section>
+<section class="block" id="notes">
+<div class="heading"><h2>Short notes</h2><span>Questions from statistics</span></div>
+<div id="articles"></div>
+</section>
+<section class="block" id="research">
+<div class="heading"><h2>Research</h2><span>Selected publication</span></div>
+<article class="paper">
+<div class="kicker">Environmental Pollution &nbsp;·&nbsp; 2026</div>
+<h3>Abrupt Regime Shifts in Dhaka’s Air Pollution: A Bayesian Change-Point Analysis, 2012–2024</h3>
+<p class="by"><strong>Nur Mohammad</strong>, Sifat Sharmin, Md Muhitul Alam and Md Israt Rayhan</p>
+<p>When did air pollution change in Greater Dhaka? We examined six pollutants across five monitoring stations over 146 months. Our analysis separated abrupt changes in long-term trends from seasonal variation.</p>
+<div class="links"><a href="https://doi.org/10.1016/j.envpol.2026.129696">Journal article →</a><a href="dhaka-air-quality.pdf">B.S. project slides →</a><a href="https://icps2026.sust.edu/ICPS_2026_Abstract_Book_FULL_Verified.pdf#page=683">ICPS poster abstract →</a></div>
+</article>
+</section>
+<section class="block" id="about">
+<div class="heading"><h2>About me</h2><span>Nur Mohammad</span></div>
+<div class="bio"><p>I’m pursuing an M.S. in Applied Statistics and Data Science at the University of Dhaka. My thesis focuses on causal inference using targeted maximum likelihood estimation (TMLE).</p>
+<p>I tutor first- and second-year students at the Institute of Applied Statistics and Data Science twice a week. I help students revisit difficult concepts and work through problems step by step.</p></div>
+<div class="links"><a href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ&amp;hl=en">Google Scholar →</a><a href="https://orcid.org/0009-0008-1598-3448">ORCID →</a><a href="https://www.linkedin.com/in/nurmohammad-forhad-605a19324/">LinkedIn →</a></div>
+</section>
+</main>
+<footer><div class="wrap">Nur Mohammad &nbsp; · &nbsp; Dhaka, Bangladesh <a href="#top">Back to top ↑</a></div></footer>
+</body></html>
