@@ -208,6 +208,15 @@ const materials = [
     action: "Open PDF",
   },
   {
+    id: "random-sample-method-of-moments",
+    type: "Statistical Concept",
+    title: "Random Samples and the Method of Moments",
+    description:
+      "Understand random samples, iid observations, statistics and sampling distributions. Then learn population and sample moments, moment matching, and the exponential-distribution estimator through interactive experiments.",
+    url: "concepts/random-sample-method-of-moments.html",
+    action: "Explore concept",
+  },
+  {
     id: "unbiasedness-consistency",
     type: "Statistical Concept",
     context: "Statistical inference · Foundations",
