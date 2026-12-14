@@ -128,6 +128,14 @@ if ($("#profiles")) {
     time.dateTime = item.date;
     if (item.url) p.append(" ", link(item.link, item.url));
     if (item.after) p.append((/^[.,]/.test(item.after) ? "" : " ") + item.after);
+    // Event names link to the institute. The extra link opens the same PDF as Teaching.
+    const deck = item.slidesId && materials.find((entry) => entry.id === item.slidesId);
+    if (deck && deck.url) {
+      const slides = link(item.slidesLabel || "Slides (PDF)", deck.url);
+      slides.setAttribute("aria-label", slides.textContent + " — " + deck.title);
+      slides.className = "text-link";
+      p.append(" ", slides);
+    }
     row.append(time, p);
     $("#news-list").append(row);
   }
@@ -232,7 +240,9 @@ function resource(m) {
   a.className = "text-link";
   a.setAttribute("aria-label", m.action + " — " + m.title);
   if (m.download) a.download = "";
-  row.append(make("span", m.type, "side"), info, a);
+  const side = make("span", m.type, "side");
+  if (m.slideDate) side.append(make("span", m.slideDate));
+  row.append(side, info, a);
   return row;
 }
 function note(n) {

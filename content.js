@@ -15,6 +15,8 @@ const profile = {
 
 // The newest four items appear first on the home page. Leave link and url empty
 // for a news item without a link. Use year-month-day (YYYY-MM-DD) for dates.
+// Optional slidesId connects a news item to a PDF in materials below.
+// Keep the corresponding material id unchanged when editing the slides.
 const news = [
   {
     date: "2026-12-11",
@@ -42,6 +44,14 @@ const news = [
     text: "I ranked first in my B.S. class in Applied Statistics with a CGPA of 3.98/4.00.",
   },
   {
+    date: "2026-08-25",
+    text: "At an",
+    link: "IASDS seminar",
+    url: "https://iasds-du.ac.bd/event/asds-seminar-on-tuesday-25-august-2026/",
+    after: ", Md. Kamruzzaman, Andaleeb Hassan and I presented Paul Holland’s work on causality.",
+    slidesId: "holland-causal-inference",
+  },
+  {
     date: "2026-07-15",
     text: "I started my M.S. in Applied Statistics and Data Science at the University of Dhaka.",
   },
@@ -54,10 +64,12 @@ const news = [
   },
   {
     date: "2024-01-27",
-    text: "My team demonstrated how to present survey results in R at",
-    link: "R-Fest",
-    url: "projects.html#r-fest",
-    after: ".",
+    text: "At",
+    link: "R-Fest 2024",
+    url: "https://iasds-du.ac.bd/news/r-fest-2024-organized-by-batch-28-of-isrt/",
+    after: ", I led a team demonstration of how to build survey tables in R.",
+    slidesId: "rfest-slides",
+    slidesLabel: "Selected slides (PDF)",
   },
 ];
 
@@ -117,7 +129,38 @@ const publications = [
 
 // Add new slides here. The type field creates a filter automatically.
 // Use download:true for scripts. For a PDF use only the filename for url.
+// slideDate is optional. Use the date on the deck or the event date.
 const materials = [
+  {
+    id: "optimization-in-r",
+    type: "Slides",
+    slideDate: "12 Jun 2025",
+    title: "Optimization in R with gradient descent and optim()",
+    description:
+      "A short tutorial for fourth-year students. Fit a regression line by minimizing mean squared error, then compare your gradient descent estimates with those from optim().",
+    url: "optimization-in-r.pdf",
+    action: "Open PDF",
+  },
+  {
+    id: "holland-causal-inference",
+    type: "Slides",
+    slideDate: "25 Aug 2026",
+    title: "Paul Holland’s insights into the fundamental problem of causal inference",
+    description:
+      "I presented sections 5 and 6 of Holland’s “Statistics and Causal Inference” at IASDS. The slides connect Hume’s ideas about causation to the Fisher–Neyman debate on treatment effects.",
+    url: "holland-causal-inference.pdf",
+    action: "Open PDF",
+  },
+  {
+    id: "rfest-slides",
+    type: "Slides",
+    slideDate: "27 Jan 2024",
+    title: "Building statistical tables in R",
+    description:
+      "Selected slides from our R-Fest 2024 team presentation. Turn survey counts into percentages, label groups and format tables with gt, gtExtras and gtsummary.",
+    url: "r-fest.pdf",
+    action: "Open PDF",
+  },
   {
     id: "mean-median",
     type: "Worksheet",
@@ -143,15 +186,6 @@ const materials = [
     description:
       "Course 101. Compare group variation, interpret correlations and explore a salary distribution.",
     url: "course-101.pdf",
-    action: "Open PDF",
-  },
-  {
-    id: "rfest-slides",
-    type: "Slides",
-    title: "Building statistical tables in R",
-    description:
-      "R-Fest. Start with counts, add percentages and format tables using gt, gtExtras and gtsummary.",
-    url: "r-fest.pdf",
     action: "Open PDF",
   },
   {
