@@ -226,64 +226,54 @@ const materials = [
     url: "concepts/unbiasedness-consistency.html",
     action: "Read concept",
   },
-  {
-    id: "p-value-concept",
-    type: "Statistical Concept",
-    context: "Statistical inference · Hypothesis testing",
-    title: "Understanding the P-value: A Story About Extremeness",
-    description:
-        "An intuitive, interactive lesson explaining p-values through two discrete null distributions. Explore why we add probabilities of outcomes at least as extreme as the observed statistic, with interactive charts and step-by-step examples.",
-    url: "concepts/p-value-story.html",
-    action: "Explore concept",
-},
 ];
 
-// Each note has a permanent link, for example notes.html#change-points.
-// Split the text into paragraphs. To remove a related link, delete its line.
+// Notes are displayed on notes.html. IDs are stable URL fragments; keep them unchanged to preserve existing bookmarks.
+// Keep these IDs stable: existing Notes bookmarks use them as URL fragments.
 const notes = [
   {
     id: "change-points",
-    topic: "Time series",
-    title: "Is it a seasonal peak or a change point?",
+    topic: "Statistical inference",
+    title: "What does a p-value actually tell us?",
     paragraphs: [
-      "Suppose a city’s air pollution rises every winter. A high December reading could be part of the familiar seasonal pattern. How would you decide whether something had changed?",
-      "Start by comparing December with the same month in earlier years. Then look at the following months. A sustained shift in the baseline suggests a change in trend. A winter peak that grows or moves from year to year could instead signal a change in seasonality.",
-      "In my B.S. project, I used a Bayesian model called BEAST. It identified three likely changes in the underlying PM₂.₅ trend and none in the seasonal component. Slide 18 shows the two components side by side. The timing of a change alone cannot establish its cause.",
+      "Imagine a fair coin. If you toss it 20 times and observe 15 heads, you may wonder whether that result is unusual. The p-value asks: if the coin really were fair, how often would we obtain a result at least this extreme? For a one-sided test, we count results in the direction specified by the alternative; for a two-sided test, unusually high or unusually low results can both count.",
+      "More generally, a p-value is the probability—assuming the null hypothesis and the statistical model are correct—of observing a test statistic as extreme as, or more extreme than, the one calculated from our sample. It measures how surprising the data would be under the null model; it does not measure the probability that the null hypothesis is true.",
+      "A p-value of 0.03 does not mean there is a 3% probability that the null hypothesis is true, or a 97% probability that the research hypothesis is true. It also does not tell us how large or important an effect is. It says that data this extreme would be relatively unusual under the stated null model and test procedure.",
+      "A small p-value can be evidence against the null hypothesis, but it is not proof. Check the study design, model assumptions, sample size and whether many hypotheses were tested. Interpret the p-value alongside the estimated effect and its confidence interval. Statistical significance and practical importance are different questions."
     ],
-    related: ["See slide 18", "pdfs/dhaka-air-quality.pdf#page=18"],
   },
   {
     id: "percentages",
-    topic: "Survey analysis",
-    title: "Which way should the percentages add up?",
+    topic: "Statistical inference",
+    title: "What does a 95% confidence interval really mean?",
     paragraphs: [
-      "Consider a table with children’s ages in the columns and birth certificate status in the rows. To compare certificate status across ages, divide each count by the total in its age column.",
-      "For practice, suppose 40 of 50 children in one group and 60 of 100 children in another have a certificate. The second group has more certificates, but the first has a higher proportion, 80% compared with 60%.",
-      "A different question needs a different denominator. If you want the ages of children who have a certificate, divide each count in that row by the row total. In survey research, also check whether you need sampling weights before making population estimates.",
+      "Suppose a random sample of students gives an average study time of 4.2 hours per day, with a 95% confidence interval from 3.8 to 4.6 hours. The interval gives us a range of estimates that are reasonably compatible with the sample and the method used. It also reminds us that a sample average is not known with perfect precision.",
+      "The formal frequentist meaning is about the method, not the one interval after it has been calculated. Imagine repeating the same sampling process many times and building a 95% confidence interval each time. If the assumptions are satisfied, about 95% of those intervals would contain the fixed population mean. The population mean does not change from sample to sample; the interval does.",
+      "A wider interval usually means less precision, while a narrower interval means more precision. The width depends on sample size, variability, the chosen confidence level and the sampling design. Larger samples often produce narrower intervals, provided the data collection process remains appropriate.",
+      "A confidence interval does not automatically fix biased sampling or poor measurement. A very narrow interval from an unrepresentative sample can still give a misleading answer. Always ask how the sample was collected and what population the interval is intended to describe."
     ],
-    related: ["See the R-Fest example", "pdfs/r-fest.pdf#page=6"],
   },
   {
     id: "icc",
-    topic: "Applied statistics",
-    title: "What does a small intraclass correlation tell us?",
+    topic: "Sampling and estimation",
+    title: "Standard deviation vs standard error: what is the difference?",
     paragraphs: [
-      "Suppose we group students by whether they joined a program on time or later. Scores may vary both between the two groups and among students in the same group.",
-      "In a simple random-intercept model, the intraclass correlation (ICC) is the between-group variance divided by the total variance. If the between-group variance is 4 and the within-group variance is 96, the ICC is 4 ÷ 100 = 0.04.",
-      "Under that model, 4% of the variation lies between groups. This descriptive comparison cannot establish the causal effect of joining late. With only two groups, estimates of a between-group variance also deserve caution.",
+      "Imagine recording the exam marks of 100 students. The standard deviation describes how spread out the individual students' marks are around their sample mean. It answers: how different are the observations from one another?",
+      "The standard error describes something different: how much an estimate, such as the sample mean, would vary from sample to sample if we repeatedly collected new random samples in the same way. It answers: how precisely have we estimated the population mean?",
+      "For a simple random sample of independent observations, the standard error of the sample mean is SE(mean) = s / √n, where s is the sample standard deviation and n is the sample size. If the sample size becomes four times larger, the standard error is roughly cut in half, even if the spread of individual marks stays about the same.",
+      "Use standard deviation to describe variation among observations. Use standard error to describe the sampling precision of an estimate. The simple formula assumes independent observations; clustered samples, complex surveys and other designs require an appropriate standard-error calculation."
     ],
-    related: ["Read the Course 101 summary", "pdfs/course-101.pdf"],
   },
   {
     id: "outliers",
-    topic: "Descriptive statistics",
-    title: "Why does the median stay at ten?",
+    topic: "Statistical reasoning",
+    title: "Why does correlation not prove causation?",
     paragraphs: [
-      "Six walking times in ascending order are 4, 6, 8, 10, 12 and 14 minutes. Add a seventh time between 16 and 44 minutes. That walk is always the longest, so the fourth value stays at 10.",
-      "The mean uses all seven values. Increasing the longest walk by 14 minutes adds 14 to the total and raises the mean by 14 ÷ 7 = 2 minutes.",
-      "Try a different change. Start with a final walk of 30 minutes and replace the 4-minute walk with a 20-minute walk. The fourth value is now 12. The median changes when a value crosses the middle of the ordered sample.",
+      "Imagine that ice-cream sales and the number of swimming-related accidents both increase during the summer. The two variables are positively associated: when one is high, the other also tends to be high. But it would be unreasonable to conclude that buying ice cream causes swimming accidents.",
+      "A third variable—hot weather—can help explain the pattern. Hot weather encourages people to buy ice cream and also encourages more people to swim. This third variable is called a confounder when it is related to both the exposure and the outcome and distorts their apparent relationship.",
+      "There are other possibilities too. The direction may run the other way (reverse causation), or the association may be coincidental. A correlation coefficient summarises the strength and direction of an association; by itself, it does not tell us which explanation is correct.",
+      "To investigate causation, we need a design and assumptions that support a causal interpretation. Random assignment can help balance confounders in an experiment. In observational studies, researchers need a clear causal question, relevant subject-matter knowledge and suitable methods to address confounding. Simply adding more variables to a model does not automatically prove causation."
     ],
-    related: ["Try the interactive example", "teaching.html#demo"],
   },
   {
     id: "simpsons-paradox",

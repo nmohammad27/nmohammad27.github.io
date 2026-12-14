@@ -23,3 +23,7 @@ Keep full Notes lessons in `notes-concepts/` and their supporting images in `not
 5. Commit the HTML, supporting assets and updated `content.js` together.
 
 The existing `notes.html` and `site.js` already render the Notes list and its related link, so they normally do not need changes for each new lesson. See `notes-concepts/README` for the folder-specific maintenance guide.
+
+### Current short Notes topics
+
+The first four entries in `content.js` are expandable explanations shown directly on `notes.html`: p-values, confidence intervals, standard deviation versus standard error, and correlation versus causation. Simpson's Paradox is also listed there and links to its full lesson at `notes-concepts/simpsons-paradox.html`. The first four entries retain their original IDs so existing Notes bookmarks continue to work.
