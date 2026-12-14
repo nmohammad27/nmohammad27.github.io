@@ -298,4 +298,26 @@ const notes = [
     ],
     related: ["Explore the full interactive lesson", "notes-concepts/simpsons-paradox.html"],
   },
+  
+  {
+    id: "relative-vs-absolute-measurement",
+    topic: "Descriptive statistics",
+    title: "Why can relative measurement be more informative than absolute measurement?",
+    paragraphs: [
+      "Imagine that in 2015 you could buy a chocolate bar for Tk. 1. Today, the same chocolate bar costs Tk. 10. During the same period, suppose the price of gold increased from Tk. 50,000 to Tk. 60,000. Now, which one experienced the greater increase in price? If you look only at the absolute increase, gold seems to have increased much more: Tk. 10,000 compared with just Tk. 9 for chocolate. But is that the complete story?",
+  
+      "Let's look at the relative increase. Chocolate increased by (10 - 1) / 1 × 100 = 900%, whereas gold increased by (60,000 - 50,000) / 50,000 × 100 = 20%. So, although gold increased by a much larger amount of money, the price of chocolate increased much more relative to its original price. The conclusion depends on what we measure: absolute change or percentage change.",
+  
+      "Why does this distinction matter? Because the starting values are very different. A Tk. 1 increase in a product that originally cost Tk. 1 represents a 100% increase. But a Tk. 1 increase in a product that originally cost Tk. 50,000 represents only a 0.002% increase. The same absolute change can have very different meanings depending on the original value. This is why relative measurement is often more informative when comparing proportional changes across products or variables with different starting values. Remember, however, that comparing real purchasing power over time may also require adjusting prices for inflation.",
+  
+      "Consider another example involving public health. Suppose we compare the total number of deaths in India and Bangladesh over one year. If India records more deaths, can we immediately conclude that Bangladesh has better health conditions? Definitely not. India has a much larger population, and the age distributions of the two countries may also differ. A population with more older people may have a higher crude death rate simply because older age groups generally have higher mortality risks.",
+  
+      "To make a fairer comparison, we should consider deaths relative to population size, such as the number of deaths per 100,000 people. However, even crude mortality rates may not be sufficient when populations have different age structures. In that situation, age-standardized mortality rates help us compare countries as if they had the same reference age distribution. This allows us to separate differences related to population age composition from differences in mortality across age groups. Other factors, such as income, healthcare access and disease patterns, may still matter.",
+  
+      "This idea also explains why statisticians sometimes prefer the Coefficient of Variation (CV) over Standard Deviation (SD) when comparing variability across datasets with different means or measurement scales. Standard Deviation measures absolute dispersion in the original units, whereas the Coefficient of Variation measures dispersion relative to the mean. For example, Dataset A has a mean of 50 and an SD of 5, giving a CV of 10%. Dataset B has a mean of 200 and an SD of 10, giving a CV of 5%. Although Dataset B has a larger SD, Dataset A has greater variability relative to its mean.",
+  
+      "The key lesson is that absolute and relative measurements answer different questions. Absolute measurement tells us how much something changes or varies in its original units. Relative measurement tells us how large that change or variation is compared with a reference value or denominator. Relative measurement is not always superior: the appropriate choice depends on the research question, the scale of measurement and the comparison being made. Before comparing two numbers, always ask: Are their starting points, denominators and underlying conditions comparable?"
+    ],
+  },
+
 ];
