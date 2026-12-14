@@ -226,6 +226,16 @@ const materials = [
     url: "concepts/unbiasedness-consistency.html",
     action: "Read concept",
   },
+  {
+    id: "p-value-concept",
+    type: "Statistical Concept",
+    context: "Statistical inference · Hypothesis testing",
+    title: "Understanding the P-value: A Story About Extremeness",
+    description:
+        "An intuitive, interactive lesson explaining p-values through two discrete null distributions. Explore why we add probabilities of outcomes at least as extreme as the observed statistic, with interactive charts and step-by-step examples.",
+    url: "concepts/p-value-story.html",
+    action: "Explore concept",
+},
 ];
 
 // Each note has a permanent link, for example notes.html#change-points.
