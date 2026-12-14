@@ -50,7 +50,7 @@ function link(label, url, symbol) {
 $$("[data-icon]").forEach((el) => el.replaceWith(icon(el.dataset.icon)));
 // Open the web CV from the navigation bar and the About page's Full CV link.
 // Only links marked data-cv-pdf on the CV page should open the download.
-$$('a[data-cv], a.text-link[href="nur-mohammad-cv.pdf"]').forEach((el) => {
+$$('a[data-cv], a.text-link[href="pdfs/nur-mohammad-cv.pdf"]').forEach((el) => {
   el.href = "cv.html";
   if (el.hasAttribute("data-cv")) el.setAttribute("aria-label", "CV – Curriculum vitae");
 });
