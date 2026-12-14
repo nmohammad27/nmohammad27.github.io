@@ -1146,4 +1146,24 @@ summary .icon {
   .note {
     break-inside: avoid;
   }
+  /* Research keyword tags */
+
+.research-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-keywords li {
+  background: var(--tint);
+  color: var(--blue);
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+}
 }
