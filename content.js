@@ -227,6 +227,16 @@ const materials = [
       action: "Explore concept",
   },
   {
+    id: "uniform-distribution-mle",
+    type: "Statistical Concept",
+    context: "Statistical inference · Parameter estimation",
+    title: "Uniform Distribution and Maximum Likelihood Estimation",
+    description:
+      "A story-driven interactive lesson deriving the MLE of the unknown upper endpoint in a Uniform(0, θ) model. Explains the density, indicator function, sample maximum, likelihood curve, and boundary maximum.",
+    url: "concepts/uniform-distribution-mle.html",
+    action: "Explore concept",
+  },
+  {
     id: "unbiasedness-consistency",
     type: "Statistical Concept",
     context: "Statistical inference · Foundations",
