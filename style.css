@@ -1146,6 +1146,7 @@ summary .icon {
   .note {
     break-inside: avoid;
   }
+}
   /* Research keyword tags */
 
 .research-keywords {
@@ -1165,5 +1166,4 @@ summary .icon {
   font-size: 13px;
   font-weight: 550;
   line-height: 1.5;
-}
 }
