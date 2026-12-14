@@ -62,6 +62,13 @@ const news = [
     after: "on Bayesian change-point analysis.",
   },
   {
+    date: "2024-02-05",
+    text: "I delivered a seminar talk on",
+    link: "Data Tracker Table",
+    url: "https://iasds-du.ac.bd/event/applied-statistics-and-data-science-seminar-on-monday-february-5-2024/",
+    after: "at the Applied Statistics and Data Science Seminar, ISRT, University of Dhaka.",
+  },
+  {
     date: "2024-01-27",
     text: "At R-Fest 2024, I led a team presentation on building statistical tables from survey data in R.",
     link: "Event notice",
