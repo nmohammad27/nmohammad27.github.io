@@ -10,6 +10,7 @@ const profile = {
   scholar: "https://scholar.google.com/citations?user=YdhVNH8AAAAJ&hl=en",
   orcid: "https://orcid.org/0009-0008-1598-3448",
   github: "https://github.com/nmohammad27",
+  codeforces: "https://codeforces.com/profile/nurm22r",
   linkedin: "https://www.linkedin.com/in/nurmohammad-forhad-605a19324/",
 };
 
