@@ -217,6 +217,16 @@ const materials = [
     action: "Explore concept",
   },
   {
+      id: "likelihood-function-mle",
+      type: "Statistical Concept",
+      context: "Statistical inference · Parameter estimation",
+      title: "Likelihood Function and Maximum Likelihood Estimation",
+      description:
+          "An intuitive interactive lesson explaining probability versus likelihood, likelihood for independent samples, and the step-by-step derivation of the Bernoulli maximum likelihood estimator.",
+      url: "concepts/likelihood-function-mle.html",
+      action: "Explore concept",
+  },
+  {
     id: "unbiasedness-consistency",
     type: "Statistical Concept",
     context: "Statistical inference · Foundations",
