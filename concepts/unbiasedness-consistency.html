@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Unbiasedness and Consistency of Estimators | Nur Mohammad</title>
     <meta name="author" content="Nur Mohammad" />
-    <meta name="description" content="A student-friendly statistical lesson on unbiasedness, consistency, variance, the sample mean and unbiased sample variance, with proofs and worked examples." />
+    <meta name="description" content="An interactive statistical lesson on unbiasedness, consistency, variance, the sample mean and unbiased sample variance, with intuition labs, simulations, proofs and worked examples." />
     <link rel="icon" type="image/svg+xml" href="../mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/concepts/unbiasedness-consistency.html" />
     <meta property="og:title" content="Unbiasedness and Consistency of Estimators | Nur Mohammad" />
-    <meta property="og:description" content="Learn estimator bias, unbiasedness, consistency, Chebyshev's inequality and the unbiased sample variance." />
+    <meta property="og:description" content="Explore estimator bias, unbiasedness, consistency, Chebyshev's inequality and unbiased sample variance through interactive visual simulations and step-by-step proofs." />
     <meta property="og:image" content="https://nmohammad27.github.io/portrait.webp" />
     <script>
       try {
@@ -24,6 +24,70 @@
     <script src="../content.js" defer></script>
     <script src="../site.js" defer></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  
+    <style>
+
+      .concept-lab-nav { display: flex; position: static; left: auto; width: 100%; height: auto; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin: 20px 0 32px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); box-shadow: none; font-size: 12px; }
+      .concept-lab-nav strong { color: var(--ink); }
+      .concept-lab-nav a { height: auto; font-weight: 650; }
+      .intuition-note { margin: 20px 0; padding: 17px 20px; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 9px; background: var(--soft); }
+      .intuition-note p { margin: 6px 0 0; font-size: 14px; line-height: 1.75; }
+      .intuition-label, .lab-eyebrow, .lab-small-label { display: block; color: var(--blue); font: 700 10px/1.4 var(--ui); letter-spacing: .1em; text-transform: uppercase; }
+      .interactive-lab { margin: 24px 0 28px; padding: 22px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); box-shadow: 0 8px 28px rgba(20, 40, 70, .045); }
+      .lab-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+      .lab-heading h3 { margin: 5px 0 6px; font-size: 24px; }
+      .lab-heading p { max-width: 590px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .lab-number { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--tint); color: var(--blue); font: 700 12px var(--ui); }
+      .lab-control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 15px 0; }
+      .lab-control-row label { min-width: 160px; color: var(--ink); font-size: 13px; font-weight: 650; }
+      .lab-control-row output { color: var(--blue); font-weight: 750; font-variant-numeric: tabular-nums; }
+      .lab-control-row input[type="range"] { flex: 1 1 150px; min-width: 120px; accent-color: var(--blue); }
+      .lab-button, .lab-choice { display: inline-flex; justify-content: center; align-items: center; min-height: 37px; padding: 8px 13px; border: 1px solid var(--blue); border-radius: 7px; background: var(--blue); color: white; font: 650 12px/1.35 var(--ui); transition: transform .15s ease, background .15s ease; }
+      .lab-button:hover, .lab-choice:hover { transform: translateY(-1px); text-decoration: none; }
+      .lab-button-light, .lab-choice { background: var(--bg); color: var(--blue); }
+      .lab-choice.is-active { background: var(--blue); color: white; }
+      .lab-choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+      .population-panel { padding: 13px 15px; border-radius: 8px; background: var(--soft); }
+      .population-panel p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+      .value-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+      .value-chips span { display: inline-grid; place-items: center; min-width: 34px; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+      .sample-result { display: grid; grid-template-columns: 1.2fr .8fr; gap: 15px; align-items: center; margin-top: 13px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 8px; }
+      .estimate-readout { padding-left: 16px; border-left: 1px solid var(--line); }
+      .estimate-readout strong { display: block; margin-top: 3px; color: var(--blue); font: 700 28px var(--serif); font-variant-numeric: tabular-nums; }
+      .lab-muted { display: block; color: var(--muted); font-size: 11px; }
+      .lab-chart { width: 100%; margin: 14px 0 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--soft); }
+      .lab-chart svg { display: block; width: 100%; height: auto; }
+      .lab-chart .chart-axis { stroke: var(--muted); stroke-width: 1; opacity: .7; }
+      .lab-chart .chart-grid { stroke: var(--line); stroke-width: 1; }
+      .lab-chart .chart-label { fill: var(--muted); font: 11px var(--ui); }
+      .lab-chart .chart-title { fill: var(--ink); font: 600 11px var(--ui); }
+      .lab-chart .lab-bar { fill: var(--blue); opacity: .72; }
+      .lab-chart .lab-bar.alt { fill: var(--warm); }
+      .lab-chart .target-line { stroke: var(--warm); stroke-width: 2; stroke-dasharray: 5 4; }
+      .lab-chart .target-band { fill: var(--blue); opacity: .11; }
+      .lab-chart .true-line { stroke: var(--warm); stroke-width: 2; stroke-dasharray: 6 4; }
+      .lab-chart .bar-n { fill: var(--warm); opacity: .82; }
+      .lab-chart .bar-n1 { fill: var(--blue); opacity: .85; }
+      .lab-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+      .lab-stats > div { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; }
+      .lab-stats strong { display: block; margin-top: 4px; color: var(--ink); font: 650 18px var(--ui); font-variant-numeric: tabular-nums; }
+      .lab-stats .lab-small-label { font-size: 9px; }
+      .lab-explanation { margin: 12px 0 0 !important; padding: 12px 14px; border-radius: 8px; background: var(--tint); color: var(--text); font-size: 13px; line-height: 1.65 !important; }
+      .lab-footnote { margin: 9px 0 0 !important; color: var(--muted); font-size: 11px; line-height: 1.6 !important; }
+      @media (max-width: 650px) {
+        .interactive-lab { padding: 15px; margin-inline: -2px; }
+        .lab-heading h3 { font-size: 21px; }
+        .lab-control-row { align-items: stretch; }
+        .lab-control-row label { width: 100%; }
+        .lab-control-row input[type="range"] { flex-basis: 100%; }
+        .sample-result { grid-template-columns: 1fr; }
+        .estimate-readout { padding: 11px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+        .lab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lab-choice-row > * { flex: 1 1 145px; }
+      }
+      @media (prefers-reduced-motion: reduce) { .lab-button, .lab-choice { transition: none; } }
+    </style>
+
   </head>
   <body id="top" data-page="concept" data-root="../">
     <a href="#main" class="skip">Skip to content</a>
@@ -86,6 +150,14 @@
         </div>
       </section>
 
+      <nav class="concept-lab-nav" aria-label="Jump to interactive intuition labs">
+        <strong>Learn by experimenting:</strong>
+        <a href="#lab-estimator">Estimator vs estimate</a>
+        <a href="#lab-unbiasedness">Bias and variance</a>
+        <a href="#lab-consistency">Consistency as n grows</a>
+        <a href="#lab-sample-variance">Why n−1?</a>
+      </nav>
+
       <div class="concept-layout">
         <aside class="concept-toc" aria-label="On this page">
           <h2>On this page</h2>
@@ -131,6 +203,14 @@
               <tr><td>Random variable; capital letters.</td><td>Observed numerical value; lowercase letters.</td></tr></tbody>
             </table></div>
             <div class="concept-example"><h3>Small example</h3><p>Suppose the observed sample is \(4,6,8\). The estimator is the formula \(\bar X=(X_1+X_2+X_3)/3\). After observing the data, the estimate is \(\bar x=(4+6+8)/3=6\).</p></div>
+            <div class="intuition-note"><span class="intuition-label">Think of it this way</span><p>An <strong>estimator is the recipe</strong>; an <strong>estimate is the meal you get from one use of that recipe</strong>. The recipe does not change from sample to sample, but the ingredients do—so the numerical answer can change.</p></div>
+            <div class="interactive-lab" id="lab-estimator" aria-labelledby="lab-estimator-title">
+              <div class="lab-heading"><div><span class="lab-eyebrow">Interactive intuition 1</span><h3 id="lab-estimator-title">Same estimator, different samples</h3><p>We will repeatedly sample from a small population. Watch the formula stay the same while the estimate changes.</p></div><span class="lab-number">01</span></div>
+              <div class="lab-control-row"><label for="estimator-n">Sample size, <em>n</em>: <output id="estimator-n-value">3</output></label><input id="estimator-n" type="range" min="2" max="6" value="3" step="1" /><button class="lab-button" type="button" id="draw-estimator-sample">Draw a new sample</button></div>
+              <div class="population-panel"><span class="lab-small-label">Population values</span><div class="value-chips" id="estimator-population"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span></div><p>The population mean is <strong>7</strong>. Sampling is with replacement, so a value may appear more than once.</p></div>
+              <div class="sample-result" aria-live="polite"><div><span class="lab-small-label">One random sample</span><div class="value-chips" id="estimator-sample-values"></div></div><div class="estimate-readout"><span class="lab-small-label">Observed estimate</span><strong id="estimator-estimate-value">—</strong><span id="estimator-sum" class="lab-muted">Draw a sample to begin.</span></div></div>
+              <p class="lab-explanation" id="estimator-explanation">The rule is always “add the sampled values and divide by <em>n</em>.” The result is the estimate for this particular sample.</p>
+            </div>
           </section>
 
           <section class="concept-section" id="unbiasedness">
@@ -144,6 +224,20 @@
             <div class="concept-note warning"><strong>Important: unbiased does not mean perfect in every sample.</strong><p>A particular estimate can be above or below the true parameter—even quite far away. Unbiasedness describes the estimator's long-run average, not a guarantee for one observed sample.</p></div>
             <h3>Centre and spread are different</h3>
             <p>Unbiasedness describes the centre of the sampling distribution. Variance describes its spread. Two estimators can both be unbiased but have very different variability. A low-variance estimator produces estimates that are more tightly clustered from sample to sample.</p>
+            <div class="intuition-note"><span class="intuition-label">A dartboard intuition</span><p>Imagine the true parameter is the bullseye. If repeated darts average out at the bullseye, the estimator is unbiased. If the darts land close together, variance is low. A tight cluster away from the bullseye is precise but biased; a wide cloud centred on the bullseye is unbiased but noisy.</p></div>
+            <div class="interactive-lab" id="lab-unbiasedness" aria-labelledby="lab-unbiasedness-title">
+              <div class="lab-heading"><div><span class="lab-eyebrow">Interactive intuition 2</span><h3 id="lab-unbiasedness-title">Where do repeated estimates land?</h3><p>Each bar represents how often an estimator produced values in that interval over 500 repeated samples.</p></div><span class="lab-number">02</span></div>
+              <div class="lab-choice-row" role="group" aria-label="Choose an estimator distribution">
+                <button type="button" class="lab-choice is-active" data-estimator-mode="wide" aria-pressed="true">Unbiased · wider spread</button>
+                <button type="button" class="lab-choice" data-estimator-mode="narrow" aria-pressed="false">Unbiased · narrower spread</button>
+                <button type="button" class="lab-choice" data-estimator-mode="biased" aria-pressed="false">Biased · shifted centre</button>
+                <button type="button" class="lab-button lab-button-light" id="resimulate-estimators">Resimulate</button>
+              </div>
+              <div class="lab-chart"><svg id="unbiasedness-chart" viewBox="0 0 700 270" role="img" aria-label="Histogram of simulated estimator values with the true parameter marked"></svg></div>
+              <div class="lab-stats" aria-live="polite"><div><span class="lab-small-label">True parameter</span><strong>50</strong></div><div><span class="lab-small-label">Theoretical centre</span><strong id="estimator-theoretical-centre">50</strong></div><div><span class="lab-small-label">Average of 500 estimates</span><strong id="estimator-empirical-mean">—</strong></div><div><span class="lab-small-label">Theoretical bias</span><strong id="estimator-theoretical-bias">0</strong></div></div>
+              <p class="lab-explanation" id="unbiasedness-explanation">The wide distribution is centred on 50, so it is unbiased, even though individual estimates can be far from 50.</p>
+              <p class="lab-footnote">These are illustrative normal sampling distributions chosen to isolate centre and spread; bias and variance do not require normality. The empirical average will not be exactly 50 every time because finite simulations still vary.</p>
+            </div>
           </section>
 
           <section class="concept-section" id="sample-mean-unbiased">
@@ -173,6 +267,7 @@
             <div class="concept-equation">\[\operatorname{Var}(T_1)=\sigma^2,\qquad \operatorname{Var}(T_2)=\operatorname{Var}(\bar X)=\frac{\sigma^2}{n}.\]</div>
             <p>For \(n&gt;1\), \(\sigma^2/n&lt;\sigma^2\). Thus, among these two unbiased estimators, the sample mean is more precise: averaging independent observations reduces variability.</p>
             <div class="concept-note"><strong>What variance tells us</strong><p>Variance measures how much an estimator changes from sample to sample. A smaller variance means estimates are more concentrated around their own mean. Compare variances when estimators target the same parameter and the assumptions are appropriate.</p></div>
+            <div class="intuition-note"><span class="intuition-label">Why averaging helps</span><p>Think of several noisy measurements of the same quantity. One measurement may be unusually high or low. Averaging independent measurements lets positive and negative random deviations partly cancel. The average is therefore less variable than relying on only the first observation.</p></div>
           </section>
 
           <section class="concept-section" id="consistency">
@@ -187,6 +282,15 @@
             <div class="concept-equation">\[\lim_{n\to\infty}P(|T_n-\theta|\geq\varepsilon)=0.\]</div>
             <p>Here, \(\varepsilon\) is a fixed positive distance from the target, while \(n\) grows. Consistency means that the probability of an estimation error at least as large as that distance approaches zero.</p>
             <div class="concept-example"><h3>Read the probability statement in words</h3><p>Choose any positive tolerance around \(\theta\), however small. With a sufficiently large sample, the estimator has a probability close to one of falling inside that interval.</p></div>
+            <div class="intuition-note"><span class="intuition-label">Think of a camera coming into focus</span><p>At a small sample size, the estimator can wander widely from sample to sample. As more observations are averaged, its sampling distribution becomes narrower around the true parameter. Consistency is not “the estimate becomes exactly equal to the truth”; it is that the chance of being outside any fixed tolerance becomes smaller and smaller.</p></div>
+            <div class="interactive-lab" id="lab-consistency" aria-labelledby="lab-consistency-title">
+              <div class="lab-heading"><div><span class="lab-eyebrow">Interactive intuition 3</span><h3 id="lab-consistency-title">Watch the sampling distribution tighten</h3><p>Assume a normal population with mean 50 and standard deviation 10. Each bar shows 600 simulated sample means.</p></div><span class="lab-number">03</span></div>
+              <div class="lab-control-row"><label for="consistency-n">Sample size, <em>n</em>: <output id="consistency-n-value">4</output></label><input id="consistency-n" type="range" min="1" max="100" value="4" step="1" /><button class="lab-button" type="button" id="run-consistency">Run simulation</button></div>
+              <div class="lab-chart"><svg id="consistency-chart" viewBox="0 0 700 270" role="img" aria-label="Histogram of simulated sample means; the fixed interval from 45 to 55 is shaded"></svg></div>
+              <div class="lab-stats" aria-live="polite"><div><span class="lab-small-label">Theoretical standard error</span><strong id="consistency-se">5.00</strong></div><div><span class="lab-small-label">Simulated means inside 45–55</span><strong id="consistency-inside">—</strong></div><div><span class="lab-small-label">Chebyshev upper bound</span><strong id="consistency-bound">1.000</strong></div></div>
+              <p class="lab-explanation" id="consistency-explanation">The interval stays fixed at 45 to 55. Increasing <em>n</em> narrows the distribution, so a larger share of sample means falls inside the interval.</p>
+              <p class="lab-footnote">The histogram is a simulation under the stated normal-population model. The Chebyshev value is an upper bound, not the exact probability.</p>
+            </div>
           </section>
 
           <section class="concept-section" id="sample-mean-consistent">
@@ -265,6 +369,15 @@
             \end{aligned}\]</div>
             <div class="concept-equation">\[\boxed{E(S^2)=\sigma^2}\]</div>
             <p>Therefore, the usual sample variance with denominator \(n-1\) is an unbiased estimator of the population variance.</p>
+            <div class="intuition-note"><span class="intuition-label">A constraint creates one fewer free deviation</span><p>Suppose there are four deviations from the sample mean. They must add up to zero. If the first three deviations are \(-3,-1,1\), the fourth cannot be chosen freely: it must be \(3\). That is why only three of the four deviations are free. This is the degrees-of-freedom intuition behind the \(n-1\) denominator.</p></div>
+            <div class="interactive-lab" id="lab-sample-variance" aria-labelledby="lab-sample-variance-title">
+              <div class="lab-heading"><div><span class="lab-eyebrow">Interactive intuition 4</span><h3 id="lab-sample-variance-title">Why dividing by <em>n</em> is too small</h3><p>Repeatedly draw samples from a population with true variance 100. Compare the two ways of averaging squared deviations.</p></div><span class="lab-number">04</span></div>
+              <div class="lab-control-row"><label for="variance-n">Sample size, <em>n</em>: <output id="variance-n-value">5</output></label><input id="variance-n" type="range" min="3" max="30" value="5" step="1" /><button class="lab-button" type="button" id="run-variance">Repeat 1,200 samples</button></div>
+              <div class="lab-chart"><svg id="variance-chart" viewBox="0 0 700 285" role="img" aria-label="Bar chart comparing average variance estimates using denominator n and n minus 1 against the true variance"></svg></div>
+              <div class="lab-stats" aria-live="polite"><div><span class="lab-small-label">True population variance</span><strong>100</strong></div><div><span class="lab-small-label">Average using divisor <em>n</em></span><strong id="variance-div-n">—</strong></div><div><span class="lab-small-label">Average using divisor <em>n−1</em></span><strong id="variance-div-n1">—</strong></div></div>
+              <p class="lab-explanation" id="variance-explanation">Across repeated samples, dividing by n tends to produce an average below 100. Dividing by n−1 corrects this downward bias in expectation.</p>
+              <p class="lab-footnote">This is a Monte Carlo illustration using normally distributed observations (1,200 repetitions). The simulated averages vary slightly from run to run; the proof above establishes the exact expectation under the stated assumptions.</p>
+            </div>
           </section>
 
           <section class="concept-section" id="worked-example">
@@ -327,5 +440,172 @@
         <a href="#top">Back to top <i data-icon="up"></i></a>
       </div>
     </footer>
+
+    <script>
+    (() => {
+      'use strict';
+      const byId = (id) => document.getElementById(id);
+      const normalRandom = () => {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      };
+      const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+      const fmt = (value, digits = 2) => Number(value).toFixed(digits);
+      const esc = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      function histogramSvg(data, options = {}) {
+        const W = 700, H = 270, L = 48, R = 18, T = 20, B = 42;
+        const PW = W - L - R, PH = H - T - B;
+        const min = options.min ?? 0, max = options.max ?? 100, bins = options.bins ?? 28;
+        const counts = Array(bins).fill(0);
+        data.forEach(v => { if (v >= min && v <= max) { const i = Math.min(bins - 1, Math.floor((v - min) / (max - min) * bins)); counts[i]++; } });
+        const maxCount = Math.max(1, ...counts);
+        const x = v => L + (v - min) / (max - min) * PW;
+        const y = c => T + PH - (c / maxCount) * (PH - 10);
+        let out = `<title>${esc(options.title || 'Histogram of simulated estimates')}</title><desc>${esc(options.desc || 'Bars show the number of simulated estimates in each interval.')}</desc>`;
+        if (options.band) {
+          const bx = x(options.band[0]), bw = x(options.band[1]) - bx;
+          out += `<rect class="target-band" x="${bx}" y="${T}" width="${bw}" height="${PH}"/>`;
+        }
+        for (let i = 0; i <= 4; i++) {
+          const gy = T + PH - i * PH / 4;
+          out += `<line class="chart-grid" x1="${L}" y1="${gy}" x2="${W-R}" y2="${gy}"/>`;
+          out += `<text class="chart-label" x="${L-10}" y="${gy+4}" text-anchor="end">${Math.round(maxCount*i/4)}</text>`;
+        }
+        counts.forEach((count, i) => {
+          const bw = PW / bins;
+          const bh = (count / maxCount) * (PH - 10);
+          out += `<rect class="lab-bar" x="${L + i*bw + 1}" y="${T + PH - bh}" width="${Math.max(1,bw-2)}" height="${bh}" rx="2"/>`;
+        });
+        if (options.target !== undefined) {
+          const tx = x(options.target);
+          out += `<line class="target-line" x1="${tx}" y1="${T}" x2="${tx}" y2="${T+PH}"/>`;
+          out += `<text class="chart-title" x="${Math.min(W-R-4, Math.max(L+28,tx+5))}" y="${T+12}">true value ${esc(options.target)}</text>`;
+        }
+        out += `<line class="chart-axis" x1="${L}" y1="${T+PH}" x2="${W-R}" y2="${T+PH}"/>`;
+        for (let i = 0; i <= 4; i++) {
+          const val = min + (max-min)*i/4, tx = x(val);
+          out += `<line class="chart-axis" x1="${tx}" y1="${T+PH}" x2="${tx}" y2="${T+PH+5}"/>`;
+          out += `<text class="chart-label" x="${tx}" y="${H-16}" text-anchor="middle">${Number(val.toFixed(1))}</text>`;
+        }
+        out += `<text class="chart-label" x="${L+PW/2}" y="${H-2}" text-anchor="middle">Estimator value</text>`;
+        if (options.band) {
+          out += `<text class="chart-title" x="${x((options.band[0]+options.band[1])/2)}" y="${T+PH-7}" text-anchor="middle">within tolerance</text>`;
+        }
+        return `<svg id="${esc(options.id || '')}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(options.aria || 'Histogram of simulated estimates')}">${out}</svg>`;
+      }
+
+      // Lab 1: one fixed estimator rule, different observed samples.
+      const population = [2, 4, 6, 8, 10, 12];
+      function drawEstimatorSample() {
+        const n = Number(byId('estimator-n').value);
+        const sample = Array.from({length:n}, () => population[Math.floor(Math.random()*population.length)]);
+        const sampleMean = mean(sample);
+        byId('estimator-n-value').textContent = n;
+        byId('estimator-sample-values').innerHTML = sample.map(v => `<span>${v}</span>`).join('');
+        byId('estimator-estimate-value').textContent = fmt(sampleMean, 2);
+        byId('estimator-sum').textContent = `${sample.join(' + ')} = ${sample.reduce((a,b)=>a+b,0)}; divide by ${n}`;
+        byId('estimator-explanation').innerHTML = `The formula stayed the same: add the ${n} observations and divide by ${n}. This sample produced an estimate of <strong>${fmt(sampleMean,2)}</strong>. The next sample may produce a different estimate.`;
+      }
+      if (byId('lab-estimator')) {
+        byId('estimator-n').addEventListener('input', () => { byId('estimator-n-value').textContent = byId('estimator-n').value; });
+        byId('estimator-n').addEventListener('change', drawEstimatorSample);
+        byId('draw-estimator-sample').addEventListener('click', drawEstimatorSample);
+        drawEstimatorSample();
+      }
+
+      // Lab 2: sampling distributions with different centres and spreads.
+      const estimatorModes = {
+        wide: { centre: 50, sd: 12, bias: 0, text: 'The wide distribution is centred on 50, so it is unbiased, even though individual estimates can be far from 50.' },
+        narrow: { centre: 50, sd: 4, bias: 0, text: 'This distribution is also centred on 50, so it is unbiased. Its narrower spread means estimates vary less from sample to sample.' },
+        biased: { centre: 57, sd: 4, bias: 7, text: 'This estimator is tightly clustered, but around 57 rather than 50. It is precise in the sense of low spread, yet biased because its centre misses the target.' }
+      };
+      let activeEstimatorMode = 'wide';
+      function runEstimatorDistribution() {
+        const mode = estimatorModes[activeEstimatorMode];
+        const values = Array.from({length:500}, () => mode.centre + mode.sd*normalRandom());
+        byId('unbiasedness-chart').outerHTML = histogramSvg(values, {id:'unbiasedness-chart',min:15,max:85,bins:30,target:50,title:'Repeated estimator values',aria:'Histogram of 500 repeated estimates; the dashed line marks the true parameter 50.'});
+        byId('estimator-theoretical-centre').textContent = mode.centre;
+        byId('estimator-empirical-mean').textContent = fmt(mean(values),2);
+        byId('estimator-theoretical-bias').textContent = mode.bias > 0 ? `+${mode.bias}` : String(mode.bias);
+        byId('unbiasedness-explanation').textContent = mode.text;
+      }
+      if (byId('lab-unbiasedness')) {
+        document.querySelectorAll('[data-estimator-mode]').forEach(button => button.addEventListener('click', () => {
+          activeEstimatorMode = button.dataset.estimatorMode;
+          document.querySelectorAll('[data-estimator-mode]').forEach(b => { const active = b === button; b.classList.toggle('is-active', active); b.setAttribute('aria-pressed', String(active)); });
+          runEstimatorDistribution();
+        }));
+        byId('resimulate-estimators').addEventListener('click', runEstimatorDistribution);
+        runEstimatorDistribution();
+      }
+
+      // Lab 3: distribution of sample means as n increases.
+      function runConsistencySimulation() {
+        const n = Number(byId('consistency-n').value), reps = 600, mu = 50, sigma = 10, epsilon = 5;
+        const means = Array.from({length:reps}, () => {
+          let total = 0;
+          for (let i=0; i<n; i++) total += mu + sigma*normalRandom();
+          return total/n;
+        });
+        const inside = means.filter(v => Math.abs(v-mu) < epsilon).length / reps;
+        const se = sigma / Math.sqrt(n);
+        const bound = Math.min(1, (sigma*sigma)/(n*epsilon*epsilon));
+        byId('consistency-n-value').textContent = n;
+        byId('consistency-chart').outerHTML = histogramSvg(means, {id:'consistency-chart',min:20,max:80,bins:32,target:50,band:[45,55],title:'Sampling distribution of the sample mean',aria:'Histogram of 600 simulated sample means. The shaded region is between 45 and 55; the dashed line marks 50.'});
+        byId('consistency-se').textContent = fmt(se,2);
+        byId('consistency-inside').textContent = `${fmt(inside*100,1)}%`;
+        byId('consistency-bound').textContent = fmt(bound,3);
+        byId('consistency-explanation').innerHTML = `At <strong>n = ${n}</strong>, the standard error is ${fmt(se,2)}. The fixed target interval is still 45–55; the sample-mean distribution has ${fmt(inside*100,1)}% of its simulated values inside it.`;
+      }
+      if (byId('lab-consistency')) {
+        byId('consistency-n').addEventListener('input', () => { byId('consistency-n-value').textContent = byId('consistency-n').value; });
+        byId('consistency-n').addEventListener('change', runConsistencySimulation);
+        byId('run-consistency').addEventListener('click', runConsistencySimulation);
+        runConsistencySimulation();
+      }
+
+      // Lab 4: Monte Carlo comparison of the two sample-variance divisors.
+      function varianceBarSvg(avgN, avgN1, theoreticalN) {
+        const W=700,H=285,L=62,R=25,T=25,B=55, PW=W-L-R, PH=H-T-B, ymax=120;
+        const y=v => T+PH-(v/ymax)*PH;
+        const x1=L+PW*.28, x2=L+PW*.68, bw=100;
+        let s=`<title>Average sample variance estimates from repeated samples</title><desc>The average using divisor n is lower than the true variance; the average using n minus 1 is close to the true variance.</desc>`;
+        [0,30,60,90,120].forEach(v=>{s+=`<line class="chart-grid" x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text class="chart-label" x="${L-12}" y="${y(v)+4}" text-anchor="end">${v}</text>`;});
+        s+=`<line class="true-line" x1="${L}" y1="${y(100)}" x2="${W-R}" y2="${y(100)}"/><text class="chart-title" x="${W-R-3}" y="${y(100)-7}" text-anchor="end">true variance = 100</text>`;
+        s+=`<rect class="bar-n" x="${x1}" y="${y(avgN)}" width="${bw}" height="${T+PH-y(avgN)}" rx="5"/><rect class="bar-n1" x="${x2}" y="${y(avgN1)}" width="${bw}" height="${T+PH-y(avgN1)}" rx="5"/>`;
+        s+=`<text class="chart-title" x="${x1+bw/2}" y="${y(avgN)-8}" text-anchor="middle">${fmt(avgN,1)}</text><text class="chart-title" x="${x2+bw/2}" y="${y(avgN1)-8}" text-anchor="middle">${fmt(avgN1,1)}</text>`;
+        s+=`<text class="chart-label" x="${x1+bw/2}" y="${H-24}" text-anchor="middle">Divide by n</text><text class="chart-label" x="${x2+bw/2}" y="${H-24}" text-anchor="middle">Divide by n−1</text>`;
+        s+=`<line class="chart-axis" x1="${L}" y1="${T+PH}" x2="${W-R}" y2="${T+PH}"/>`;
+        return `<svg id="variance-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of the average variance estimates from 1,200 simulated samples">${s}</svg>`;
+      }
+      function runVarianceSimulation() {
+        const n = Number(byId('variance-n').value), reps=1200, mu=50, sigma=10;
+        let sumN=0, sumN1=0;
+        for (let r=0; r<reps; r++) {
+          const values = Array.from({length:n}, () => mu + sigma*normalRandom());
+          const xbar = mean(values);
+          const ss = values.reduce((total,v)=>total+(v-xbar)*(v-xbar),0);
+          sumN += ss/n;
+          sumN1 += ss/(n-1);
+        }
+        const avgN=sumN/reps, avgN1=sumN1/reps, expectedN=100*(n-1)/n;
+        byId('variance-n-value').textContent=n;
+        byId('variance-chart').outerHTML=varianceBarSvg(avgN,avgN1,expectedN);
+        byId('variance-div-n').textContent=fmt(avgN,1);
+        byId('variance-div-n1').textContent=fmt(avgN1,1);
+        byId('variance-explanation').innerHTML=`For <strong>n = ${n}</strong>, theory gives an expected average of ${fmt(expectedN,2)} when dividing by n, compared with 100 when dividing by n−1. The simulated averages are ${fmt(avgN,1)} and ${fmt(avgN1,1)}.`;
+      }
+      if (byId('lab-sample-variance')) {
+        byId('variance-n').addEventListener('input', () => { byId('variance-n-value').textContent=byId('variance-n').value; });
+        byId('variance-n').addEventListener('change', runVarianceSimulation);
+        byId('run-variance').addEventListener('click', runVarianceSimulation);
+        runVarianceSimulation();
+      }
+    })();
+    </script>
+
   </body>
 </html>
