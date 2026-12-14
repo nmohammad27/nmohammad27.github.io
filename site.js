@@ -4,6 +4,7 @@ const $ = (selector, base = document) => base.querySelector(selector);
 const $$ = (selector, base = document) => Array.from(base.querySelectorAll(selector));
 const page = document.body.dataset.page;
 const shapes = {
+  codeforces: '<path fill="currentColor" stroke="none" d="M2 9h5v12H2zM9 3h6v18H9zM17 12h5v9h-5z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   upRight: '<path d="M6 18 18 6M6 6h12v12"/>',
   up: '<path d="M12 20V4m-7 7 7-7 7 7"/>',
@@ -124,6 +125,7 @@ if ($("#profiles")) {
     scholar: "Google Scholar",
     orcid: "ORCID",
     github: "GitHub",
+    codeforces: "Codeforces",
     linkedin: "LinkedIn",
   })) {
     if (!profile[key]) continue;
