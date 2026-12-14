@@ -281,6 +281,16 @@ const materials = [
     url: "concepts/bayesian-method.html",
     action: "Explore concept",
   },
+  {
+    id: "bayesian-problem-solving",
+    type: "Statistical Concept",
+    context: "Statistical inference · Bayesian problem solving",
+    title: "Bayesian Problem Solving: Discrete Bayes and Poisson–Gamma",
+    description:
+      "A story-driven interactive lesson covering four-case Bayesian updating and a full Poisson–Gamma conjugate analysis, including the likelihood, posterior derivation, Gamma parameter updates, and posterior mean.",
+    url: "concepts/bayesian-problem-solving.html",
+    action: "Explore concept",
+  },
 
 ];
 
