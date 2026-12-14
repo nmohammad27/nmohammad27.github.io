@@ -329,5 +329,17 @@ const notes = [
       "The key lesson is that absolute and relative measurements answer different questions. Absolute measurement tells us how much something changes or varies in its original units. Relative measurement tells us how large that change or variation is compared with a reference value or denominator. Relative measurement is not always superior: the appropriate choice depends on the research question, the scale of measurement and the comparison being made. Before comparing two numbers, always ask: Are their starting points, denominators and underlying conditions comparable?"
     ],
   },
+  {
+    id: "bias-confidence-intervals",
+    topic: "Statistical inference",
+    title: "When can a small bias make a confidence interval unreliable?",
+    paragraphs: [
+      "An estimator can be asymptotically unbiased but still produce unreliable conventional confidence intervals if its bias does not disappear quickly enough relative to its standard error."
+    ],
+    related: [
+      "Explore the full story, derivation and interactive demonstration",
+      "notes-concepts/bias-and-confidence-intervals.html"
+    ],
+  },
 
 ];
