@@ -3,6 +3,7 @@
 const $ = (selector, base = document) => base.querySelector(selector);
 const $$ = (selector, base = document) => Array.from(base.querySelectorAll(selector));
 const page = document.body.dataset.page;
+const siteRoot = document.body.dataset.root || "";
 const shapes = {
   codeforces: '<path fill="currentColor" stroke="none" d="M2 9h5v12H2zM9 3h6v18H9zM17 12h5v9h-5z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
@@ -52,11 +53,11 @@ $$("[data-icon]").forEach((el) => el.replaceWith(icon(el.dataset.icon)));
 // Open the web CV from the navigation bar and the About page's Full CV link.
 // Only links marked data-cv-pdf on the CV page should open the download.
 $$('a[data-cv], a.text-link[href="pdfs/nur-mohammad-cv.pdf"]').forEach((el) => {
-  el.href = "cv.html";
+  el.href = siteRoot + "cv.html";
   if (el.hasAttribute("data-cv")) el.setAttribute("aria-label", "CV – Curriculum vitae");
 });
 $$("a[data-cv-pdf]").forEach((el) => {
-  if (profile.cv) el.href = profile.cv;
+  if (profile.cv) el.href = siteRoot + profile.cv;
 });
 $$("a[data-profile-link]").forEach((el) => {
   const url = profile[el.dataset.profileLink];

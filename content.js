@@ -207,6 +207,16 @@ const materials = [
     url: "pdfs/dhaka-air-quality.pdf",
     action: "Open PDF",
   },
+  {
+    id: "unbiasedness-consistency",
+    type: "Statistical Concept",
+    context: "Statistical inference · Foundations",
+    title: "Unbiasedness and consistency of estimators",
+    description:
+      "A complete web-based lesson explaining bias, unbiased estimators, variance, consistency, the sample mean, Chebyshev’s inequality and the unbiased sample variance, with worked proofs and self-check questions.",
+    url: "concepts/unbiasedness-consistency.html",
+    action: "Read concept",
+  },
 ];
 
 // Each note has a permanent link, for example notes.html#change-points.
