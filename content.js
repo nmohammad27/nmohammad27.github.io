@@ -173,21 +173,34 @@ const materials = [
     action: "Open PDF",
   },
   {
+    id: "mean-median-robustness",
+    type: "Statistical Concept",
+    context: "Descriptive statistics · Robustness",
+    title: "Why Is the Median More Resistant to Extreme Values Than the Mean?",
+    description:
+      "A story-led lesson on how the mean responds to the magnitude of every observation, while the median depends on rank. Explore sensitivity, resistance, outliers and the limits of robust summaries.",
+    url: "concepts/mean-median-robustness.html",
+    action: "Explore concept",
+  },
+  {
     id: "mean-median",
     type: "Worksheet",
-    title: "How one observation changes the mean",
+    context: "Descriptive statistics · Practice worksheet",
+    title: "Mean, Median and Sensitivity to Extreme Values",
     description:
-      "Practice calculating the mean and median with seven walking times. Check your answers on the same page.",
+      "A guided exercise using seven walking times to compare the mean and median, investigate a long observation, and see when a change in rank can move the median. Includes a separate answer key.",
     url: "pdfs/mean-median.pdf",
-    action: "Open PDF",
+    action: "Open worksheet",
   },
   {
     id: "walking-times-r",
     type: "R code",
-    title: "Recreate the walking-time example in R",
-    description: "Use base R to compare three scenarios and check how the sample median behaves.",
+    context: "Descriptive statistics · Base R lab",
+    title: "R Lab: Comparing the Mean, Median and Outlier Sensitivity",
+    description:
+      "Reproduce the walking-time scenarios in base R. Compare mean, median, standard deviation and IQR under changes in magnitude and rank, with a simple diagnostic plot.",
     url: "walking-times.R",
-    action: "Download R",
+    action: "Download R script",
     download: true,
   },
   {
@@ -306,6 +319,18 @@ const notes = [
       "There are other possibilities too. The direction may run the other way (reverse causation), or the association may be coincidental. A correlation coefficient summarises the strength and direction of an association; by itself, it does not tell us which explanation is correct.",
       "To investigate causation, we need a design and assumptions that support a causal interpretation. Random assignment can help balance confounders in an experiment. In observational studies, researchers need a clear causal question, relevant subject-matter knowledge and suitable methods to address confounding. Simply adding more variables to a model does not automatically prove causation."
     ],
+  },
+  {
+    id: "mean-median-outliers",
+    topic: "Descriptive statistics",
+    title: "Why can one extreme observation move the mean more than the median?",
+    paragraphs: [
+      "Imagine seven students whose walking times are 12, 6, 10, 4, 14, 8 and 30 minutes. The mean is 12 minutes, while the median is 10 minutes. Now imagine that the last student's walk takes 300 minutes instead of 30. The mean rises sharply to about 50.57 minutes, but the median remains 10 minutes.",
+      "Why? The mean uses the numerical size of every observation: changing one value by 270 minutes changes the total by 270, so the mean changes by 270/7 minutes. The median, in contrast, is the middle value after sorting the observations. If the changed value remains the largest observation, the middle position does not move.",
+      "But the median is not completely unaffected by every change. If we replace the 4-minute walk with 20 minutes, the ordered observations become 6, 8, 10, 12, 14, 20 and 30. The median moves from 10 to 12 because the change alters the ordering around the middle. The median is resistant to the magnitude of an extreme value, not immune to changes in rank.",
+      "The practical lesson is to choose a summary that matches the data and the question. The mean uses all numerical values and is useful when the arithmetic average is meaningful; the median is often more representative for skewed data or data with extreme observations. A value is not automatically an outlier just because it is the largest: context, measurement quality and the distribution all matter."
+    ],
+    related: ["Explore the full lesson and interactive example", "concepts/mean-median-robustness.html"],
   },
   {
     id: "simpsons-paradox",

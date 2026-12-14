@@ -27,3 +27,15 @@ The existing `notes.html` and `site.js` already render the Notes list and its re
 ### Current short Notes topics
 
 The first four entries in `content.js` are expandable explanations shown directly on `notes.html`: p-values, confidence intervals, standard deviation versus standard error, and correlation versus causation. Simpson's Paradox is also listed there and links to its full lesson at `notes-concepts/simpsons-paradox.html`. The first four entries retain their original IDs so existing Notes bookmarks continue to work.
+
+
+## Mean, median and robustness teaching unit
+
+The Teaching page includes a connected learning unit on the mean, median and sensitivity to extreme observations:
+
+- Full concept lesson: `concepts/mean-median-robustness.html`.
+- Practice worksheet and answer key: `pdfs/mean-median.pdf`.
+- Reproducible base-R lab: `walking-times.R`.
+- Short explanation in the Notes page: the `mean-median-outliers` entry in `content.js`.
+
+The interactive walking-time example in `teaching.html` links to that Notes entry. Keep the `outliers` Notes ID unchanged: it is a legacy bookmark for the separate correlation-versus-causation note.
