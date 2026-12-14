@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Research | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta
+      name="description"
+      content="Current M.S. research on TMLE and undergraduate work on Bayesian change points in air quality across Greater Dhaka."
+    />
+    <link rel="icon" type="image/svg+xml" href="mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/research.html" />
+    <meta property="og:title" content="Research | Nur Mohammad" />
+    <meta
+      property="og:description"
+      content="Current M.S. research on TMLE and undergraduate work on Bayesian change points in air quality across Greater Dhaka."
+    />
+    <meta property="og:image" content="https://nmohammad27.github.io/portrait.webp" />
+    <script>
+      try {
+        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="content.js" defer></script>
+    <script src="site.js" defer></script>
+  </head>
+  <body id="top" data-page="research">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="index.html"
+          ><img src="mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="index.html">About</a><a href="research.html" aria-current="page">Research</a
+          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
+          ><a href="teaching.html">Teaching</a><a href="notes.html">Notes</a>
+        </nav>
+        <div class="tools">
+          <a href="nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <div class="intro">
+        <h1>Research</h1>
+        <p>My work spans causal inference, Bayesian modeling and time-series analysis.</p>
+      </div>
+      <section class="entry" id="tmle">
+        <div class="side">M.S. thesis<span>In progress</span></div>
+        <div>
+          <h2>Causal inference using targeted maximum likelihood estimation</h2>
+          <p>
+            I am studying targeted maximum likelihood estimation (TMLE) for causal inference. One
+            question behind this work is how to use flexible models for prediction while keeping the
+            analysis focused on a specific causal effect.
+          </p>
+          <p>
+            TMLE starts with an estimate of the outcome and updates it using information about treatment
+            assignment. My broader interests include statistical learning, machine learning and
+            computational statistics.
+          </p>
+          <p class="advisor">
+            Supervisor &nbsp;
+            <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en"
+              >Dr. A. H. M. Mahbub-ul Latif</a
+            >
+          </p>
+        </div>
+      </section>
+      <section class="entry" id="air-quality">
+        <div class="side">B.S. research<span>April 2026</span></div>
+        <div>
+          <h2>When did air pollution change in Greater Dhaka?</h2>
+          <p>
+            Winter peaks can make it difficult to distinguish long-term changes in air pollution from
+            seasonal variation. I studied monitoring records from Dhaka, Gazipur and Narayanganj using
+            the Bayesian Estimator of Abrupt Change, Seasonality, and Trend (BEAST).
+          </p>
+          <p>
+            For fine particulate matter (PM₂.₅), the model identified three likely changes in the
+            underlying trend and none in the seasonal component.
+            <a href="dhaka-air-quality.pdf#page=18">Slide 18</a> shows both estimates.
+          </p>
+          <p class="advisor">
+            Supervisor &nbsp;
+            <a href="https://scholar.google.com/citations?user=j0Mg6DkAAAAJ&amp;hl=en&amp;oi=ao"
+              >Dr. Md. Israt Rayhan</a
+            >
+          </p>
+          <div class="actions">
+            <a href="dhaka-air-quality.pdf">Slides · PDF <i data-icon="upRight"></i></a
+            ><a href="https://jxydhl-nurmohammad-forhad.shinyapps.io/shinyapp/"
+              >R Shiny dashboard <i data-icon="upRight"></i></a
+            ><a href="publications.html#air-pollution">Journal article <i data-icon="arrow"></i></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,12 +1,129 @@
-// Upload new PDFs next to index.html and use the exact filename in the url field.
-// To add materials, copy a complete {...}, entry inside this list.
-// Use a unique id with lowercase letters, digits and hyphens. Keep old ids stable.
+// Nur Mohammad | Academic website
+// Edit the lists below in any text editor. You can copy a whole entry, including
+// the comma after its closing brace. Keep ids unique. Use double quotes for text.
+// Keep PDFs, images and code files next to index.html, with matching filenames.
+
+const profile = {
+  name: "Nur Mohammad",
+  email: "nmohammad@isrt.ac.bd",
+  cv: "nur-mohammad-cv.pdf",
+  scholar: "https://scholar.google.com/citations?user=YdhVNH8AAAAJ&hl=en",
+  orcid: "https://orcid.org/0009-0008-1598-3448",
+  github: "https://github.com/nmohammad27",
+  linkedin: "https://www.linkedin.com/in/nurmohammad-forhad-605a19324/",
+};
+
+// The newest four items appear first on the home page. Leave link and url empty
+// for a news item without a link. Use year-month-day (YYYY-MM-DD) for dates.
+const news = [
+  {
+    date: "2026-12-11",
+    text: "I presented a poster on changes in Dhaka’s air pollution at",
+    link: "ICPS 2026",
+    url: "publications.html#icps-2026",
+    after: "in Sylhet.",
+  },
+  {
+    date: "2026-12-08",
+    text: "My first journal article appeared online in",
+    link: "Environmental Pollution",
+    url: "https://doi.org/10.1016/j.envpol.2026.129696",
+    after: ".",
+  },
+  {
+    date: "2026-10-08",
+    text: "I began tutoring first- and second-year students at",
+    link: "IASDS",
+    url: "teaching.html",
+    after: ", University of Dhaka.",
+  },
+  {
+    date: "2026-08-30",
+    text: "I ranked first in my B.S. class in Applied Statistics with a CGPA of 3.98/4.00.",
+  },
+  {
+    date: "2026-07-15",
+    text: "I started my M.S. in Applied Statistics and Data Science at the University of Dhaka.",
+  },
+  {
+    date: "2026-04-01",
+    text: "I presented my",
+    link: "B.S. research project",
+    url: "dhaka-air-quality.pdf",
+    after: "on Bayesian change-point analysis.",
+  },
+  {
+    date: "2024-01-27",
+    text: "My team demonstrated how to present survey results in R at",
+    link: "R-Fest",
+    url: "projects.html#r-fest",
+    after: ".",
+  },
+];
+
+// Use selected:true for papers to include on the homepage.
+// To include an open-access manuscript, add a link such as ["PDF","paper.pdf"].
+// For each entry, include the exact BibTeX or leave the bib field empty.
+const publications = [
+  {
+    id: "air-pollution",
+    selected: true,
+    kind: "Journal article",
+    year: 2026,
+    title: "Abrupt Regime Shifts in Dhaka’s Air Pollution: A Bayesian Change-Point Analysis, 2012–2024",
+    authors: ["Nur Mohammad", "Sifat Sharmin", "Md Muhitul Alam", "Md Israt Rayhan"],
+    venue: "Environmental Pollution",
+    detail: "Article 129696",
+    summary:
+      "Did air pollution in Greater Dhaka change gradually or in sudden shifts? We analyzed 146 months of observations from five monitoring stations in Dhaka, Gazipur and Narayanganj. Using a Bayesian model, we separated changes in trend from changes in seasonality for six pollutants. One clear shift was a decline in carbon monoxide in March 2023.",
+    links: [
+      ["DOI", "https://doi.org/10.1016/j.envpol.2026.129696"],
+      ["Project", "research.html#air-quality"],
+    ],
+    bib: `@article{mohammad2026dhaka,
+  author = {Mohammad, Nur and Sharmin, Sifat and Alam, Md Muhitul and Rayhan, Md Israt},
+  title = {Abrupt Regime Shifts in {Dhaka}'s Air Pollution: A {Bayesian} Change-Point Analysis, 2012--2024},
+  journal = {Environmental Pollution},
+  year = {2026},
+  pages = {129696},
+  doi = {10.1016/j.envpol.2026.129696}
+}`,
+  },
+  {
+    id: "icps-2026",
+    kind: "Conference poster",
+    year: 2026,
+    title: "Abrupt Regime Shifts in Dhaka’s Air Pollution: A Bayesian Change-Point Analysis, 2012–2024",
+    authors: ["Nur Mohammad", "Md. Israt Rayhan", "Md. Muhitul Alam"],
+    venue: "2nd International Conference of Physical Sciences (ICPS 2026)",
+    detail: "Statistics session, poster 186",
+    summary:
+      "I presented this poster at Shahjalal University of Science and Technology in Sylhet, Bangladesh, on 11 December 2026. It describes how Bayesian change-point analysis can distinguish abrupt shifts in Dhaka’s air pollution from recurring seasonal patterns.",
+    links: [
+      [
+        "Abstract · p. 683",
+        "https://icps2026.sust.edu/ICPS_2026_Abstract_Book_FULL_Verified.pdf#page=683",
+      ],
+      ["Program", "https://icps2026.sust.edu/schedule/ICPS_2026_Final_Schedule.pdf#page=107"],
+    ],
+    bib: `@misc{mohammad2026icps,
+  author = {Mohammad, Nur and Rayhan, Md. Israt and Alam, Md. Muhitul},
+  title = {Abrupt Regime Shifts in {Dhaka}'s Air Pollution: A {Bayesian} Change-Point Analysis, 2012--2024},
+  year = {2026},
+  note = {Poster 186, 2nd International Conference of Physical Sciences (ICPS 2026), Sylhet, Bangladesh, 11 December}
+}`,
+  },
+];
+
+// Add new slides here. The type field creates a filter automatically.
+// Use download:true for scripts. For a PDF use only the filename for url.
 const materials = [
   {
     id: "mean-median",
     type: "Worksheet",
     title: "How one observation changes the mean",
-    description: "Calculate two measures of center and check your answers.",
+    description:
+      "Practice calculating the mean and median with seven walking times. Check your answers on the same page.",
     url: "mean-median.pdf",
     action: "Open PDF",
   },
@@ -14,43 +131,84 @@ const materials = [
     id: "walking-times-r",
     type: "R code",
     title: "Recreate the walking-time example in R",
-    description: "Compare three scenarios using base R. No packages required.",
+    description: "Use base R to compare three scenarios and check how the sample median behaves.",
     url: "walking-times.R",
     action: "Download R",
     download: true,
   },
   {
+    id: "course-101-slides",
+    type: "Slides",
+    title: "How much do exam scores vary within groups?",
+    description:
+      "Course 101. Compare group variation, interpret correlations and explore a salary distribution.",
+    url: "course-101.pdf",
+    action: "Open PDF",
+  },
+  {
+    id: "rfest-slides",
+    type: "Slides",
+    title: "Building statistical tables in R",
+    description:
+      "R-Fest. Start with counts, add percentages and format tables using gt, gtExtras and gtsummary.",
+    url: "r-fest.pdf",
+    action: "Open PDF",
+  },
+  {
     id: "beast-slides",
     type: "Slides",
-    title: "Detecting changes in Dhaka’s air pollution",
-    description: "My fourth-year project on trends, seasonality and BEAST. 24 slides.",
+    title: "Separating trend and seasonality in air pollution",
+    description: "My B.S. project. Follow a Bayesian analysis of six air pollutants in Greater Dhaka.",
     url: "dhaka-air-quality.pdf",
     action: "Open PDF",
   },
 ];
 
-// For a new note, copy a complete entry and write one quoted string per paragraph.
+// Each note has a permanent link, for example notes.html#change-points.
+// Split the text into paragraphs. To remove a related link, delete its line.
 const notes = [
   {
-    id: "outliers",
-    related: { url: "#demo", label: "Try the walking-time example" },
-    topic: "Descriptive statistics",
-    title: "Why does the median stay at 10?",
-    paragraphs: [
-      "In the example above, the first six walking times in order are 4, 6, 8, 10, 12 and 14 minutes. The slider lets you add a seventh walk of 16 to 44 minutes. This walk is always the longest, so the fourth value stays at 10.",
-      "The mean uses every value. Increasing the longest walk by 14 minutes adds 14 to the total, raising the mean by 14 ÷ 7 = 2 minutes.",
-      "Try a different change. Starting with a final walk of 30 minutes, replace the 4-minute walk with a 20-minute one. After sorting again, the fourth value is 12. The median can change when the order changes.",
-    ],
-  },
-  {
     id: "change-points",
-    related: { url: "dhaka-air-quality.pdf#page=18", label: "See slide 18 (PDF)" },
     topic: "Time series",
     title: "Is it a seasonal peak or a change point?",
     paragraphs: [
-      "Imagine a city where fine particle concentrations rise every winter. One high December reading could fit the usual seasonal pattern. Compare that December with the same month in earlier years, then check whether concentrations remain unusually high in the following months.",
-      "A change point is a time at which a feature of the series shifts. In my undergraduate project, BEAST helped separate changes in the underlying trend from changes in the seasonal cycle.",
-      "Slide 18 of the air pollution presentation shows three likely changes in the PM₂.₅ trend and none in the seasonal component. The timing of a shift alone cannot tell us its cause.",
+      "Suppose a city’s air pollution rises every winter. A high December reading could be part of the familiar seasonal pattern. How would you decide whether something had changed?",
+      "Start by comparing December with the same month in earlier years. Then look at the following months. A sustained shift in the baseline suggests a change in trend. A winter peak that grows or moves from year to year could instead signal a change in seasonality.",
+      "In my B.S. project, I used a Bayesian model called BEAST. It identified three likely changes in the underlying PM₂.₅ trend and none in the seasonal component. Slide 18 shows the two components side by side. The timing of a change alone cannot establish its cause.",
     ],
+    related: ["See slide 18", "dhaka-air-quality.pdf#page=18"],
+  },
+  {
+    id: "percentages",
+    topic: "Survey analysis",
+    title: "Which way should the percentages add up?",
+    paragraphs: [
+      "Consider a table with children’s ages in the columns and birth certificate status in the rows. To compare certificate status across ages, divide each count by the total in its age column.",
+      "For practice, suppose 40 of 50 children in one group and 60 of 100 children in another have a certificate. The second group has more certificates, but the first has a higher proportion, 80% compared with 60%.",
+      "A different question needs a different denominator. If you want the ages of children who have a certificate, divide each count in that row by the row total. In survey research, also check whether you need sampling weights before making population estimates.",
+    ],
+    related: ["See the R-Fest example", "r-fest.pdf#page=6"],
+  },
+  {
+    id: "icc",
+    topic: "Applied statistics",
+    title: "What does a small intraclass correlation tell us?",
+    paragraphs: [
+      "Suppose we group students by whether they joined a program on time or later. Scores may vary both between the two groups and among students in the same group.",
+      "In a simple random-intercept model, the intraclass correlation (ICC) is the between-group variance divided by the total variance. If the between-group variance is 4 and the within-group variance is 96, the ICC is 4 ÷ 100 = 0.04.",
+      "Under that model, 4% of the variation lies between groups. This descriptive comparison cannot establish the causal effect of joining late. With only two groups, estimates of a between-group variance also deserve caution.",
+    ],
+    related: ["Read the Course 101 summary", "course-101.pdf"],
+  },
+  {
+    id: "outliers",
+    topic: "Descriptive statistics",
+    title: "Why does the median stay at ten?",
+    paragraphs: [
+      "Six walking times in ascending order are 4, 6, 8, 10, 12 and 14 minutes. Add a seventh time between 16 and 44 minutes. That walk is always the longest, so the fourth value stays at 10.",
+      "The mean uses all seven values. Increasing the longest walk by 14 minutes adds 14 to the total and raises the mean by 14 ÷ 7 = 2 minutes.",
+      "Try a different change. Start with a final walk of 30 minutes and replace the 4-minute walk with a 20-minute walk. The fourth value is now 12. The median changes when a value crosses the middle of the ordered sample.",
+    ],
+    related: ["Try the interactive example", "teaching.html#demo"],
   },
 ];
