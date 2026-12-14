@@ -101,6 +101,22 @@ document.addEventListener("click", (e) => {
   if (!e.composedPath().includes(bar) && bar.classList.contains("menu-open")) menuState(false);
 });
 
+// Use the same official links in Teaching and News. Teaching has its own PDF button.
+function eventDocuments(item, deck, showSlides) {
+  const group = make("div", "", showSlides ? "actions" : "mini-links");
+  group.style.marginTop = "9px";
+  const add = (label, url) => {
+    if (!url || !label) return;
+    const a = link(label, url, "upRight");
+    if (deck) a.setAttribute("aria-label", label + " — " + deck.title);
+    group.append(a);
+  };
+  if (showSlides && deck) add(item.slidesLabel || "Slides (PDF)", deck.url);
+  if (!item.after) add(item.link, item.url);
+  add("Event report", item.reportUrl);
+  return group;
+}
+
 // Profile and news
 if ($("#profiles")) {
   for (const [key, label] of Object.entries({
@@ -126,17 +142,19 @@ if ($("#profiles")) {
       time = make("time", fmt.format(new Date(item.date + "T00:00:00Z"))),
       p = make("p", item.text);
     time.dateTime = item.date;
-    if (item.url) p.append(" ", link(item.link, item.url));
+    if (item.url && (!item.slidesId || item.after)) p.append(" ", link(item.link, item.url));
     if (item.after) p.append((/^[.,]/.test(item.after) ? "" : " ") + item.after);
-    // Event names link to the institute. The extra link opens the same PDF as Teaching.
-    const deck = item.slidesId && materials.find((entry) => entry.id === item.slidesId);
-    if (deck && deck.url) {
-      const slides = link(item.slidesLabel || "Slides (PDF)", deck.url);
-      slides.setAttribute("aria-label", slides.textContent + " — " + deck.title);
-      slides.className = "text-link";
-      p.append(" ", slides);
+    row.append(time);
+    if (item.slidesId) {
+      const deck = materials.find((entry) => entry.id === item.slidesId);
+      const body = make("div");
+      const docs = eventDocuments(item, deck, true);
+      body.append(p);
+      if (docs.childElementCount) body.append(docs);
+      row.append(body);
+    } else {
+      row.append(p);
     }
-    row.append(time, p);
     $("#news-list").append(row);
   }
   const toggle = $("#news-toggle");
@@ -147,7 +165,8 @@ if ($("#profiles")) {
     toggle.setAttribute("aria-expanded", String(open));
   }
   toggle.onclick = () => newsState(toggle.getAttribute("aria-expanded") !== "true");
-  newsState(false);
+  // Show every event and its documents on arrival. Visitors can still collapse to four.
+  newsState(true);
 }
 
 // Accessible citation panels, downloadable references and copy fallback.
@@ -235,7 +254,13 @@ function resource(m) {
   const row = make("article", "", "material");
   row.id = m.id;
   const info = make("div");
+  if (m.context) info.append(make("div", m.context, "eyebrow"));
   info.append(make("h3", m.title), make("p", m.description));
+  const event = news.find((item) => item.slidesId && item.slidesId === m.id);
+  if (event) {
+    const docs = eventDocuments(event, m, false);
+    if (docs.childElementCount) info.append(docs);
+  }
   const a = link(m.action, m.url, m.download ? "download" : "upRight");
   a.className = "text-link";
   a.setAttribute("aria-label", m.action + " — " + m.title);

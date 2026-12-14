@@ -13,10 +13,10 @@ const profile = {
   linkedin: "https://www.linkedin.com/in/nurmohammad-forhad-605a19324/",
 };
 
-// The newest four items appear first on the home page. Leave link and url empty
-// for a news item without a link. Use year-month-day (YYYY-MM-DD) for dates.
-// Optional slidesId connects a news item to a PDF in materials below.
-// Keep the corresponding material id unchanged when editing the slides.
+// All news is visible at first. Add new items above older ones, using YYYY-MM-DD.
+// For a presentation, use a complete sentence for text and set slidesId to the
+// teaching material's id. The PDF comes from that material. Set link and url
+// for the official notice. An optional reportUrl adds a separate event report.
 const news = [
   {
     date: "2026-12-11",
@@ -45,10 +45,9 @@ const news = [
   },
   {
     date: "2026-08-25",
-    text: "At an",
-    link: "IASDS seminar",
+    text: "Md. Kamruzzaman, Andaleeb Hassan and I presented Paul Holland’s work on causal inference at an IASDS seminar.",
+    link: "Seminar notice",
     url: "https://iasds-du.ac.bd/event/asds-seminar-on-tuesday-25-august-2026/",
-    after: ", Md. Kamruzzaman, Andaleeb Hassan and I presented Paul Holland’s work on causality.",
     slidesId: "holland-causal-inference",
   },
   {
@@ -64,10 +63,10 @@ const news = [
   },
   {
     date: "2024-01-27",
-    text: "At",
-    link: "R-Fest 2024",
-    url: "https://iasds-du.ac.bd/news/r-fest-2024-organized-by-batch-28-of-isrt/",
-    after: ", I led a team demonstration of how to build survey tables in R.",
+    text: "At R-Fest 2024, I led a team presentation on building statistical tables from survey data in R.",
+    link: "Event notice",
+    url: "https://iasds-du.ac.bd/event/r-fest-on-january-27-saturday-at-isrt/",
+    reportUrl: "https://iasds-du.ac.bd/news/r-fest-2024-organized-by-batch-28-of-isrt/",
     slidesId: "rfest-slides",
     slidesLabel: "Selected slides (PDF)",
   },
@@ -129,35 +128,39 @@ const publications = [
 
 // Add new slides here. The type field creates a filter automatically.
 // Use download:true for scripts. For a PDF use only the filename for url.
-// slideDate is optional. Use the date on the deck or the event date.
+// Keep dated presentations newest first. slideDate and context are optional.
+// The context label is displayed above the title, for example "Fourth-year tutorial".
 const materials = [
-  {
-    id: "optimization-in-r",
-    type: "Slides",
-    slideDate: "12 Jun 2025",
-    title: "Optimization in R with gradient descent and optim()",
-    description:
-      "A short tutorial for fourth-year students. Fit a regression line by minimizing mean squared error, then compare your gradient descent estimates with those from optim().",
-    url: "optimization-in-r.pdf",
-    action: "Open PDF",
-  },
   {
     id: "holland-causal-inference",
     type: "Slides",
     slideDate: "25 Aug 2026",
+    context: "IASDS seminar",
     title: "Paul Holland’s insights into the fundamental problem of causal inference",
     description:
-      "I presented sections 5 and 6 of Holland’s “Statistics and Causal Inference” at IASDS. The slides connect Hume’s ideas about causation to the Fisher–Neyman debate on treatment effects.",
+      "My slides cover sections 5 and 6 of Holland’s “Statistics and Causal Inference,” from Hume’s ideas about causation to the Fisher–Neyman debate on treatment effects.",
     url: "holland-causal-inference.pdf",
+    action: "Open PDF",
+  },
+  {
+    id: "optimization-in-r",
+    type: "Slides",
+    slideDate: "12 Jun 2025",
+    context: "Fourth-year tutorial",
+    title: "Optimization in R with gradient descent and optim()",
+    description:
+      "Fit a regression line by minimizing mean squared error. Compare the estimates from your own gradient descent routine with those from R’s optim() function.",
+    url: "optimization-in-r.pdf",
     action: "Open PDF",
   },
   {
     id: "rfest-slides",
     type: "Slides",
     slideDate: "27 Jan 2024",
+    context: "R-Fest 2024",
     title: "Building statistical tables in R",
     description:
-      "Selected slides from our R-Fest 2024 team presentation. Turn survey counts into percentages, label groups and format tables with gt, gtExtras and gtsummary.",
+      "Selected slides from our team presentation show how to turn survey counts into percentages, label groups and format tables with gt, gtExtras and gtsummary.",
     url: "r-fest.pdf",
     action: "Open PDF",
   },
