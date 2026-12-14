@@ -1117,6 +1117,23 @@ summary .icon {
     aspect-ratio: 1/1.15;
   }
 }
+/* Circular academic profile portrait */
+
+#about .photo > div {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px var(--tint);
+}
+
+#about .photo::after {
+  content: none;
+}
+
+#about .photo img {
+  transform: scale(1.55);
+  transform-origin: 50% 48%;
+}
 @media print {
   header,
   .topbar,
