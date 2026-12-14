@@ -94,7 +94,7 @@ const publications = [
     venue: "Environmental Pollution",
     detail: "Article 129696",
     summary:
-      "Did air pollution in Greater Dhaka change gradually or in sudden shifts? We analyzed 146 months of observations from five monitoring stations in Dhaka, Gazipur and Narayanganj. Using a Bayesian model, we separated changes in trend from changes in seasonality for six pollutants. One clear shift was a decline in carbon monoxide in March 2023.",
+      "This study investigates nonlinear trends, seasonal dynamics, and abrupt structural changes in air pollution across Greater Dhaka. Using the Bayesian Estimator of Abrupt Change, Seasonality, and Trend (BEAST), we analyzed 146 months of observations on six major air pollutants from five monitoring stations. The analysis identified several changes in underlying pollution trends. PM₂.₅ concentrations likely increased in late 2020, while no distinct change point was identified for PM₁₀.",
     links: [
       ["DOI", "https://doi.org/10.1016/j.envpol.2026.129696"],
       ["Project", "research.html#air-quality"],
