@@ -48,7 +48,20 @@ function link(label, url, symbol) {
   return a;
 }
 $$("[data-icon]").forEach((el) => el.replaceWith(icon(el.dataset.icon)));
-$$("[data-cv]").forEach((el) => (el.href = profile.cv));
+// Open the web CV from the navigation bar and the About page's Full CV link.
+// Only links marked data-cv-pdf on the CV page should open the download.
+$$('a[data-cv], a.text-link[href="nur-mohammad-cv.pdf"]').forEach((el) => {
+  el.href = "cv.html";
+  if (el.hasAttribute("data-cv")) el.setAttribute("aria-label", "CV – Curriculum vitae");
+});
+$$("a[data-cv-pdf]").forEach((el) => {
+  if (profile.cv) el.href = profile.cv;
+});
+$$("a[data-profile-link]").forEach((el) => {
+  const url = profile[el.dataset.profileLink];
+  if (url) el.href = url;
+  else el.hidden = true;
+});
 $$("[data-email]").forEach((el) => {
   el.textContent = profile.email;
   el.href = "mailto:" + profile.email;

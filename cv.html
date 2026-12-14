@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CV | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta
+      name="description"
+      content="Nur Mohammad’s academic CV, education and research interests at the University of Dhaka. Download the full curriculum vitae as a PDF."
+    />
+    <link rel="icon" type="image/svg+xml" href="mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/cv.html" />
+    <meta property="og:title" content="CV | Nur Mohammad" />
+    <meta
+      property="og:description"
+      content="Nur Mohammad’s academic CV, education and research interests at the University of Dhaka. Download the full curriculum vitae as a PDF."
+    />
+    <meta property="og:image" content="https://nmohammad27.github.io/portrait.webp" />
+    <script>
+      try {
+        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="content.js" defer></script>
+    <script src="site.js" defer></script>
+    <style>
+      /* Only the CV page uses these rules. Fonts, navigation and colours come from style.css. */
+      .vita {
+        max-width: 900px;
+        padding-top: 42px;
+        padding-bottom: 54px;
+        line-height: 1.56;
+      }
+      .vita h1 {
+        font-size: clamp(42px, 4vw, 52px);
+        line-height: 1;
+      }
+      .cv-subtitle {
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .cv-sheet {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .cv-actions,
+      .cv-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+      .cv-actions {
+        gap: 12px;
+        margin: 28px auto 37px;
+      }
+      .cv-actions a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 41px;
+        padding: 9px 17px;
+        border: 1px solid currentColor;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 620;
+        text-transform: uppercase;
+        letter-spacing: 0.035em;
+        color: #74409c;
+        line-height: 1.4;
+      }
+      :root[data-theme="dark"] .cv-actions a {
+        color: #d2b5f5;
+      }
+      .cv-actions a[data-cv-pdf],
+      :root[data-theme="dark"] .cv-actions a[data-cv-pdf] {
+        color: var(--blue);
+      }
+      .cv-actions .icon {
+        width: 17px;
+        height: 17px;
+      }
+      .cv-actions a:hover {
+        background: var(--soft);
+        text-decoration: none;
+        box-shadow: 0 2px 6px #15264f1a;
+      }
+      .cv-contact h2 {
+        font-size: clamp(32px, 3vw, 39px);
+        margin-bottom: 5px;
+      }
+      .cv-contact p {
+        font-size: 16px;
+        line-height: 1.62;
+      }
+      .cv-links {
+        margin-top: 12px;
+        row-gap: 12px;
+        font-size: 14px;
+        font-weight: 510;
+      }
+      .cv-links a {
+        padding-inline: 13px;
+        line-height: 1.2;
+      }
+      .cv-links a + a {
+        border-left: 1px solid var(--line);
+      }
+      .cv-sheet section,
+      .cv-more {
+        border-top: 1px solid var(--line);
+        margin-top: 25px;
+        padding-top: 23px;
+      }
+      .cv-sheet section h2 {
+        font-size: 29px;
+        margin-bottom: 14px;
+      }
+      .cv-study + .cv-study {
+        margin-top: 18px;
+      }
+      .cv-study h3 {
+        font: 620 17px/1.5 var(--ui);
+        letter-spacing: -0.02em;
+        margin-bottom: 2px;
+        text-wrap: balance;
+      }
+      .cv-study p {
+        font-size: 15px;
+        text-wrap: balance;
+      }
+      .cv-study .cv-dates {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .cv-study .cv-result {
+        font-weight: 570;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .cv-study .cv-result::before {
+        content: "·";
+        margin: 0 8px 0 5px;
+        color: var(--muted);
+      }
+      .cv-fields {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 7px 20px;
+        max-width: 650px;
+        margin: 0 auto;
+        text-align: left;
+        font-size: 15px;
+      }
+      .cv-fields dt {
+        font-weight: 620;
+        color: var(--ink);
+      }
+      .cv-fields dd {
+        margin: 0;
+      }
+      .cv-more {
+        font: italic 17px/1.55 var(--serif);
+        letter-spacing: 0;
+        color: var(--muted);
+        text-wrap: balance;
+      }
+      .cv-more a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @media (max-width: 710px) {
+        .vita {
+          padding-top: 30px;
+          padding-bottom: 35px;
+        }
+        .cv-actions {
+          margin: 24px auto 29px;
+          gap: 10px;
+        }
+        .cv-actions a {
+          min-height: 43px;
+          padding: 9px 11px;
+          font-size: 11px;
+        }
+        .cv-sheet section {
+          padding-top: 22px;
+          margin-top: 22px;
+        }
+        .cv-links {
+          gap: 10px 15px;
+        }
+        .cv-links a {
+          padding-inline: 0;
+        }
+        .cv-links a + a {
+          border-left: 0;
+        }
+        .cv-study .cv-result {
+          display: block;
+          white-space: normal;
+        }
+        .cv-study .cv-result::before {
+          content: none;
+        }
+        .cv-fields {
+          display: block;
+          max-width: 460px;
+        }
+        .cv-fields dt:not(:first-child) {
+          margin-top: 12px;
+        }
+        .cv-sheet section h2 {
+          font-size: 27px;
+        }
+      }
+      @media (max-width: 520px) {
+        .cv-actions {
+          max-width: 345px;
+          display: grid;
+          grid-template-columns: 1.3fr 1fr;
+        }
+        .cv-actions a:first-child {
+          grid-column: 1/-1;
+          font-size: 12px;
+        }
+        .cv-actions a {
+          padding-inline: 6px;
+          gap: 6px;
+        }
+        .cv-links a:first-child {
+          width: 100%;
+        }
+        .cv-fields {
+          font-size: 14.5px;
+        }
+      }
+      @media (max-width: 355px) {
+        .cv-links {
+          font-size: 13px;
+          column-gap: 11px;
+        }
+        .cv-fields dd {
+          text-wrap: pretty;
+        }
+      }
+      @media print {
+        .vita {
+          padding: 0;
+          max-width: 100%;
+          width: 100%;
+          min-height: 0;
+        }
+        .vita h1,
+        .cv-subtitle,
+        .cv-actions {
+          display: none;
+        }
+        .vita * {
+          color: #172439 !important;
+        }
+        .cv-study,
+        .cv-fields {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body id="top" data-page="cv">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="index.html"
+          ><img src="mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="index.html">About</a><a href="research.html">Research</a
+          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
+          ><a href="teaching.html">Teaching</a><a href="notes.html">Notes</a>
+        </nav>
+        <div class="tools">
+          <a href="cv.html" class="cv" data-cv aria-current="page" aria-label="CV – Curriculum vitae"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner vita" id="main">
+      <!-- Edit the visible CV summary here. To change the download, replace
+           nur-mohammad-cv.pdf in the same folder. The two updates are independent. -->
+      <h1>CV</h1>
+      <p class="cv-subtitle">Nur Mohammad — Curriculum Vitae</p>
+
+      <div class="cv-sheet">
+        <!-- Your email and profile links are shared with the About page via content.js. -->
+        <div class="cv-actions">
+          <a href="nur-mohammad-cv.pdf" data-cv-pdf download="Nur_Mohammad_CV.pdf">
+            <i data-icon="download"></i> Download CV (PDF)
+          </a>
+          <a
+            href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ&amp;hl=en"
+            data-profile-link="scholar"
+          >
+            <i data-icon="scholar"></i> Google Scholar
+          </a>
+          <a href="https://orcid.org/0009-0008-1598-3448" data-profile-link="orcid">
+            <i data-icon="orcid"></i> ORCID
+          </a>
+        </div>
+
+        <div class="cv-contact">
+          <h2>Nur Mohammad</h2>
+          <p>Dhaka, Bangladesh</p>
+          <p><a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a></p>
+          <div class="cv-links">
+            <a href="index.html">nmohammad27.github.io</a>
+            <a href="https://github.com/nmohammad27" data-profile-link="github">GitHub</a>
+            <a href="https://www.linkedin.com/in/nurmohammad-forhad-605a19324/" data-profile-link="linkedin"
+              >LinkedIn</a
+            >
+            <a
+              href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ&amp;hl=en"
+              data-profile-link="scholar"
+              >Google Scholar</a
+            >
+            <a href="https://orcid.org/0009-0008-1598-3448" data-profile-link="orcid">ORCID</a>
+          </div>
+        </div>
+
+        <!-- EDUCATION. Copy a cv-study block for a new degree. -->
+        <section id="education" aria-labelledby="cv-education">
+          <h2 id="cv-education">Education</h2>
+          <div class="cv-study">
+            <h3>M.S. in Applied Statistics and Data Science</h3>
+            <p>Institute of Applied Statistics and Data Science, University of Dhaka</p>
+            <p class="cv-dates">July 2026 – Present</p>
+          </div>
+          <div class="cv-study">
+            <h3>B.S. in Applied Statistics</h3>
+            <p>Institute of Applied Statistics and Data Science, University of Dhaka</p>
+            <p class="cv-dates">
+              June 2022 – August 2026
+              <span class="cv-result">CGPA 3.98/4.00 · Ranked 1st in class</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- RESEARCH INTERESTS. Each topic uses a dt heading followed by a dd description. -->
+        <section id="research-interests" aria-labelledby="cv-interests">
+          <h2 id="cv-interests">Research Interests</h2>
+          <dl class="cv-fields">
+            <dt>Causal inference</dt>
+            <dd><a href="research.html#tmle">Targeted maximum likelihood estimation (TMLE)</a></dd>
+            <dt>Applied statistics</dt>
+            <dd>Bayesian modeling and time-series analysis</dd>
+            <dt>Statistical learning</dt>
+            <dd>Machine learning for classification and clustering</dd>
+            <dt>Computation</dt>
+            <dd>Computational statistics and competitive programming</dd>
+          </dl>
+        </section>
+
+        <p class="cv-more">
+          See my <a href="nur-mohammad-cv.pdf" data-cv-pdf>full CV (PDF)</a> for publications, conference
+          presentations, teaching experience, projects and awards.
+        </p>
+      </div>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>
