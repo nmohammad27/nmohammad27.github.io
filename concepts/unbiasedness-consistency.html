@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Unbiasedness and Consistency of Estimators | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta name="description" content="A student-friendly statistical lesson on unbiasedness, consistency, variance, the sample mean and unbiased sample variance, with proofs and worked examples." />
+    <link rel="icon" type="image/svg+xml" href="../mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/concepts/unbiasedness-consistency.html" />
+    <meta property="og:title" content="Unbiasedness and Consistency of Estimators | Nur Mohammad" />
+    <meta property="og:description" content="Learn estimator bias, unbiasedness, consistency, Chebyshev's inequality and the unbiased sample variance." />
+    <meta property="og:image" content="https://nmohammad27.github.io/portrait.webp" />
+    <script>
+      try {
+        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+      window.MathJax = {
+        tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
+        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+      };
+    </script>
+    <link rel="stylesheet" href="../style.css" />
+    <script src="../content.js" defer></script>
+    <script src="../site.js" defer></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  </head>
+  <body id="top" data-page="concept" data-root="../">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="../index.html"><img src="../mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
+        <nav id="nav" aria-label="Main navigation">
+          <a href="../index.html">About</a><a href="../research.html">Research</a>
+          <a href="../publications.html">Publications</a><a href="../projects.html">Projects</a>
+          <a href="../teaching.html" aria-current="page">Teaching</a><a href="../notes.html">Notes</a>
+        </nav>
+        <div class="tools">
+          <a href="../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="inner" id="main">
+      <div class="concept-breadcrumb">
+        <a href="../teaching.html">Teaching</a><span aria-hidden="true">/</span>
+        <a href="../teaching.html#materials">Statistical Concepts</a><span aria-hidden="true">/</span>
+        <span>Unbiasedness and Consistency</span>
+      </div>
+
+      <header class="concept-hero">
+        <span class="eyebrow">Statistical inference · Foundations</span>
+        <h1>Unbiasedness and Consistency of Estimators</h1>
+        <p>
+          How do we know whether an estimator is doing a good job? This lesson explains two important
+          properties of estimators: whether an estimator is correct on average, and whether it gets
+          closer to the population parameter as the sample size increases.
+        </p>
+        <div class="concept-meta">
+          <span>By Nur Mohammad</span><span>Institute of Applied Statistics and Data Science</span>
+          <span>University of Dhaka</span><span>December 2026</span>
+        </div>
+        <div class="concept-actions">
+          <a class="text-link" href="../pdfs/unbiasedness-and-consistency-slides.pdf" target="_blank" rel="noopener">View the 25-slide Beamer lecture <i data-icon="upRight"></i></a>
+          <a class="text-link" href="../teaching.html#materials">Back to teaching materials <i data-icon="arrow"></i></a>
+        </div>
+      </header>
+
+      <section class="concept-overview" aria-label="Lesson overview">
+        <div>
+          <span class="concept-kicker">The central question</span>
+          <h2>Does the estimator target the right value—and does it settle there?</h2>
+          <p>Unbiasedness is about the estimator's average over repeated samples. Consistency is about what happens as the sample size grows.</p>
+        </div>
+        <div>
+          <span class="concept-kicker">After this lesson, you should be able to</span>
+          <ul>
+            <li>Define bias and identify an unbiased estimator.</li>
+            <li>Compare unbiased estimators using variance.</li>
+            <li>Explain and use convergence in probability.</li>
+            <li>Show why the sample mean is consistent.</li>
+            <li>Derive why the denominator of sample variance is \(n-1\).</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="concept-layout">
+        <aside class="concept-toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <ol>
+            <li><a href="#setting">The statistical setting</a></li>
+            <li><a href="#estimator-estimate">Estimator vs estimate</a></li>
+            <li><a href="#unbiasedness">Bias and unbiasedness</a></li>
+            <li><a href="#sample-mean-unbiased">Why the mean is unbiased</a></li>
+            <li><a href="#variance">Variance and precision</a></li>
+            <li><a href="#consistency">Consistency</a></li>
+            <li><a href="#sample-mean-consistent">Why the mean is consistent</a></li>
+            <li><a href="#compare">Unbiasedness vs consistency</a></li>
+            <li><a href="#sampling-distribution">Sampling distribution</a></li>
+            <li><a href="#sample-variance">Unbiased sample variance</a></li>
+            <li><a href="#worked-example">Worked example</a></li>
+            <li><a href="#misunderstandings">Common misunderstandings</a></li>
+            <li><a href="#self-check">Self-check</a></li>
+          </ol>
+        </aside>
+
+        <article class="concept-content">
+          <section class="concept-section" id="setting">
+            <span class="concept-kicker">01 · Foundations</span>
+            <h2>1. The statistical setting</h2>
+            <p>A <strong>population</strong> contains all units or observations of interest. A numerical feature of that population is described by a <strong>parameter</strong>. Usually, the parameter is unknown, so we collect a random sample and calculate a statistic to estimate it.</p>
+            <div class="concept-equation">\[X_1,X_2,\ldots,X_n \quad\longrightarrow\quad T_n=g(X_1,\ldots,X_n)\]</div>
+            <p>Common population parameters include:</p>
+            <ul>
+              <li>\(\mu\): population mean;</li>
+              <li>\(\sigma^2\): population variance;</li>
+              <li>\(p\): population proportion.</li>
+            </ul>
+            <div class="concept-note"><strong>Keep the roles clear</strong><p>The parameter belongs to the population. The statistic is calculated from the sample and is used to estimate that unknown parameter.</p></div>
+          </section>
+
+          <section class="concept-section" id="estimator-estimate">
+            <span class="concept-kicker">02 · Notation</span>
+            <h2>2. Estimator versus estimate</h2>
+            <p>An <strong>estimator</strong> is a rule or formula based on random sample values. Before observing the data, it is a random variable. An <strong>estimate</strong> is the numerical value obtained after we insert the observed data into that formula.</p>
+            <div class="concept-table-wrap"><table class="concept-table">
+              <thead><tr><th>Estimator</th><th>Estimate</th></tr></thead>
+              <tbody><tr><td>\(\displaystyle \bar X=\frac{1}{n}\sum_{i=1}^{n}X_i\)</td><td>\(\displaystyle \bar x=\frac{1}{n}\sum_{i=1}^{n}x_i\)</td></tr>
+              <tr><td>Random variable; capital letters.</td><td>Observed numerical value; lowercase letters.</td></tr></tbody>
+            </table></div>
+            <div class="concept-example"><h3>Small example</h3><p>Suppose the observed sample is \(4,6,8\). The estimator is the formula \(\bar X=(X_1+X_2+X_3)/3\). After observing the data, the estimate is \(\bar x=(4+6+8)/3=6\).</p></div>
+          </section>
+
+          <section class="concept-section" id="unbiasedness">
+            <span class="concept-kicker">03 · Part A — Unbiasedness</span>
+            <h2>3. What does unbiasedness mean?</h2>
+            <p>Let \(T\) be an estimator of an unknown parameter \(\theta\). The <strong>bias</strong> of the estimator is the difference between its expected value and the true parameter:</p>
+            <div class="concept-equation">\[\operatorname{Bias}_{\theta}(T)=E_{\theta}[T]-\theta\]</div>
+            <p>An estimator is <strong>unbiased</strong> if its expected value equals the parameter it estimates:</p>
+            <div class="concept-equation">\[E_{\theta}[T]=\theta\quad\Longleftrightarrow\quad \operatorname{Bias}_{\theta}(T)=0\]</div>
+            <p>The expectation is taken over the estimator's sampling distribution. Imagine repeatedly drawing samples of the same size and calculating the estimator each time. The average of those estimates equals the true parameter when the estimator is unbiased.</p>
+            <div class="concept-note warning"><strong>Important: unbiased does not mean perfect in every sample.</strong><p>A particular estimate can be above or below the true parameter—even quite far away. Unbiasedness describes the estimator's long-run average, not a guarantee for one observed sample.</p></div>
+            <h3>Centre and spread are different</h3>
+            <p>Unbiasedness describes the centre of the sampling distribution. Variance describes its spread. Two estimators can both be unbiased but have very different variability. A low-variance estimator produces estimates that are more tightly clustered from sample to sample.</p>
+          </section>
+
+          <section class="concept-section" id="sample-mean-unbiased">
+            <span class="concept-kicker">04 · Worked derivation</span>
+            <h2>4. Why is the sample mean unbiased?</h2>
+            <p>Suppose \(X_1,\ldots,X_n\) are identically distributed observations with \(E(X_i)=\mu\). The sample mean is</p>
+            <div class="concept-equation">\[\bar X=\frac{1}{n}\sum_{i=1}^{n}X_i.\]</div>
+            <p>Use the <strong>linearity of expectation</strong>. Notice that expectation can be taken term by term:</p>
+            <ol class="concept-steps">
+              <li>Start with the expectation of the sample mean: \(E(\bar X)=E\left(\frac{1}{n}\sum_{i=1}^{n}X_i\right)\).</li>
+              <li>Move the constant outside and apply linearity: \(E(\bar X)=\frac{1}{n}\sum_{i=1}^{n}E(X_i)\).</li>
+              <li>Since every observation has expectation \(\mu\): \(E(\bar X)=\frac{1}{n}\sum_{i=1}^{n}\mu=\frac{n\mu}{n}=\mu\).</li>
+            </ol>
+            <div class="concept-equation">\[\boxed{E(\bar X)=\mu}\]</div>
+            <p>Therefore, the sample mean is an unbiased estimator of the population mean.</p>
+          </section>
+
+          <section class="concept-section" id="variance">
+            <span class="concept-kicker">05 · Precision</span>
+            <h2>5. Comparing unbiased estimators using variance</h2>
+            <p>Suppose \(X_1,\ldots,X_n\) are independent and identically distributed (iid), with \(E(X_i)=\mu\) and \(\operatorname{Var}(X_i)=\sigma^2\). Consider two estimators of the same population mean:</p>
+            <div class="concept-table-wrap"><table class="concept-table">
+              <thead><tr><th>Estimator</th><th>Definition</th><th>What it uses</th></tr></thead>
+              <tbody><tr><td>\(T_1\)</td><td>\(T_1=X_1\)</td><td>Only the first sampled observation.</td></tr><tr><td>\(T_2\)</td><td>\(T_2=\bar X=\frac{X_1+\cdots+X_n}{n}\)</td><td>All \(n\) observations.</td></tr></tbody>
+            </table></div>
+            <p>Both are unbiased because \(E(T_1)=E(X_1)=\mu\) and \(E(T_2)=E(\bar X)=\mu\). But their variances are different:</p>
+            <div class="concept-equation">\[\operatorname{Var}(T_1)=\sigma^2,\qquad \operatorname{Var}(T_2)=\operatorname{Var}(\bar X)=\frac{\sigma^2}{n}.\]</div>
+            <p>For \(n&gt;1\), \(\sigma^2/n&lt;\sigma^2\). Thus, among these two unbiased estimators, the sample mean is more precise: averaging independent observations reduces variability.</p>
+            <div class="concept-note"><strong>What variance tells us</strong><p>Variance measures how much an estimator changes from sample to sample. A smaller variance means estimates are more concentrated around their own mean. Compare variances when estimators target the same parameter and the assumptions are appropriate.</p></div>
+          </section>
+
+          <section class="concept-section" id="consistency">
+            <span class="concept-kicker">06 · Part B — Consistency</span>
+            <h2>6. What is consistency?</h2>
+            <p>Unbiasedness asks whether an estimator is centred at the correct value on average. <strong>Consistency</strong> asks a different question: as the sample size increases, does the estimator become increasingly close to the true parameter?</p>
+            <p>A sequence of estimators \(T_n\) is consistent for \(\theta\) if it <strong>converges in probability</strong> to \(\theta\):</p>
+            <div class="concept-equation">\[T_n\xrightarrow{p}\theta.\]</div>
+            <p>Equivalently, for every fixed tolerance \(\varepsilon&gt;0\),</p>
+            <div class="concept-equation">\[\boxed{\lim_{n\to\infty}P(|T_n-\theta|&lt;\varepsilon)=1}\]</div>
+            <p>Or, in terms of the probability of being outside that tolerance,</p>
+            <div class="concept-equation">\[\lim_{n\to\infty}P(|T_n-\theta|\geq\varepsilon)=0.\]</div>
+            <p>Here, \(\varepsilon\) is a fixed positive distance from the target, while \(n\) grows. Consistency means that the probability of an estimation error at least as large as that distance approaches zero.</p>
+            <div class="concept-example"><h3>Read the probability statement in words</h3><p>Choose any positive tolerance around \(\theta\), however small. With a sufficiently large sample, the estimator has a probability close to one of falling inside that interval.</p></div>
+          </section>
+
+          <section class="concept-section" id="sample-mean-consistent">
+            <span class="concept-kicker">07 · Proof using an inequality</span>
+            <h2>7. Why is the sample mean consistent?</h2>
+            <p>Assume \(X_1,\ldots,X_n\) are iid with population mean \(\mu\) and finite variance \(\sigma^2\). We already know that</p>
+            <div class="concept-equation">\[E(\bar X)=\mu,\qquad \operatorname{Var}(\bar X)=\frac{\sigma^2}{n}.\]</div>
+            <p>Now apply <strong>Chebyshev's inequality</strong>. For any \(\varepsilon&gt;0\),</p>
+            <div class="concept-equation">\[P(|\bar X-\mu|\geq\varepsilon)\leq\frac{\operatorname{Var}(\bar X)}{\varepsilon^2}=\frac{\sigma^2}{n\varepsilon^2}.\]</div>
+            <p>As \(n\to\infty\), the right-hand side approaches zero because \(\sigma^2\) and \(\varepsilon\) are fixed:</p>
+            <div class="concept-equation">\[\lim_{n\to\infty}P(|\bar X-\mu|\geq\varepsilon)=0.\]</div>
+            <p>This is precisely the definition of convergence in probability. Therefore,</p>
+            <div class="concept-equation">\[\boxed{\bar X\xrightarrow{p}\mu}\]</div>
+            <p>The sample mean is a consistent estimator of the population mean under the stated assumptions.</p>
+            <div class="concept-note"><strong>Proof strategy to remember</strong><p>Find the expectation and variance of the estimator. If you can use an inequality to show that the probability of a fixed-size error tends to zero, you have established consistency.</p></div>
+          </section>
+
+          <section class="concept-section" id="compare">
+            <span class="concept-kicker">08 · Important distinction</span>
+            <h2>8. Unbiasedness versus consistency</h2>
+            <p>The two properties are related, but they are not the same. Unbiasedness is a finite-sample expectation property; consistency is a large-sample property.</p>
+            <div class="concept-table-wrap"><table class="concept-table">
+              <thead><tr><th>Property</th><th>Unbiasedness</th><th>Consistency</th></tr></thead>
+              <tbody>
+                <tr><td>Main question</td><td>Is the estimator centred at the true value on average?</td><td>Does it approach the true value as \(n\) grows?</td></tr>
+                <tr><td>Mathematical idea</td><td>\(E(T_n)=\theta\)</td><td>\(T_n\xrightarrow{p}\theta\)</td></tr>
+                <tr><td>Type</td><td>Finite-sample property</td><td>Large-sample property</td></tr>
+                <tr><td>Example</td><td>\(\bar X\) is unbiased.</td><td>\(\bar X\) is consistent.</td></tr>
+                <tr><td>Counterexample</td><td>\(X_1\) can be unbiased.</td><td>\(X_1\) is not consistent for \(\mu\) when \(\sigma^2&gt;0\).</td></tr>
+              </tbody>
+            </table></div>
+            <p>For the estimator \(T_n=X_1\), the expected value remains \(\mu\), but its variance remains \(\sigma^2\) rather than shrinking with \(n\). In a non-degenerate population, repeatedly using only the first observation does not make the estimator concentrate around \(\mu\).</p>
+            <div class="concept-note warning"><strong>Remember</strong><p>Unbiasedness does not automatically imply consistency. Consistency does not require exact unbiasedness at every finite sample size.</p></div>
+          </section>
+
+          <section class="concept-section" id="sampling-distribution">
+            <span class="concept-kicker">09 · Distribution of the sample mean</span>
+            <h2>9. Sampling distribution and standard error</h2>
+            <p>If the observations are iid normal,</p>
+            <div class="concept-equation">\[X_i\sim N(\mu,\sigma^2),\]</div>
+            <p>then the sample mean has the exact normal distribution</p>
+            <div class="concept-equation">\[\boxed{\bar X\sim N\left(\mu,\frac{\sigma^2}{n}\right)}\]</div>
+            <p>The distribution is centred at \(\mu\), and its variance is \(\sigma^2/n\). The <strong>standard error</strong> is the standard deviation of the sampling distribution:</p>
+            <div class="concept-equation">\[SE(\bar X)=\sqrt{\operatorname{Var}(\bar X)}=\frac{\sigma}{\sqrt n}.\]</div>
+            <p>If the population is not normal, the Central Limit Theorem gives an approximate normal distribution for the sample mean under suitable conditions and for a sufficiently large sample.</p>
+            <div class="concept-note"><strong>Do not confuse variance and standard error</strong><p>For the sample mean, variance is \(\sigma^2/n\), while standard error is \(\sigma/\sqrt n\). Standard error is measured in the same units as the observations.</p></div>
+          </section>
+
+          <section class="concept-section" id="sample-variance">
+            <span class="concept-kicker">10 · Estimating population variance</span>
+            <h2>10. Why does sample variance use \(n-1\)?</h2>
+            <p>The population variance \(\sigma^2\) is usually unknown. A common estimator is the sample variance:</p>
+            <div class="concept-equation">\[\boxed{S^2=\frac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar X)^2}\]</div>
+            <p>Here, \(X_i\) is the \(i\)-th observation, \(\bar X\) is the sample mean, and \(n\) is the sample size. The denominator \(n-1\) is the degrees-of-freedom adjustment.</p>
+            <h3>The intuition: one degree of freedom is used to estimate the mean</h3>
+            <p>The deviations from the sample mean always sum to zero:</p>
+            <div class="concept-equation">\[\sum_{i=1}^{n}(X_i-\bar X)=0.\]</div>
+            <p>Once the first \(n-1\) deviations are known, the final deviation is determined by this constraint. There are therefore \(n-1\) freely varying deviations. Dividing by \(n\) tends to underestimate the population variance; dividing by \(n-1\) corrects this downward bias under the iid finite-variance assumptions.</p>
+            <h3>Deriving an identity</h3>
+            <p>Write each deviation from the sample mean as</p>
+            <div class="concept-equation">\[X_i-\bar X=(X_i-\mu)-(\bar X-\mu).\]</div>
+            <p>Square and sum over all observations:</p>
+            <div class="concept-equation">\[\begin{aligned}\sum_{i=1}^{n}(X_i-\bar X)^2
+              &=\sum_{i=1}^{n}(X_i-\mu)^2\\
+              &\quad-2(\bar X-\mu)\sum_{i=1}^{n}(X_i-\mu)
+              +n(\bar X-\mu)^2.\end{aligned}\]</div>
+            <p>But \(\sum_{i=1}^{n}(X_i-\mu)=n(\bar X-\mu)\). Substituting this gives the useful identity:</p>
+            <div class="concept-equation">\[\boxed{\sum_{i=1}^{n}(X_i-\bar X)^2=\sum_{i=1}^{n}(X_i-\mu)^2-n(\bar X-\mu)^2}\]</div>
+            <h3>Proof that \(S^2\) is unbiased</h3>
+            <p>Assume iid observations with \(E(X_i)=\mu\) and \(\operatorname{Var}(X_i)=\sigma^2\). Take expectations of the identity. Since \(E[(X_i-\mu)^2]=\sigma^2\) and \(E[(\bar X-\mu)^2]=\operatorname{Var}(\bar X)=\sigma^2/n\),</p>
+            <div class="concept-equation">\[\begin{aligned}
+              E(S^2)
+              &=\frac{1}{n-1}\left[n\sigma^2-n\operatorname{Var}(\bar X)\right]\\
+              &=\frac{1}{n-1}\left[n\sigma^2-n\left(\frac{\sigma^2}{n}\right)\right]\\
+              &=\frac{n\sigma^2-\sigma^2}{n-1}=\sigma^2.
+            \end{aligned}\]</div>
+            <div class="concept-equation">\[\boxed{E(S^2)=\sigma^2}\]</div>
+            <p>Therefore, the usual sample variance with denominator \(n-1\) is an unbiased estimator of the population variance.</p>
+          </section>
+
+          <section class="concept-section" id="worked-example">
+            <span class="concept-kicker">11 · Numerical illustration</span>
+            <h2>11. Worked example: what happens when the sample grows?</h2>
+            <p>Suppose the population mean is \(\mu=50\) and the population variance is \(\sigma^2=100\). Compare the sample mean for sample sizes \(n=25\) and \(n=100\).</p>
+            <div class="concept-table-wrap"><table class="concept-table">
+              <thead><tr><th>Quantity</th><th>\(n=25\)</th><th>\(n=100\)</th></tr></thead>
+              <tbody>
+                <tr><td>Expected value</td><td>\(E(\bar X)=50\)</td><td>\(E(\bar X)=50\)</td></tr>
+                <tr><td>Variance</td><td>\(100/25=4\)</td><td>\(100/100=1\)</td></tr>
+                <tr><td>Standard error</td><td>\(\sqrt4=2\)</td><td>\(\sqrt1=1\)</td></tr>
+                <tr><td>Chebyshev bound for \(\varepsilon=5\)</td><td>\(4/25=0.16\)</td><td>\(1/25=0.04\)</td></tr>
+              </tbody>
+            </table></div>
+            <p>For example, when \(n=25\), Chebyshev's inequality gives</p>
+            <div class="concept-equation">\[P(|\bar X-50|\geq5)\leq\frac{4}{25}=0.16.\]</div>
+            <p>When \(n=100\), the bound becomes</p>
+            <div class="concept-equation">\[P(|\bar X-50|\geq5)\leq\frac{1}{25}=0.04.\]</div>
+            <p>The expected value stays at 50, while the variance and the upper bound on the probability of a large error decrease as the sample size increases. These are the ideas behind unbiasedness and consistency working together.</p>
+            <div class="concept-note warning"><strong>Interpret the bound correctly</strong><p>Chebyshev's inequality gives an upper bound, not the exact probability. The actual probability may be smaller.</p></div>
+          </section>
+
+          <section class="concept-section" id="misunderstandings">
+            <span class="concept-kicker">12 · Check your understanding</span>
+            <h2>12. Common misunderstandings</h2>
+            <ol>
+              <li><strong>“Unbiased means every estimate equals the parameter.”</strong> No. It means the estimator's expectation equals the parameter.</li>
+              <li><strong>“Unbiased automatically means consistent.”</strong> No. \(X_1\) is unbiased for \(\mu\), but its variability does not shrink with \(n\).</li>
+              <li><strong>“A smaller variance changes the target.”</strong> No. Variance measures spread; expectation describes the centre.</li>
+              <li><strong>“The unbiased sample variance divides by \(n\).”</strong> The usual unbiased sample variance divides by \(n-1\).</li>
+              <li><strong>“Standard error and variance are the same.”</strong> No. For the sample mean, variance is \(\sigma^2/n\), and standard error is \(\sigma/\sqrt n\).</li>
+            </ol>
+          </section>
+
+          <section class="concept-section" id="self-check">
+            <span class="concept-kicker">13 · Practice</span>
+            <h2>13. Quick self-check</h2>
+            <p>Try each question before opening its answer.</p>
+            <details class="concept-check"><summary>1. An estimator \(T\) has \(E(T)=\theta\). What is its bias?</summary><div><p>\(\operatorname{Bias}(T)=E(T)-\theta=0\). Therefore, it is unbiased.</p></div></details>
+            <details class="concept-check"><summary>2. If \(\operatorname{Var}(T_n)=9/n\), what happens as \(n\to\infty\)?</summary><div><p>The variance approaches zero because \(9/n\to0\). This is a useful ingredient in many consistency arguments, but the full proof must also establish concentration around the target.</p></div></details>
+            <details class="concept-check"><summary>3. For iid observations with variance \(\sigma^2\), what is \(\operatorname{Var}(\bar X)\)?</summary><div><p>\(\operatorname{Var}(\bar X)=\sigma^2/n\), assuming independent observations with a common variance.</p></div></details>
+            <details class="concept-check"><summary>4. What denominator is used in the usual unbiased sample variance?</summary><div><p>\(n-1\), the degrees-of-freedom adjustment.</p></div></details>
+            <details class="concept-check"><summary>5. Is \(T_n=X_1\) consistent for \(\mu\) when \(\sigma^2&gt;0\)?</summary><div><p>No. It continues to use only the first observation, and its sampling distribution does not become concentrated around \(\mu\) as \(n\) increases.</p></div></details>
+            <div class="concept-note"><strong>A useful exam habit</strong><p>Write the definition first, state the assumptions, and then substitute the relevant expectation or variance. For a consistency proof, finish by showing that the probability of a fixed-size error tends to zero.</p></div>
+          </section>
+
+          <div class="concept-footer">
+            <a class="text-link" href="../teaching.html#materials"><i data-icon="arrow"></i> Back to Statistical Concepts</a>
+            <a class="text-link" href="../pdfs/unbiasedness-and-consistency-slides.pdf" target="_blank" rel="noopener">Open companion Beamer PDF <i data-icon="upRight"></i></a>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>
