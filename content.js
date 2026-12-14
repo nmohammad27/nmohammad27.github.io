@@ -275,4 +275,15 @@ const notes = [
     ],
     related: ["Try the interactive example", "teaching.html#demo"],
   },
+  {
+    id: "simpsons-paradox",
+    topic: "Statistical reasoning",
+    title: "Simpson's Paradox: When the overall story reverses",
+    paragraphs: [
+      "A conclusion based on one piece of information may change when we examine the groups hidden inside an overall result. The two photographs in this lesson offer an everyday analogy: the same arrangement appears to have two pillars from one viewpoint and three from another.",
+      "The photographs are not themselves Simpson's Paradox. The formal paradox occurs when a comparison seen within separate subgroups changes direction or disappears after those groups are combined. This can happen because the subgroups contribute different numbers of observations to the overall totals.",
+      "Before making a confident claim, examine the subgroup results, their denominators and the way the groups are weighted. Ask yourself: what might be hidden behind the overall number?"
+    ],
+    related: ["Explore the full interactive lesson", "notes-concepts/simpsons-paradox.html"],
+  },
 ];
