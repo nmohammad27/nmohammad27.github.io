@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>When a Small Bias Can Break a Confidence Interval | Nur Mohammad</title>
     <meta name="author" content="Nur Mohammad" />
-    <meta name="description" content="A story-led lesson on asymptotic bias, standard error and confidence-interval coverage: why an estimator can become unbiased and consistent while conventional confidence intervals still fail." />
+    <meta name="description" content="A story-led, mathematical lesson on asymptotic bias, standard error and confidence-interval coverage, with clear LaTeX notation and an interactive rate comparison." />
     <link rel="icon" type="image/svg+xml" href="../mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/notes-concepts/bias-and-confidence-intervals.html" />
     <meta property="og:title" content="When a Small Bias Can Break a Confidence Interval" />
@@ -17,6 +17,20 @@
       } catch {}
     </script>
     <link rel="stylesheet" href="../style.css" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]],
+          processEscapes: true
+        },
+        options: {
+          skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+        },
+        chtml: { scale: 1 }
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
     <script src="../content.js" defer></script>
     <script src="../site.js" defer></script>
     <style>
@@ -39,7 +53,10 @@
       .bc-story { margin: 20px 0; padding: 21px 23px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
       .bc-story p { margin: 9px 0; }
       .bc-story .bc-storyline { color: var(--ink); font-family: var(--serif); font-size: clamp(21px, 2.7vw, 27px); line-height: 1.35; }
-      .bc-equation { overflow-x: auto; margin: 17px 0; padding: 16px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-align: center; color: var(--ink); font-size: clamp(15px, 2vw, 19px); font-weight: 650; }
+      .bc-equation { overflow-x: auto; margin: 17px 0; padding: 16px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); text-align: center; color: var(--ink); font-size: clamp(15px, 2vw, 19px); font-weight: 450; }
+      .bc-equation mjx-container[display="true"] { margin: .25em 0 !important; }
+      mjx-container { max-width: 100%; }
+      mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 2px 0 5px; }
       .bc-equation small { display: block; margin-top: 7px; color: var(--muted); font: 12px/1.5 var(--ui); font-weight: 450; }
       .bc-figure { margin: 20px 0 24px; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--soft); }
       .bc-figure svg { display: block; width: 100%; height: auto; }
@@ -147,23 +164,33 @@
         <span class="bc-kicker">01 · Start with a story</span>
         <h2>The dart player who gets closer—but not fast enough</h2>
         <div class="bc-story">
-          <p class="bc-storyline">Imagine a player trying to hit the exact centre of a dartboard.</p>
+          <p class="bc-storyline">Imagine a dart player trying to hit the exact centre of a dartboard.</p>
           <p>
-            At first, the darts land all over the board. Some are left, some are right, and some are
-            high or low. If the player throws many darts and takes their average landing position, the
-            random ups and downs tend to cancel out. The average becomes more stable.
+            Every shot is a little different. A gust of wind, a small movement of the hand, or ordinary
+            measurement noise makes some darts land to the left and others to the right. If we could
+            repeat the same experiment many times, the random ups and downs would create a cloud of
+            estimates around an average position. This random spread is the story behind <em>standard error</em>.
           </p>
           <p>
-            But there is another problem: the player is standing slightly off-centre, so the throws
-            have a small systematic pull to the right. With practice, that pull gets smaller too.
-            The player is improving in both ways—but imagine the random scatter shrinks much faster
-            than the systematic pull.
+            Now imagine that the player's throwing technique is slightly misaligned. The darts are not
+            just scattered; on average, they land a little to the right of the bullseye. That persistent
+            displacement is the story behind <em>bias</em>.
           </p>
           <p>
-            Eventually, the average landing position is very close to the bullseye in absolute terms.
-            Yet the cloud of darts has become so tight that the remaining small pull is large compared
-            with the cloud's width. The player looks extremely precise, but is still systematically
-            aiming away from the centre.
+            As the player improves their technique and gathers more information, both problems
+            may get smaller. The cloud of random variation becomes tighter, and the systematic
+            displacement also moves toward the bullseye. But suppose the cloud tightens much faster
+            than the displacement disappears.
+          </p>
+          <p>
+            From far away, the remaining displacement looks tiny. Yet compared with the now very narrow
+            cloud, it is substantial. The player has become more precise, but the average throw is still
+            off-centre by several standard errors. A very narrow interval around that average can
+            repeatedly miss the true centre.
+          </p>
+          <p>
+            That is the intuition of this lesson: <strong>it is not enough for bias to approach zero;
+            it must approach zero quickly enough compared with the standard error.</strong>
           </p>
         </div>
         <figure class="bc-figure">
@@ -200,7 +227,7 @@
         </figure>
         <div class="bc-callout">
           <strong>The question that leads to the statistical concept</strong>
-          <p>If the estimator's bias is getting smaller, why should we worry? Because a confidence interval also gets narrower as the standard error shrinks. We must compare the remaining bias with the interval's width—not merely check whether the bias eventually reaches zero.</p>
+          <p>If the estimator's bias is getting smaller, why should we worry? Because a confidence interval also gets narrower as the standard error shrinks. We must compare the remaining bias with the standard error—not merely check whether the bias eventually reaches zero.</p>
         </div>
       </section>
 
@@ -217,14 +244,16 @@
             <span class="bc-tag">Random error</span>
             <h3>How much does the estimate wobble?</h3>
             <p>Different random samples produce different estimates. The standard error measures the sampling variability of the estimator.</p>
-            <div class="bc-equation">SE(θ̂) = √Var(θ̂)</div>
-            <p>In many familiar settings, standard error decreases at a rate proportional to 1/√n.</p>
+            <div class="bc-equation">\[ \operatorname{SE}(\widehat{\theta}_n)
+              = \sqrt{\operatorname{Var}(\widehat{\theta}_n)} \]</div>
+            <p>In many familiar settings, standard error often decreases at the root-sample-size rate, \(n^{-1/2}\).</p>
           </article>
           <article class="bc-card">
             <span class="bc-tag">Systematic bias</span>
             <h3>Is the estimator centred correctly?</h3>
             <p>Across repeated samples, the estimator's average may be above or below the true parameter.</p>
-            <div class="bc-equation">Bias(θ̂) = E(θ̂) − θ</div>
+            <div class="bc-equation">\[ \operatorname{Bias}(\widehat{\theta}_n)
+              = \mathbb{E}[\widehat{\theta}_n] - \theta \]</div>
             <p>Bias can also shrink as n grows—but it may shrink more slowly than the standard error.</p>
           </article>
         </div>
@@ -239,21 +268,32 @@
         <span class="bc-kicker">03 · Now name the statistical idea</span>
         <h2>Asymptotically unbiased does not mean “bias is negligible”</h2>
         <p>
-          Let θ be the fixed population parameter and let θ̂<sub>n</sub> be an estimator based on a
-          sample of size n. The estimator is <strong>asymptotically unbiased</strong> if its bias tends to zero:
+          Let \(\theta\) be the fixed population parameter and let \(\widehat{\theta}_n\)
+          be an estimator based on a sample of size \(n\). The estimator is
+          <strong>asymptotically unbiased</strong> if its bias tends to zero:
         </p>
-        <div class="bc-equation">Bias(θ̂<sub>n</sub>) = E(θ̂<sub>n</sub>) − θ → 0</div>
+        <div class="bc-equation">\[
+          \operatorname{Bias}(\widehat{\theta}_n)
+          = \mathbb{E}[\widehat{\theta}_n] - \theta
+          \longrightarrow 0
+        \]</div>
         <p>
-          This statement tells us that the bias eventually becomes small in absolute terms. It does
-          not tell us whether it is small compared with the estimator's standard error.
+          This says that the bias eventually becomes small in absolute terms. It does <em>not</em>
+          tell us whether the bias is small compared with the estimator's standard error.
         </p>
-        <p>For a conventional, standard-error-based asymptotic confidence interval, the important condition is usually:</p>
-        <div class="bc-equation">Bias(θ̂<sub>n</sub>) / SE(θ̂<sub>n</sub>) → 0
-          <small>Equivalently: Bias(θ̂<sub>n</sub>) = o(SE(θ̂<sub>n</sub>)). The absolute value of the bias is understood when comparing magnitudes.</small>
+        <p>For a conventional, standard-error-based asymptotic confidence interval, the key requirement is typically:</p>
+        <div class="bc-equation">\[
+          \frac{\operatorname{Bias}(\widehat{\theta}_n)}
+               {\operatorname{SE}(\widehat{\theta}_n)}
+          \longrightarrow 0
+        \]
+          <small>Equivalently, in magnitude: \( |\operatorname{Bias}(\widehat{\theta}_n)|
+          = o(\operatorname{SE}(\widehat{\theta}_n)) \).</small>
         </div>
         <p>
-          This is called <strong>negligible asymptotic bias</strong> at the standard-error scale. The bias
-          must become tiny relative to the random sampling variation—not merely tend to zero by itself.
+          This is called <strong>negligible asymptotic bias at the standard-error scale</strong>.
+          The bias must become tiny relative to the estimator's random sampling variation—not merely
+          tend to zero by itself.
         </p>
         <div class="bc-callout warning">
           <strong>A careful wording</strong>
@@ -265,33 +305,54 @@
         <span class="bc-kicker">04 · See the rates side by side</span>
         <h2>Two estimators: both biases vanish, but at different speeds</h2>
         <p>
-          For a simple illustration, suppose the standard error decreases like 1/√n. Compare two
-          possible bias rates. These are teaching examples, not universal formulas for all estimators.
+          For a simple illustration, suppose the standard error decreases at the familiar
+          root-sample-size rate, \(n^{-1/2}\). Now compare two estimators whose biases shrink
+          at different rates. These are teaching examples, not universal formulas for every estimator.
         </p>
         <div class="bc-table-wrap">
           <table class="bc-table">
             <thead><tr><th>Quantity</th><th>Estimator A · fast bias reduction</th><th>Estimator B · slow bias reduction</th></tr></thead>
             <tbody>
-              <tr><td>Standard error</td><td>n<sup>−1/2</sup></td><td>n<sup>−1/2</sup></td></tr>
-              <tr><td>Bias</td><td>n<sup>−1</sup></td><td>n<sup>−1/4</sup></td></tr>
-              <tr class="bc-highlight"><td>Bias / SE</td><td>n<sup>−1/2</sup> → 0</td><td>n<sup>1/4</sup> → ∞</td></tr>
+              <tr><td>Standard error</td><td>\(n^{-1/2}\)</td><td>\(n^{-1/2}\)</td></tr>
+              <tr><td>Bias</td><td>\(n^{-1}\)</td><td>\(n^{-1/4}\)</td></tr>
+              <tr class="bc-highlight"><td>Bias / SE</td><td>\(n^{-1/2}\to 0\)</td><td>\(n^{1/4}\to\infty\)</td></tr>
               <tr><td>What happens?</td><td>Bias becomes negligible relative to SE.</td><td>Bias becomes larger relative to SE.</td></tr>
             </tbody>
           </table>
         </div>
         <h3>Estimator A: the bias disappears faster</h3>
-        <div class="bc-equation">Bias / SE = (n<sup>−1</sup>) / (n<sup>−1/2</sup>) = n<sup>−1/2</sup> → 0</div>
+        <div class="bc-equation">\[
+          \frac{\operatorname{Bias}(\widehat{\theta}_n)}
+               {\operatorname{SE}(\widehat{\theta}_n)}
+          = \frac{n^{-1}}{n^{-1/2}}
+          = n^{-1/2} \longrightarrow 0
+        \]</div>
         <p>The remaining bias becomes negligible compared with the standard error. Subject to the other regularity conditions, the usual centred asymptotic normal approximation can be justified.</p>
         <h3>Estimator B: the bias disappears, but too slowly</h3>
-        <div class="bc-equation">Bias / SE = (n<sup>−1/4</sup>) / (n<sup>−1/2</sup>) = n<sup>1/4</sup> → ∞</div>
+        <div class="bc-equation">\[
+          \frac{\operatorname{Bias}(\widehat{\theta}_n)}
+               {\operatorname{SE}(\widehat{\theta}_n)}
+          = \frac{n^{-1/4}}{n^{-1/2}}
+          = n^{1/4} \longrightarrow \infty
+        \]</div>
         <p>
-          The absolute bias still approaches zero. But the standard error shrinks even faster, so the
-          bias becomes increasingly large when measured in standard-error units. A confidence interval
-          centred on this estimator can become very narrow around a point that is still too far from θ.
+          The absolute bias still approaches zero. Also, its variance is \(n^{-1}\), which tends
+          to zero. Thus this illustrative estimator is still consistent: its estimation error vanishes
+          in probability. But the standard error shrinks faster than the bias, so the bias becomes
+          increasingly large when measured in standard-error units. Consistency alone therefore does
+          not guarantee that a conventional root-\(n\) confidence interval has the right coverage.
         </p>
         <div class="bc-callout">
           <strong>What you may have heard about MSE</strong>
-          <p>MSE(θ̂) = Var(θ̂) + Bias(θ̂)². The relevant comparison is Bias² = o(Var), which is equivalent to |Bias| = o(SE), because Var = SE². We compare bias with standard error—or squared bias with variance—not bias directly with MSE.</p>
+          <p>The mean squared error is \(\operatorname{MSE}(\widehat{\theta}_n)
+          = \operatorname{Var}(\widehat{\theta}_n)
+          + \operatorname{Bias}(\widehat{\theta}_n)^2\).
+          The relevant condition is \(\operatorname{Bias}(\widehat{\theta}_n)^2
+          = o(\operatorname{Var}(\widehat{\theta}_n))\), which is equivalent to
+          \( |\operatorname{Bias}(\widehat{\theta}_n)|
+          = o(\operatorname{SE}(\widehat{\theta}_n))\), since
+          \(\operatorname{SE}^2=\operatorname{Var}\). Compare bias with standard error—or
+          squared bias with variance—not bias directly with MSE.</p>
         </div>
       </section>
 
@@ -299,26 +360,50 @@
         <span class="bc-kicker">05 · Why confidence-interval coverage suffers</span>
         <h2>A narrow interval can be confidently wrong</h2>
         <p>
-          A familiar 95% Wald confidence interval has the form:
+          A familiar 95% Wald confidence interval is:
         </p>
-        <div class="bc-equation">θ̂<sub>n</sub> ± 1.96 × SE(θ̂<sub>n</sub>)</div>
+        <div class="bc-equation">\[
+          \widehat{\theta}_n
+          \;\pm\;
+          z_{0.975}\,\widehat{\operatorname{SE}}(\widehat{\theta}_n),
+          \qquad z_{0.975}\approx 1.96.
+        \]</div>
         <p>
-          Under suitable conditions, the usual justification is that the estimator, after centring at
-          the true parameter and scaling by its standard error, behaves approximately like a standard
-          normal random variable:
+          Here, \(\widehat{\operatorname{SE}}\) is the estimated standard error. Under
+          suitable conditions, the usual justification starts with a central limit theorem for the
+          estimator centred at its own expectation:
         </p>
-        <div class="bc-equation">(θ̂<sub>n</sub> − θ) / SE(θ̂<sub>n</sub>) →<sup>d</sup> N(0, 1)</div>
-        <p>But split the expression into two parts:</p>
-        <div class="bc-equation">
-          (θ̂<sub>n</sub> − θ) / SE
-          = (θ̂<sub>n</sub> − E[θ̂<sub>n</sub>]) / SE
-          + Bias(θ̂<sub>n</sub>) / SE
+        <div class="bc-equation">\[
+          \frac{\widehat{\theta}_n-
+          \mathbb{E}[\widehat{\theta}_n]}
+          {\operatorname{SE}(\widehat{\theta}_n)}
+          \xrightarrow{d} N(0,1).
+        \]</div>
+        <p>To centre the distribution at the true parameter, decompose the standardized error:</p>
+        <div class="bc-equation">\[
+          \underbrace{\frac{\widehat{\theta}_n-\theta}
+          {\operatorname{SE}(\widehat{\theta}_n)}}_{\text{error relative to the truth}}
+          =
+          \underbrace{\frac{\widehat{\theta}_n-
+          \mathbb{E}[\widehat{\theta}_n]}
+          {\operatorname{SE}(\widehat{\theta}_n)}}_{\text{random fluctuation}}
+          +
+          \underbrace{\frac{\operatorname{Bias}(\widehat{\theta}_n)}
+          {\operatorname{SE}(\widehat{\theta}_n)}}_{\text{standardized bias}}.
+        \]</div>
+        <p>
+          The first term is the random fluctuation. The second is the bias measured in standard-error
+          units. If the second term tends to zero, the limiting distribution remains centred at zero.
+          If instead it tends to a nonzero constant \(c\), the limiting distribution is shifted:
+          \(N(c,1)\). A conventional symmetric 95% Wald interval will then generally have
+          coverage below 95%.
+        </p>
+        <div class="bc-equation">\[
+          \text{Limiting coverage}
+          = \Phi(1.96-c)-\Phi(-1.96-c),
+          \]
+          <small>where \(\Phi\) is the standard normal cumulative distribution function.</small>
         </div>
-        <p>
-          The first part describes random fluctuation. The second part is the bias measured in standard-error
-          units. If that second part does not vanish, the limiting distribution is shifted rather than
-          centred at zero. The usual 95% interval then need not cover the true parameter 95% of the time.
-        </p>
         <figure class="bc-figure">
           <svg viewBox="0 0 820 310" role="img" aria-labelledby="coverage-title coverage-desc">
             <title id="coverage-title">A shifted sampling distribution can reduce confidence interval coverage</title>
@@ -340,18 +425,20 @@
           <article class="bc-card">
             <span class="bc-tag">If bias / SE → 0</span>
             <h3>Centred limit</h3>
-            <p>The bias disappears on the standard-error scale. If the centred estimator is asymptotically normal and the SE estimate is valid, the conventional interval can attain its nominal coverage.</p>
+            <p>The bias disappears on the standard-error scale. If the centred estimator is asymptotically normal and the estimated SE is consistent, the conventional interval can attain its nominal coverage.</p>
           </article>
           <article class="bc-card">
             <span class="bc-tag">If bias / SE → c ≠ 0</span>
             <h3>Shifted limit</h3>
-            <p>The limiting distribution is shifted. A usual symmetric Wald interval generally has coverage different from its advertised level.</p>
+            <p>The limiting distribution is shifted to \(N(c,1)\). A usual symmetric Wald interval generally has coverage below its advertised level.</p>
           </article>
         </div>
         <p>
           If the magnitude of bias divided by SE diverges, the usual interval can miss the true value
-          with probability approaching one under the standard shrinking-noise setup. These are asymptotic
-          statements; exact finite-sample coverage depends on the estimator's distribution and assumptions.
+          with probability approaching one under this standard shrinking-noise setup. These are
+          asymptotic statements; exact finite-sample coverage depends on the estimator's distribution
+          and assumptions. In practice, one must also verify that the estimated standard error consistently
+          estimates the true standard error.
         </p>
       </section>
 
@@ -359,7 +446,7 @@
         <span class="bc-kicker">06 · Interactive experiment</span>
         <h2>Watch what happens as the sample grows</h2>
         <p>
-          Move the sample-size slider. Both examples use the same standard error, 1/√n. Only the bias
+          Move the sample-size slider. Both examples use the same standard error, \(n^{-1/2}\). Only the bias
           rate differs. The calculation assumes a normal approximation with the displayed bias and
           standard error, so the coverage values are illustrative.
         </p>
@@ -375,7 +462,7 @@
           <div class="bc-compare">
             <article class="bc-card">
               <span class="bc-tag">Estimator A</span><h3>Fast bias reduction</h3>
-              <p>Bias = n<sup>−1</sup></p>
+              <p>\(\operatorname{Bias}_A(n)=n^{-1}\)</p>
               <div class="bc-metrics" style="grid-template-columns:1fr 1fr">
                 <div class="bc-metric"><span>Bias</span><strong id="fast-bias">0.0100</strong></div>
                 <div class="bc-metric"><span>Bias / SE</span><strong id="fast-ratio">0.10</strong></div>
@@ -386,7 +473,7 @@
             </article>
             <article class="bc-card">
               <span class="bc-tag">Estimator B</span><h3>Slow bias reduction</h3>
-              <p>Bias = n<sup>−1/4</sup></p>
+              <p>\(\operatorname{Bias}_B(n)=n^{-1/4}\)</p>
               <div class="bc-metrics" style="grid-template-columns:1fr 1fr">
                 <div class="bc-metric"><span>Bias</span><strong id="slow-bias">0.3162</strong></div>
                 <div class="bc-metric"><span>Bias / SE</span><strong id="slow-ratio">3.16</strong></div>
@@ -405,7 +492,15 @@
             <div class="bc-plot-legend"><span><i class="bc-swatch"></i>Estimator A · fast bias</span><span><i class="bc-swatch warm"></i>Estimator B · slow bias</span></div>
           </div>
           <p class="bc-result" id="lab-result" aria-live="polite">Both biases approach zero, but the slow bias becomes large relative to the standard error. Its conventional interval loses coverage.</p>
-          <p style="margin:12px 0 0;color:var(--muted);font-size:11px;line-height:1.6">Teaching model: SE = n<sup>−1/2</sup>; bias A = n<sup>−1</sup>; bias B = n<sup>−1/4</sup>. Approximate coverage is calculated as Φ(1.96 − b/SE) − Φ(−1.96 − b/SE), assuming a normal sampling distribution. The model is for intuition, not a substitute for checking an estimator's actual asymptotic theory.</p>
+          <p style="margin:12px 0 0;color:var(--muted);font-size:11px;line-height:1.6">
+            Teaching model: \(\operatorname{SE}(n)=n^{-1/2}\),
+            \(b_A(n)=n^{-1}\), and \(b_B(n)=n^{-1/4}\).
+            Under the normal approximation, the displayed coverage is
+            \(\Phi(1.96-b/\operatorname{SE})-
+            \Phi(-1.96-b/\operatorname{SE})\).
+            This model builds intuition; it does not replace checking an estimator's actual
+            asymptotic theory and standard-error estimator.
+          </p>
         </div>
       </section>
 
@@ -414,13 +509,13 @@
         <h2>How should a statistician respond?</h2>
         <ol class="bc-steps">
           <li><strong>Do not stop at asymptotic unbiasedness.</strong> Ask how quickly the bias approaches zero.</li>
-          <li><strong>Put bias and uncertainty on the same scale.</strong> Compare |Bias| with SE, or Bias² with Variance.</li>
+          <li><strong>Put bias and uncertainty on the same scale.</strong> Compare \( |\operatorname{Bias}| \) with \(\operatorname{SE}\), or \(\operatorname{Bias}^2\) with \(\operatorname{Var}\).</li>
           <li><strong>Check the limiting distribution.</strong> A conventional Wald interval needs an appropriate centred asymptotic normal approximation and a consistent standard-error estimate.</li>
           <li><strong>Use a suitable remedy if bias matters.</strong> Depending on the problem, researchers may use bias correction, undersmoothing, robust bias-aware intervals or a different inferential method. No single remedy works in every setting.</li>
         </ol>
         <div class="bc-callout">
           <strong>Where does this appear in advanced statistics?</strong>
-          <p>This issue appears in nonparametric and kernel estimation, smoothing, regularized machine-learning estimators and semiparametric inference. For root-n inference in many semiparametric methods, a second-order remainder must typically be smaller than n<sup>−1/2</sup>, along with other regularity conditions.</p>
+          <p>This issue appears in nonparametric and kernel estimation, smoothing, regularized machine-learning estimators and semiparametric inference. For root-\(n\) inference in many semiparametric methods, a second-order remainder must typically be \(o_p(n^{-1/2})\), along with other regularity conditions.</p>
         </div>
         <h3>Quick self-check</h3>
         <details class="bc-quiz">
@@ -428,16 +523,16 @@
           <div><p><strong>No.</strong> Bias must also be negligible relative to the standard error, and the normality and standard-error conditions must hold.</p></div>
         </details>
         <details class="bc-quiz">
-          <summary>2. If SE = n<sup>−1/2</sup> and bias = n<sup>−1</sup>, what happens to bias / SE?</summary>
-          <div><p>It equals n<sup>−1/2</sup>, which tends to zero. The bias is negligible at the standard-error scale.</p></div>
+          <summary>2. If \(\operatorname{SE}=n^{-1/2}\) and \(\operatorname{Bias}=n^{-1}\), what happens to bias / SE?</summary>
+          <div><p>It equals \(n^{-1/2}\), which tends to zero. The bias is negligible at the standard-error scale.</p></div>
         </details>
         <details class="bc-quiz">
-          <summary>3. If bias = n<sup>−1/4</sup> while SE = n<sup>−1/2</sup>, what happens?</summary>
-          <div><p>Bias / SE = n<sup>1/4</sup>, which diverges. The bias shrinks in absolute terms but becomes larger relative to the standard error.</p></div>
+          <summary>3. If \(\operatorname{Bias}=n^{-1/4}\) while \(\operatorname{SE}=n^{-1/2}\), what happens?</summary>
+          <div><p>\(\operatorname{Bias}/\operatorname{SE}=n^{1/4}\), which diverges. The bias shrinks in absolute terms but becomes larger relative to the standard error.</p></div>
         </details>
         <details class="bc-quiz">
           <summary>4. What is the correct MSE condition corresponding to negligible bias?</summary>
-          <div><p>Bias² = o(Variance). Since SE² = Variance, this is equivalent to |Bias| = o(SE). Do not compare bias directly with MSE because they are on different scales.</p></div>
+          <div><p>\(\operatorname{Bias}^2=o(\operatorname{Var})\). Since \(\operatorname{SE}^2=\operatorname{Var}\), this is equivalent to \( |\operatorname{Bias}|=o(\operatorname{SE})\). Do not compare bias directly with MSE because they are on different scales.</p></div>
         </details>
       </section>
 
