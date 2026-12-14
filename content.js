@@ -270,6 +270,17 @@ const materials = [
       url: "concepts/p-value-story.html",
       action: "Explore concept",
   },
+  
+  {
+    id: "bayesian-method",
+    type: "Statistical Concept",
+    context: "Statistical inference · Bayesian inference",
+    title: "Bayesian Method: From Prior to Posterior",
+    description:
+      "A story-driven interactive lesson explaining prior beliefs, likelihood, Bayes' rule, posterior updating, the Beta prior, the Bernoulli likelihood, Beta–Bernoulli conjugacy, and the posterior mean.",
+    url: "concepts/bayesian-method.html",
+    action: "Explore concept",
+  },
 
 ];
 
