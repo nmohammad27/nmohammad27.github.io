@@ -216,17 +216,6 @@ const materials = [
     action: "Explore concept",
   },
   {
-    id: "walking-times-r",
-    type: "Programming",
-    context: "Descriptive statistics · Base R lab",
-    title: "R Lab: Comparing the Mean, Median and Outlier Sensitivity",
-    description:
-      "Reproduce the walking-time scenarios in base R. Compare mean, median, standard deviation and IQR under changes in magnitude and rank, with a simple diagnostic plot.",
-    url: "teaching/programming/walking-times.R",
-    action: "Download R script",
-    download: true,
-  },
-  {
     id: "course-101-slides",
     type: "Statistical Concept",
     title: "How much do exam scores vary within groups?",
