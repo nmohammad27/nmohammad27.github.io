@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The Night-Before Exam Puzzle | Nur Mohammad</title>
+  <meta name="author" content="Nur Mohammad" />
+  <meta name="description" content="An interactive statistical puzzle: how many topics should you study to maximize your chance of reaching your exam target? Explore coverage, memory overload, expected marks and probability." />
+  <link rel="canonical" href="https://nmohammad27.github.io/teaching/puzzle-problems/exam-preparation-puzzle.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="The Night-Before Exam Puzzle: How Many Topics Should You Study?" />
+  <meta property="og:description" content="Your syllabus has 20 topics. Your teacher picks 5. Your memory has other plans. Find the study strategy with the highest chance of reaching your target." />
+  <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
+  <script>
+    try {
+      if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch {}
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"], ["$", "$"]], displayMath: [["\\[", "\\]"], ["$$", "$$"]] },
+      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+    };
+  </script>
+  <!-- The first path is used by the organized website bundle. The fallback supports the older flat repository layout. -->
+  <link rel="stylesheet" href="../../assets/css/style.css" onerror="this.onerror=null;this.href='../../style.css';" />
+  <script src="../../data/content.js" defer onerror="this.onerror=null;this.src='../../content.js';"></script>
+  <script src="../../assets/js/site.js" defer onerror="this.onerror=null;this.src='../../js/site.js';"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    .exam-story { margin:20px 0 24px; padding:22px 24px; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:10px; background:var(--soft); }
+    .exam-story p { margin:8px 0; }
+    .exam-story-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:17px; }
+    .exam-story-stat { padding:13px 14px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+    .exam-story-stat span { display:block; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+    .exam-story-stat strong { display:block; margin-top:3px; color:var(--ink); font:650 23px/1.25 var(--serif); }
+    .exam-quote { margin:17px 0 0; padding:13px 16px; border-radius:8px; background:var(--tint); color:var(--ink); font:600 17px/1.5 var(--serif); }
+    .exam-lab { margin:20px 0; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+    .exam-lab-head { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; flex-wrap:wrap; margin-bottom:15px; }
+    .exam-lab-head h3 { margin:0 0 4px; font-size:22px; }
+    .exam-lab-head p { margin:0; color:var(--muted); font-size:13px; }
+    .exam-reset { padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--soft); color:var(--ink); font:650 12px var(--ui); cursor:pointer; }
+    .exam-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .exam-field { min-width:0; padding:13px 14px; border:1px solid var(--line); border-radius:9px; background:var(--soft); }
+    .exam-field label { display:block; margin-bottom:6px; color:var(--ink); font-size:12px; font-weight:750; }
+    .exam-field input[type=number] { width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); font:600 15px var(--ui); }
+    .exam-field input[type=range] { width:100%; margin:8px 0 3px; accent-color:var(--blue); cursor:pointer; }
+    .exam-field small { display:block; margin-top:5px; color:var(--muted); font-size:11px; line-height:1.5; }
+    .exam-range-value { float:right; color:var(--blue); font-weight:800; font-variant-numeric:tabular-nums; }
+    .exam-field.full { grid-column:1/-1; }
+    .exam-rule { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 0; }
+    .exam-rule span { padding:6px 9px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:11px; background:var(--bg); }
+    .exam-results { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:18px 0 12px; }
+    .exam-metric { min-width:0; padding:14px; border:1px solid var(--line); border-radius:9px; background:var(--soft); }
+    .exam-metric span { display:block; min-height:30px; color:var(--muted); font-size:10px; line-height:1.4; text-transform:uppercase; letter-spacing:.06em; }
+    .exam-metric strong { display:block; margin-top:5px; color:var(--ink); font:700 clamp(20px,2.5vw,27px)/1.2 var(--serif); font-variant-numeric:tabular-nums; }
+    .exam-metric em { display:block; margin-top:4px; color:var(--muted); font-size:10px; font-style:normal; }
+    .exam-optimum { position:relative; overflow:hidden; margin:14px 0; padding:20px 21px; border:1px solid var(--line); border-left:4px solid #26845b; border-radius:10px; background:var(--soft); }
+    .exam-optimum .exam-opt-label { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .exam-optimum-main { display:flex; align-items:baseline; flex-wrap:wrap; gap:9px 18px; margin:6px 0; }
+    .exam-optimum-main strong { color:#26845b; font:700 clamp(32px,5vw,46px)/1.1 var(--serif); }
+    .exam-optimum-main span { color:var(--muted); font-size:13px; }
+    .exam-optimum p { margin:7px 0 0; font-size:13px; }
+    .exam-funny { margin:14px 0; padding:14px 16px; border:1px dashed var(--line); border-radius:9px; background:var(--bg); }
+    .exam-funny strong { display:block; margin-bottom:4px; color:var(--blue); font:650 18px/1.3 var(--serif); }
+    .exam-funny p { margin:0; font-size:13px; }
+    .exam-chart-card { margin:17px 0; padding:17px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+    .exam-chart-title { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+    .exam-chart-title strong { color:var(--ink); font-size:14px; }
+    .exam-chart-title span { color:var(--muted); font-size:11px; }
+    .exam-chart { width:100%; height:auto; display:block; margin-top:8px; overflow:visible; }
+    .exam-chart text { fill:var(--muted); font:11px var(--ui); }
+    .exam-chart .gridline { stroke:var(--line); stroke-width:1; }
+    .exam-chart .curve { fill:none; stroke:var(--blue); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .exam-chart .point { fill:var(--blue); opacity:.62; cursor:pointer; }
+    .exam-chart .point:hover,.exam-chart .point:focus { opacity:1; stroke:var(--ink); stroke-width:2; outline:none; }
+    .exam-chart .selected-ring { fill:none; stroke:var(--blue); stroke-width:2.5; }
+    .exam-chart .best-diamond { fill:#26845b; stroke:var(--bg); stroke-width:1.5; }
+    .exam-legend { display:flex; flex-wrap:wrap; gap:12px 18px; margin-top:6px; color:var(--muted); font-size:11px; }
+    .exam-legend span { display:inline-flex; align-items:center; gap:6px; }
+    .exam-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--blue); }
+    .exam-legend i.best { background:#26845b; border-radius:1px; transform:rotate(45deg); }
+    .exam-chart-hint { margin:8px 0 0; color:var(--muted); font-size:11px; }
+    .exam-top-table { width:100%; border-collapse:collapse; margin:12px 0 0; font-size:12px; }
+    .exam-top-table th,.exam-top-table td { padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; }
+    .exam-top-table th { color:var(--muted); background:var(--soft); font-weight:750; }
+    .exam-top-table tr.best-row td { color:var(--ink); font-weight:800; background:var(--tint); }
+    .exam-share { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:15px; padding:15px; border:1px solid var(--line); border-radius:9px; background:var(--soft); }
+    .exam-share p { margin:0; color:var(--muted); font-size:12px; }
+    .exam-share-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+    .exam-share button { padding:9px 12px; border:1px solid var(--line); border-radius:7px; background:var(--bg); color:var(--ink); font:650 12px var(--ui); cursor:pointer; }
+    .exam-share button.primary { border-color:var(--blue); background:var(--blue); color:#fff; }
+    .exam-toast { position:fixed; z-index:50; right:20px; bottom:20px; max-width:min(360px,calc(100vw - 40px)); padding:12px 15px; border-radius:8px; background:var(--ink); color:var(--bg); box-shadow:0 8px 25px #0002; font-size:13px; opacity:0; transform:translateY(8px); pointer-events:none; transition:.2s ease; }
+    .exam-toast.show { opacity:1; transform:translateY(0); }
+    .exam-step { margin:18px 0; padding:18px 20px; border:1px solid var(--line); border-radius:9px; }
+    .exam-step h3 { margin:0 0 8px; font-size:21px; }
+    .exam-step p { margin:8px 0; line-height:1.8; }
+    .exam-equation { overflow-x:auto; margin:14px 0; padding:16px 13px; border:1px solid var(--line); border-radius:8px; background:var(--soft); color:var(--ink); text-align:center; font-size:clamp(15px,1.9vw,19px); line-height:1.8; }
+    .exam-equation small { display:block; margin-top:5px; color:var(--muted); font:11px/1.5 var(--ui); }
+    .exam-assumption { margin:18px 0; padding:17px 19px; border:1px solid var(--line); border-left:3px solid var(--warm); border-radius:8px; background:var(--soft); }
+    .exam-assumption p { margin:5px 0 0; font-size:13px; }
+    .exam-footer-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:20px; border-top:1px solid var(--line); }
+    @media(max-width:850px){ .exam-results{grid-template-columns:repeat(2,minmax(0,1fr))}.exam-story-grid{grid-template-columns:1fr 1fr} }
+    @media(max-width:620px){ .exam-story-grid,.exam-fields{grid-template-columns:1fr}.exam-field.full{grid-column:auto}.exam-lab{padding:14px}.exam-results{grid-template-columns:1fr 1fr}.exam-story{padding:16px}.exam-share{align-items:flex-start}.exam-share-buttons{width:100%}.exam-share button{flex:1} }
+    @media(max-width:390px){ .exam-results{grid-template-columns:1fr}.exam-optimum{padding:16px} }
+    @media(prefers-reduced-motion:reduce){.exam-toast{transition:none}}
+    @media print{.exam-lab-head button,.exam-share,.exam-reset,.exam-toc,.exam-chart-hint{display:none!important}}
+  </style>
+</head>
+<body id="top" data-page="concept" data-root="../../">
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="topbar">
+    <div class="inner bar">
+      <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='../../images/mark.svg';}else{this.onerror=null;this.src='../../mark.svg';}" width="35" height="35" alt="" />Nur Mohammad</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="../../index.html">About</a><a href="../../research.html">Research</a>
+        <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
+        <a href="../../teaching.html" aria-current="page">Teaching</a><a href="../../notes.html">Notes</a>
+      </nav>
+      <div class="tools">
+        <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
+        <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
+        <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="inner" id="main">
+    <div class="concept-breadcrumb">
+      <a href="../../teaching.html">Teaching</a><span aria-hidden="true">/</span>
+      <a href="../../teaching.html#materials">Puzzle Problem</a><span aria-hidden="true">/</span>
+      <span>The Night-Before Exam Puzzle</span>
+    </div>
+
+    <header class="concept-hero">
+      <span class="concept-kicker">Probability · Memory · A little exam-night drama</span>
+      <h1>The Night-Before Exam Puzzle: How Many Topics Should You Study?</h1>
+      <p>
+        Your exam is tomorrow. The syllabus has 20 topics. Your teacher will choose 5.
+        You want at least 15 marks. Should you study everything, or should you protect your memory
+        from an ambitious late-night syllabus marathon? Let's let probability decide.
+      </p>
+      <div class="concept-meta"><span>By Nur Mohammad</span><span>Institute of Applied Statistics and Data Science</span><span>University of Dhaka</span><span>Interactive probability puzzle</span></div>
+      <div class="concept-actions">
+        <a href="#experiment">Build your exam scenario <span aria-hidden="true">↓</span></a>
+        <a href="#learning">Show me the mathematics <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+
+    <div class="concept-layout" style="margin-top:30px">
+      <aside class="concept-toc exam-toc">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#story">The night-before story</a></li>
+          <li><a href="#experiment">Build your exam</a></li>
+          <li><a href="#results">Your strategy report</a></li>
+          <li><a href="#learning">The mathematical story</a></li>
+          <li><a href="#assumptions">What the model assumes</a></li>
+          <li><a href="#check">Check your understanding</a></li>
+        </ol>
+      </aside>
+
+      <article class="concept-content">
+        <section class="concept-section" id="story">
+          <span class="concept-kicker">01 · The night before the exam</span>
+          <h2>It is 11:47 PM. The syllabus is looking at you.</h2>
+          <div class="exam-story">
+            <p>Imagine this: tomorrow morning, you have a university examination. Your teacher has prepared a question bank, but you do not know which questions will appear.</p>
+            <p>There are <strong>20 topics</strong>. The teacher will randomly select <strong>5 different topics</strong>, and each question is worth <strong>5 marks</strong>. Your target is at least <strong>15 out of 25</strong>.</p>
+            <p>You have a choice. Study only a few topics and remember them well, or cover almost everything and risk remembering less. Your memory is not a cloud-storage subscription: adding more files does not guarantee you can find them tomorrow.</p>
+            <div class="exam-story-grid">
+              <div class="exam-story-stat"><span>The syllabus</span><strong>20 topics</strong></div>
+              <div class="exam-story-stat"><span>The question paper</span><strong>5 questions</strong></div>
+              <div class="exam-story-stat"><span>Your mission</span><strong>15 / 25</strong></div>
+            </div>
+            <div class="exam-quote">The real question is not “Can I read all the topics?” It is “How many should I study to give myself the best chance?”</div>
+          </div>
+          <p>Let's build a simple model. You can change the examination and memory settings yourself. The page will calculate the expected number of familiar questions, your expected marks, and the number of topics that maximizes your probability of reaching the target.</p>
+        </section>
+
+        <section class="concept-section" id="experiment">
+          <span class="concept-kicker">02 · Your turn · Change the scenario</span>
+          <h2>Build your examination survival plan</h2>
+          <p>Start with the default example, or replace the numbers with your own examination. The teacher is assumed to choose distinct topics uniformly at random, and every question carries equal marks.</p>
+
+          <div class="exam-lab">
+            <div class="exam-lab-head">
+              <div><h3>Exam settings</h3><p>Tell us what tomorrow's question paper looks like.</p></div>
+              <button class="exam-reset" id="exam-reset" type="button">↺ Reset defaults</button>
+            </div>
+            <div class="exam-fields">
+              <div class="exam-field">
+                <label for="exam-N">How many topics are in your syllabus?</label>
+                <input id="exam-N" type="number" min="2" max="100" step="1" value="20" />
+                <small>Total number of possible topics. Choose between 2 and 100.</small>
+              </div>
+              <div class="exam-field">
+                <label for="exam-q">How many questions will appear?</label>
+                <input id="exam-q" type="number" min="1" max="20" step="1" value="5" />
+                <small>Each question comes from a different topic; no topic is selected twice.</small>
+              </div>
+              <div class="exam-field">
+                <label for="exam-m">How many marks is each question worth?</label>
+                <input id="exam-m" type="number" min="0.5" max="100" step="0.5" value="5" />
+                <small>Total examination marks are calculated automatically.</small>
+              </div>
+              <div class="exam-field">
+                <label for="exam-target">What is your target score (at least)?</label>
+                <input id="exam-target" type="number" min="0" max="10000" step="0.5" value="15" />
+                <small>The model finds the probability of reaching or exceeding this score.</small>
+              </div>
+              <div class="exam-field full">
+                <label for="exam-k">How many topics do you plan to study? <span class="exam-range-value" id="exam-k-label">15 topics</span></label>
+                <input id="exam-k" type="range" min="1" max="20" step="1" value="15" />
+                <small>Move the slider or click a point on the graph to compare your plan with the model's recommended strategy.</small>
+              </div>
+              <div class="exam-field">
+                <label for="exam-p0">Baseline recall probability (p₀)</label>
+                <input id="exam-p0" type="number" min="0.01" max="1" step="0.01" value="0.85" />
+                <small>Recall probability before the overload penalty applies. For example, 0.85 means 85%.</small>
+              </div>
+              <div class="exam-field">
+                <label for="exam-C">Memory-capacity threshold (C)</label>
+                <input id="exam-C" type="number" min="0" max="20" step="1" value="12" />
+                <small>Up to C studied topics, the model applies no extra overload penalty.</small>
+              </div>
+              <div class="exam-field full">
+                <label for="exam-lambda">Memory-overload penalty (λ) <span class="exam-range-value" id="exam-lambda-label">0.010</span></label>
+                <input id="exam-lambda" type="range" min="0" max="0.05" step="0.001" value="0.01" />
+                <small>Controls how quickly recall probability falls after the capacity threshold. A larger λ means a stronger penalty.</small>
+              </div>
+            </div>
+            <div class="exam-rule" aria-label="Model assumptions">
+              <span>Equal question probability</span><span>Equal marks</span><span>Random selection without replacement</span><span>Unstudied topic = 0 marks</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="concept-section" id="results">
+          <span class="concept-kicker">03 · The verdict · According to this model</span>
+          <h2>Your exam survival report</h2>
+          <p>Here is what your chosen study plan looks like on average. Remember: an expected value is a long-run average across many hypothetical examinations, not a promise about one particular paper.</p>
+
+          <div class="exam-results" aria-live="polite">
+            <div class="exam-metric"><span>Expected familiar questions</span><strong id="out-familiar">3.75</strong><em>Questions from topics you studied</em></div>
+            <div class="exam-metric"><span>Expected questions remembered</span><strong id="out-recalled">2.91</strong><em>Familiar questions you recall correctly</em></div>
+            <div class="exam-metric"><span>Expected total marks</span><strong id="out-marks">14.57</strong><em id="out-total">Out of 25 marks</em></div>
+            <div class="exam-metric"><span>Chance of reaching your target</span><strong id="out-probability">66.1%</strong><em id="out-target-label">At least 15 marks</em></div>
+          </div>
+
+          <div class="exam-optimum" aria-live="polite">
+            <div class="exam-opt-label">The strategy with the highest target probability</div>
+            <div class="exam-optimum-main"><strong id="out-opt-k">15 topics</strong><span id="out-opt-prob">66.1% chance of reaching your target</span></div>
+            <p id="out-opt-detail">Under the current assumptions, studying 15 topics gives the highest probability of reaching at least 15 marks.</p>
+          </div>
+
+          <div class="exam-funny" aria-live="polite">
+            <strong id="out-funny-title">The Strategic Scholar 🧠</strong>
+            <p id="out-funny-text">You have found the sweet spot. Your syllabus is still large, but your memory has not submitted a formal resignation.</p>
+          </div>
+
+          <div class="exam-chart-card">
+            <div class="exam-chart-title"><strong>Which study plan gives you the best chance?</strong><span>Probability of reaching your target</span></div>
+            <svg id="exam-prob-chart" class="exam-chart" viewBox="0 0 760 330" role="img" aria-label="Line chart showing the probability of reaching the target score for each possible number of topics studied."></svg>
+            <div class="exam-legend"><span><i></i>Your selected number of topics</span><span><i class="best"></i>Best number of topics in this model</span></div>
+            <p class="exam-chart-hint">Tip: click any point on the curve to try that number of topics. The results above will update.</p>
+          </div>
+
+          <div class="concept-table-wrap">
+            <table class="concept-table exam-top-table">
+              <thead><tr><th>Study plan</th><th>Expected marks</th><th>Chance of target</th></tr></thead>
+              <tbody id="exam-top-plans"><tr><td>15 topics</td><td>14.57</td><td>66.1%</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="exam-share">
+            <p><strong>Got a result worth bragging about?</strong><br />Share your study strategy. Your classmates may disagree; probability will not.</p>
+            <div class="exam-share-buttons">
+              <button class="primary" id="exam-facebook" type="button">Share on Facebook ↗</button>
+              <button id="exam-copy" type="button">Copy my result</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="concept-section" id="learning">
+          <span class="concept-kicker">04 · For the curious · The mathematics behind the story</span>
+          <h2>Let's solve the puzzle, one decision at a time</h2>
+          <p>We have turned the story into a probability model. Now let's see why each part of the model is needed. The key is that two different things happen: the teacher selects questions, and the student tries to remember the topics.</p>
+
+          <div class="exam-step">
+            <h3>Step 1 · Give the student's decision a name</h3>
+            <p>Let:</p>
+            <ul>
+              <li><strong>N</strong> = total number of topics in the syllabus;</li>
+              <li><strong>q</strong> = number of questions selected for the examination;</li>
+              <li><strong>m</strong> = marks for each question;</li>
+              <li><strong>k</strong> = number of topics the student studies;</li>
+              <li><strong>G</strong> = target score the student wants to reach.</li>
+            </ul>
+            <p>Our student chooses k. The teacher then selects q distinct topics uniformly from N topics. The total possible examination marks are q × m.</p>
+            <div class="exam-equation">Total examination marks = q × m<small>For the default example: 5 × 5 = 25 marks.</small></div>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 2 · How many examination questions will be familiar?</h3>
+            <p>Suppose the student studies k topics. The teacher selects q questions from the N topics, without replacement. Let <strong>H</strong> be the number of selected questions whose topics the student studied.</p>
+            <p>This is a hypergeometric setting: we are counting how many “successes” (studied topics) appear in a sample drawn without replacement.</p>
+            <div class="exam-equation">\[H\sim\operatorname{Hypergeometric}(N,k,q)\]</div>
+            <p>The probability of seeing exactly h familiar questions is:</p>
+            <div class="exam-equation">\[P(H=h\mid k)=\frac{\binom{k}{h}\binom{N-k}{q-h}}{\binom{N}{q}}\]</div>
+            <p>But we do not always need the full distribution to find the average number of familiar questions. Each of the q exam questions has probability k/N of coming from a topic the student studied. Therefore:</p>
+            <div class="exam-equation">\[\boxed{E(H\mid k)=q\frac{k}{N}}\]<small>Default example with k = 15: 5 × 15/20 = 3.75 familiar questions on average.</small></div>
+            <div class="concept-note"><strong>Why 3.75 questions? Is that possible in a real exam?</strong><p>A single exam cannot contain 3.75 questions. This is an expectation: if the same random exam-setting process were repeated many times, the average number of familiar questions would approach 3.75.</p></div>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 3 · A familiar topic is not automatically a remembered topic</h3>
+            <p>Now we introduce the memory-load assumption. Even after studying a topic, the student may fail to recall it during the examination. We represent the probability of correctly recalling a studied topic by <strong>p<sub>k</sub></strong>.</p>
+            <p>Our simple memory-overload model is:</p>
+            <div class="exam-equation">\[\boxed{p_k=p_0\exp\left[-\lambda\{(k-C)_+\}^2\right]}\]<small>Here, (x)<sub>+</sub> = max(0, x).</small></div>
+            <ul>
+              <li><strong>p₀:</strong> baseline probability of recalling a studied topic;</li>
+              <li><strong>C:</strong> the topic threshold up to which no extra overload penalty is applied;</li>
+              <li><strong>λ:</strong> controls how strongly recall declines after that threshold;</li>
+              <li><strong>k:</strong> number of topics studied.</li>
+            </ul>
+            <p>If k is no larger than C, the penalty is zero and p<sub>k</sub> = p₀. Once k exceeds C, the exponential penalty becomes stronger as the student tries to cover more topics.</p>
+            <div class="exam-equation">\[p_k=\begin{cases}p_0,&k\leq C,\\p_0e^{-\lambda(k-C)^2},&k>C.\end{cases}\]</div>
+            <p>For our default settings, p₀ = 0.85, C = 12 and λ = 0.01. If the student studies 15 topics:</p>
+            <div class="exam-equation">\[p_{15}=0.85e^{-0.01(15-12)^2}\approx0.7768\]<small>So the model assigns about a 77.7% recall probability to each studied topic.</small></div>
+            <div class="exam-assumption"><strong>Important:</strong><p>This is an illustrative memory-load function, not a measured law of human memory. We are using it to explore a mathematical trade-off. Later, we can replace it with a more realistic model supported by learning or memory data.</p></div>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 4 · How many questions will the student answer correctly?</h3>
+            <p>Suppose the exam contains h familiar questions. For each one, the student recalls the topic correctly with probability p<sub>k</sub>. We assume these recall outcomes are independent and have the same probability.</p>
+            <p>Let <strong>X</strong> be the number of correctly answered questions. Conditional on H = h:</p>
+            <div class="exam-equation">\[X\mid H=h,k\sim\operatorname{Binomial}(h,p_k)\]</div>
+            <p>Questions from topics the student did not study receive zero marks in this simple model. Since every question is worth m marks, the total score is:</p>
+            <div class="exam-equation">\[S=mX\]</div>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 5 · Calculate the expected examination marks</h3>
+            <p>Given H = h, the expected number of correct answers is h × p<sub>k</sub>. Averaging over the random question selection gives:</p>
+            <div class="exam-equation">\[E(X\mid k)=p_kE(H\mid k)=p_kq\frac{k}{N}\]</div>
+            <p>Each correct answer is worth m marks. Therefore, the expected total marks are:</p>
+            <div class="exam-equation">\[\boxed{E(S\mid k)=m\,q\frac{k}{N}\,p_k}\]</div>
+            <p>For the default example with k = 15, the expected number of familiar questions is 3.75, and the recall probability is approximately 0.7768. Thus:</p>
+            <div class="exam-equation">\[E(S\mid15)=5\times5\times\frac{15}{20}\times0.7768\approx14.57\text{ marks}\]</div>
+            <p>This is the expected score, not a guarantee that the student will receive 14.57 marks in one examination.</p>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 6 · Calculate the probability of reaching the target</h3>
+            <p>The student does not merely want a high average. They want at least G marks. Since each correct question gives m marks, the number of correct answers required is:</p>
+            <div class="exam-equation">\[r=\left\lceil\frac{G}{m}\right\rceil\]</div>
+            <p>For the default target of 15 marks and 5 marks per question, the student needs at least 3 correct answers.</p>
+            <p>For a given number h of familiar questions, the number of correct answers follows a binomial distribution. We combine this with the hypergeometric probability of having h familiar questions:</p>
+            <div class="exam-equation">\[\boxed{\begin{aligned}P(S\geq G\mid k)=&\sum_{h=\max(r,\,q-(N-k))}^{\min(q,k)}\frac{\binom{k}{h}\binom{N-k}{q-h}}{\binom{N}{q}}\\&\times\sum_{x=r}^{h}\binom{h}{x}p_k^x(1-p_k)^{h-x}.\end{aligned}}\]</div>
+            <p>The first part describes the teacher's random question selection. The second part describes the student's recall. The sum considers every possible number of familiar questions that could allow the student to reach the target.</p>
+          </div>
+
+          <div class="exam-step">
+            <h3>Step 7 · Search for the best number of topics</h3>
+            <p>There are only N possible study choices: k = 1, 2, …, N. We calculate the target probability for every choice and select the one with the highest value:</p>
+            <div class="exam-equation">\[\boxed{k^*=\underset{k\in\{1,2,\ldots,N\}}{\operatorname{argmax}}\;P(S\geq G\mid k)}\]</div>
+            <p>For the default values (N = 20, q = 5, m = 5, G = 15, p₀ = 0.85, C = 12, λ = 0.01), the best choice is 15 topics. The model gives a probability of approximately 66.1% of reaching at least 15 marks.</p>
+            <p>Studying all 20 topics gives every exam question a familiar topic, but the memory penalty is much stronger. In this illustrative model, the chance of reaching the target falls to about 40.4%.</p>
+          </div>
+
+          <div class="concept-note"><strong>The central lesson</strong><p>More coverage increases the chance that an exam question comes from a studied topic. But under our assumed memory-load model, studying beyond a threshold reduces recall. The optimal strategy balances these two forces.</p></div>
+        </section>
+
+        <section class="concept-section" id="assumptions">
+          <span class="concept-kicker">05 · Read the small print</span>
+          <h2>What does this simple model assume?</h2>
+          <ul>
+            <li>The teacher selects q distinct topics uniformly from the N available topics.</li>
+            <li>Every question has the same mark value.</li>
+            <li>The student studies exactly k topics.</li>
+            <li>All studied topics have the same recall probability p<sub>k</sub>.</li>
+            <li>Recall outcomes are independent, conditional on k.</li>
+            <li>An unstudied topic earns zero marks, and a studied topic earns either full marks or zero marks.</li>
+            <li>The memory-overload parameters are chosen for illustration; they are not estimates from a student-memory experiment.</li>
+          </ul>
+          <div class="exam-assumption"><strong>What we have deliberately left out for now</strong><p>Different topic difficulties, unequal study time, partial marks, topic relationships, revision schedules, sleep and individual differences in memory. We can add these later. For now, the aim is to understand one clean probability model.</p></div>
+        </section>
+
+        <section class="concept-section" id="check">
+          <span class="concept-kicker">06 · Check your understanding</span>
+          <h2>Can you explain the puzzle?</h2>
+          <details class="concept-check"><summary>1. Why do we use a hypergeometric distribution for the number of familiar questions?</summary><div><p>Because the teacher selects a fixed number of distinct topics from a finite set without replacement. The student has studied k of the N topics, and H counts how many studied topics appear in the exam.</p></div></details>
+          <details class="concept-check"><summary>2. Why can the expected number of familiar questions be 3.75?</summary><div><p>An expectation is an average over repeated hypothetical examinations. A single exam has an integer number of familiar questions, but the long-run average can be fractional.</p></div></details>
+          <details class="concept-check"><summary>3. Does studying all topics always maximize the chance of reaching the target?</summary><div><p>No. It maximizes topic coverage, but the memory-load model may reduce the probability of recalling each studied topic. The best number depends on the parameters and the target score.</p></div></details>
+          <details class="concept-check"><summary>4. Is the memory-overload formula a proven law of human memory?</summary><div><p>No. It is an illustrative mathematical assumption. To make empirical claims, we would need data and a defensible model for learning and forgetting.</p></div></details>
+        </section>
+
+        <div class="concept-footer">
+          <a class="text-link" href="../../teaching.html#materials">← Back to Teaching materials</a>
+          <a class="text-link" href="#top">Back to top ↑</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+      <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+      <a href="#top">Back to top <i data-icon="up"></i></a>
+    </div>
+  </footer>
+  <div class="exam-toast" id="exam-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const defaults = { N: 20, q: 5, m: 5, target: 15, k: 15, p0: 0.85, C: 12, lambda: 0.01 };
+      const ids = ["N", "q", "m", "target", "k", "p0", "C", "lambda"];
+      const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+      const fmt = (x, digits = 2) => Number.isFinite(x) ? x.toFixed(digits) : "—";
+      const pct = (x) => `${(100 * x).toFixed(1)}%`;
+      let latest = null;
+      let toastTimer = null;
+
+      // Pre-compute log-factorials for stable combinations (N is capped at 100).
+      const logFact = [0];
+      for (let i = 1; i <= 220; i++) logFact[i] = logFact[i - 1] + Math.log(i);
+      function logChoose(n, r) {
+        if (r < 0 || r > n || !Number.isInteger(n) || !Number.isInteger(r)) return -Infinity;
+        return logFact[n] - logFact[r] - logFact[n - r];
+      }
+      function memoryRecall(k, p0, C, lambda) {
+        const overload = Math.max(k - C, 0);
+        return p0 * Math.exp(-lambda * overload * overload);
+      }
+      function binomialTail(n, p, r) {
+        if (r <= 0) return 1;
+        if (r > n) return 0;
+        if (p <= 0) return 0;
+        if (p >= 1) return 1;
+        let sum = 0;
+        for (let x = r; x <= n; x++) {
+          const logP = logChoose(n, x) + x * Math.log(p) + (n - x) * Math.log1p(-p);
+          sum += Math.exp(logP);
+        }
+        return clamp(sum, 0, 1);
+      }
+      function targetProbability(N, q, m, target, k, p0, C, lambda) {
+        if (target <= 0) return 1;
+        if (target > q * m) return 0;
+        const needed = Math.ceil(target / m - 1e-12);
+        const p = memoryRecall(k, p0, C, lambda);
+        const hMin = Math.max(0, q - (N - k));
+        const hMax = Math.min(q, k);
+        const logDenom = logChoose(N, q);
+        let total = 0;
+        for (let h = Math.max(hMin, needed); h <= hMax; h++) {
+          const logHyper = logChoose(k, h) + logChoose(N - k, q - h) - logDenom;
+          const hyper = Math.exp(logHyper);
+          total += hyper * binomialTail(h, p, needed);
+        }
+        return clamp(total, 0, 1);
+      }
+      function calculate(params) {
+        const { N, q, m, target, p0, C, lambda } = params;
+        const curve = [];
+        let bestK = 1;
+        let bestProbability = -1;
+        for (let k = 1; k <= N; k++) {
+          const p = memoryRecall(k, p0, C, lambda);
+          const familiar = q * k / N;
+          const recalled = familiar * p;
+          const expectedMarks = m * recalled;
+          const probability = targetProbability(N, q, m, target, k, p0, C, lambda);
+          const row = { k, p, familiar, recalled, expectedMarks, probability };
+          curve.push(row);
+          // In a tie, keep the smaller k: it uses fewer study topics.
+          if (probability > bestProbability + 1e-12) {
+            bestProbability = probability;
+            bestK = k;
+          }
+        }
+        return { curve, bestK, bestProbability };
+      }
+      function getParams() {
+        const N = clamp(Math.round(Number($("exam-N").value) || defaults.N), 2, 100);
+        $("exam-N").value = N;
+        $("exam-q").max = N;
+        $("exam-k").max = N;
+        $("exam-C").max = N;
+        const q = clamp(Math.round(Number($("exam-q").value) || defaults.q), 1, N);
+        $("exam-q").value = q;
+        const mRaw = Number($("exam-m").value);
+        const m = clamp(Number.isFinite(mRaw) && mRaw > 0 ? mRaw : defaults.m, 0.5, 100);
+        $("exam-m").value = m;
+        const targetRaw = Number($("exam-target").value);
+        const target = clamp(Number.isFinite(targetRaw) ? targetRaw : defaults.target, 0, 10000);
+        $("exam-target").value = target;
+        const k = clamp(Math.round(Number($("exam-k").value) || 1), 1, N);
+        $("exam-k").value = k;
+        const p0Raw = Number($("exam-p0").value);
+        const p0 = clamp(Number.isFinite(p0Raw) ? p0Raw : defaults.p0, 0.01, 1);
+        $("exam-p0").value = p0;
+        const C = clamp(Math.round(Number($("exam-C").value) || 0), 0, N);
+        $("exam-C").value = C;
+        const lambdaRaw = Number($("exam-lambda").value);
+        const lambda = clamp(Number.isFinite(lambdaRaw) ? lambdaRaw : defaults.lambda, 0, 0.05);
+        $("exam-lambda").value = lambda;
+        return { N, q, m, target, k, p0, C, lambda };
+      }
+      function renderChart(curve, selectedK, bestK) {
+        const svg = $("exam-prob-chart");
+        const W = 760, H = 330, L = 58, R = 22, T = 20, B = 47;
+        const plotW = W - L - R, plotH = H - T - B;
+        const maxK = curve.length;
+        const x = (k) => L + (maxK === 1 ? 0 : (k - 1) / (maxK - 1)) * plotW;
+        const y = (p) => T + (1 - p) * plotH;
+        const yTicks = [0, .25, .5, .75, 1];
+        const xTicks = [...new Set([1, Math.max(1, Math.round(maxK * .25)), Math.max(1, Math.round(maxK * .5)), Math.max(1, Math.round(maxK * .75)), maxK])];
+        let html = "";
+        yTicks.forEach((v) => {
+          const yy = y(v);
+          html += `<line class="gridline" x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" />`;
+          html += `<text x="${L-10}" y="${yy+4}" text-anchor="end">${Math.round(v*100)}%</text>`;
+        });
+        xTicks.forEach((v) => {
+          const xx = x(v);
+          html += `<line class="gridline" x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" opacity=".45" />`;
+          html += `<text x="${xx}" y="${H-17}" text-anchor="middle">${v}</text>`;
+        });
+        const path = curve.map((d, i) => `${i ? "L" : "M"}${x(d.k).toFixed(2)},${y(d.probability).toFixed(2)}`).join(" ");
+        html += `<path class="curve" d="${path}" />`;
+        curve.forEach((d) => {
+          html += `<circle class="point" data-k="${d.k}" cx="${x(d.k)}" cy="${y(d.probability)}" r="3.4" tabindex="0" role="button" aria-label="Study ${d.k} topics: ${pct(d.probability)} chance of reaching the target"><title>${d.k} topics: ${pct(d.probability)}</title></circle>`;
+        });
+        const selected = curve[selectedK - 1];
+        const best = curve[bestK - 1];
+        if (selected) {
+          html += `<circle class="selected-ring" cx="${x(selected.k)}" cy="${y(selected.probability)}" r="8" />`;
+          html += `<text x="${x(selected.k)}" y="${Math.max(13, y(selected.probability)-14)}" text-anchor="middle" font-weight="800">Your plan</text>`;
+        }
+        if (best) {
+          const bx = x(best.k), by = y(best.probability);
+          html += `<path class="best-diamond" d="M ${bx} ${by-7} L ${bx+7} ${by} L ${bx} ${by+7} L ${bx-7} ${by} Z"><title>Best: ${best.k} topics, ${pct(best.probability)}</title></path>`;
+          if (best.k !== selectedK) html += `<text x="${bx}" y="${Math.min(H-B-7, by+23)}" text-anchor="middle" font-weight="800">Best</text>`;
+        }
+        html += `<text x="${L + plotW/2}" y="${H-1}" text-anchor="middle" font-weight="700">Number of topics studied</text>`;
+        svg.innerHTML = html;
+        svg.querySelectorAll(".point").forEach((point) => {
+          const choose = () => { $("exam-k").value = point.dataset.k; update(); };
+          point.addEventListener("click", choose);
+          point.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); choose(); } });
+        });
+      }
+      function funnyMessage(params, result, selected) {
+        const { k, N, target } = params;
+        if (target > params.q * params.m) {
+          return ["The impossible-target committee 🚨", "Your target is higher than the total marks available. Even the professor cannot award marks that are not on the paper. Lower the target or increase the exam total."];
+        }
+        if (result.bestProbability < 0.05) {
+          return ["Emergency revision meeting 📚", "This model gives every strategy a very small chance of reaching the target. The syllabus may need a meeting with the exam setter."];
+        }
+        if (k === result.bestK) {
+          return ["The Strategic Scholar 🧠", "You picked the model's sweet spot. Your syllabus is still large, but your memory has not submitted a formal resignation."];
+        }
+        if (k > result.bestK) {
+          return ["The Syllabus Speedrunner 🏃", `You are trying to cover ${k} topics, while this model prefers ${result.bestK}. Your brain has asked whether the syllabus comes with a search function.`];
+        }
+        return ["The Selective Scholar 🎯", `You are studying ${k} topics. The model suggests ${result.bestK}. A little more coverage may help—but do not let the syllabus negotiate you into reading the entire library.`];
+      }
+      function topPlans(curve, bestK) {
+        const sorted = [...curve].sort((a,b) => b.probability - a.probability || a.k - b.k).slice(0,5);
+        $("exam-top-plans").innerHTML = sorted.map((d) => `<tr class="${d.k === bestK ? "best-row" : ""}"><td>${d.k} topic${d.k === 1 ? "" : "s"}${d.k === bestK ? " · best" : ""}</td><td>${fmt(d.expectedMarks)}</td><td>${pct(d.probability)}</td></tr>`).join("");
+      }
+      function update() {
+        const params = getParams();
+        $("exam-k-label").textContent = `${params.k} topic${params.k === 1 ? "" : "s"}`;
+        $("exam-lambda-label").textContent = params.lambda.toFixed(3);
+        const result = calculate(params);
+        const selected = result.curve[params.k - 1];
+        latest = { params, result, selected };
+        const totalMarks = params.q * params.m;
+        $("out-familiar").textContent = fmt(selected.familiar);
+        $("out-recalled").textContent = fmt(selected.recalled);
+        $("out-marks").textContent = fmt(selected.expectedMarks);
+        $("out-total").textContent = `Out of ${fmt(totalMarks, totalMarks % 1 ? 1 : 0)} marks`;
+        $("out-probability").textContent = pct(selected.probability);
+        $("out-target-label").textContent = `At least ${fmt(params.target, params.target % 1 ? 1 : 0)} marks`;
+        const best = result.curve[result.bestK - 1];
+        $("out-opt-k").textContent = `${result.bestK} topic${result.bestK === 1 ? "" : "s"}`;
+        $("out-opt-prob").textContent = `${pct(result.bestProbability)} chance of reaching your target`;
+        let detail;
+        if (params.target > totalMarks) {
+          detail = "Your target exceeds the total possible marks, so every strategy has a 0% chance. The page reports the smallest study plan as the tie-breaker.";
+        } else if (Math.abs(result.bestProbability - selected.probability) < 1e-10) {
+          detail = `Your current plan is already optimal. Studying ${params.k} topics gives the highest target probability in this model.`;
+        } else {
+          detail = `Your current plan is ${params.k} topics. The model's best choice is ${result.bestK}, which raises the target probability from ${pct(selected.probability)} to ${pct(result.bestProbability)}.`;
+        }
+        $("out-opt-detail").textContent = detail;
+        const [funnyTitle, funnyText] = funnyMessage(params, result, selected);
+        $("out-funny-title").textContent = funnyTitle;
+        $("out-funny-text").textContent = funnyText;
+        renderChart(result.curve, params.k, result.bestK);
+        topPlans(result.curve, result.bestK);
+      }
+      function showToast(message) {
+        const toast = $("exam-toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+      function shareText() {
+        if (!latest) return "";
+        const { params, result, selected } = latest;
+        return `My Night-Before Exam Puzzle result: I plan to study ${params.k} of ${params.N} topics. The model's best strategy is ${result.bestK} topics, with a ${pct(result.bestProbability)} chance of reaching at least ${params.target} marks. My plan's expected score is ${fmt(selected.expectedMarks)} out of ${fmt(params.q * params.m)}. My brain has requested that the syllabus stop sending notifications. #NightBeforeExam #Statistics`;
+      }
+      function shareUrl() {
+        if (window.location.protocol === "file:") return null;
+        const url = new URL(window.location.href);
+        const { params } = latest;
+        Object.entries({ N: params.N, q: params.q, m: params.m, target: params.target, k: params.k, p0: params.p0, C: params.C, lambda: params.lambda }).forEach(([key,value]) => url.searchParams.set(key, value));
+        return url.toString();
+      }
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+          else {
+            const area = document.createElement("textarea"); area.value = text; area.style.position = "fixed"; area.style.opacity = "0";
+            document.body.append(area); area.select(); document.execCommand("copy"); area.remove();
+          }
+          showToast("Your exam strategy has been copied. Go impress the group chat.");
+        } catch { showToast("Copy was blocked by the browser. You can select and copy the result text manually."); }
+      }
+      function applyQueryParams() {
+        const query = new URLSearchParams(window.location.search);
+        const map = { N:"N", q:"q", m:"m", target:"target", k:"k", p0:"p0", C:"C", lambda:"lambda" };
+        Object.entries(map).forEach(([key,id]) => { if (query.has(key) && Number.isFinite(Number(query.get(key)))) $("exam-"+id).value = query.get(key); });
+      }
+      ids.forEach((id) => $("exam-"+id).addEventListener("input", update));
+      $("exam-reset").addEventListener("click", () => { Object.entries(defaults).forEach(([id,value]) => $("exam-"+id).value = value); update(); showToast("Defaults restored. The exam is still tomorrow."); });
+      $("exam-copy").addEventListener("click", () => copyText(shareText() + (shareUrl() ? `\n\nTry my settings: ${shareUrl()}` : "\n\nTry this puzzle on my academic website after it is published.")));
+      $("exam-facebook").addEventListener("click", () => {
+        const url = shareUrl();
+        if (!url) { showToast("Publish this page on your website first; then Facebook can share its public link."); return; }
+        const share = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+        window.open(share, "_blank", "noopener,noreferrer,width=720,height=620");
+      });
+      applyQueryParams();
+      update();
+    })();
+  </script>
+</body>
+</html>
