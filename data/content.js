@@ -150,6 +150,16 @@ const materials = [
     action: "Explore the solution",
   },
   {
+    id: "exam-preparation-puzzle",
+    type: "Puzzle Problem",
+    context: "Probability · Decision making · Expected value",
+    title: "The Night-Before Exam Puzzle",
+    description:
+      "How many topics should a student study to maximize the probability of passing an examination?",
+    url: "teaching/puzzle-problems/exam-preparation-puzzle.html",
+    action: "Explore the puzzle",
+  },
+  {
     id: "holland-causal-inference",
     type: "Seminar & Conference Talks",
     slideDate: "25 Aug 2026",
@@ -420,5 +430,4 @@ const notes = [
       "notes/articles/bias-and-confidence-intervals.html"
     ],
   },
-
 ];
