@@ -171,6 +171,19 @@ const materials = [
     url: "teaching/programming/optimization-in-r-slides.pdf",
     action: "Open PDF",
   },
+  
+  {
+    id: "data-tracker-table",
+    type: "Seminar & Conference Talks",
+    slideDate: "5 Feb 2024",
+    context: "Applied Statistics and Data Science Seminar",
+    title: "Data Tracker Table",
+    description:
+      "A 20-minute talk on Data Tracker Table, delivered at the Applied Statistics and Data Science Seminar at ISRT, University of Dhaka.",
+    url: "https://iasds-du.ac.bd/event/applied-statistics-and-data-science-seminar-on-monday-february-5-2024/",
+    action: "Event notice",
+  },
+
   {
     id: "rfest-slides",
     type: "Seminar & Conference Talks",
