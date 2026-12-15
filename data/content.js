@@ -181,7 +181,7 @@ const materials = [
     description:
       "A 20-minute talk on Data Tracker Table, delivered at the Applied Statistics and Data Science Seminar at ISRT, University of Dhaka.",
     url: "https://iasds-du.ac.bd/event/applied-statistics-and-data-science-seminar-on-monday-february-5-2024/",
-    action: "Event notice",
+    action: "Seminar notice",
   },
 
   {
