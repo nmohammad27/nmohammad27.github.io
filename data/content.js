@@ -216,16 +216,6 @@ const materials = [
     action: "Explore concept",
   },
   {
-    id: "mean-median",
-    type: "Worksheet",
-    context: "Descriptive statistics · Practice worksheet",
-    title: "Mean, Median and Sensitivity to Extreme Values",
-    description:
-      "A guided exercise using seven walking times to compare the mean and median, investigate a long observation, and see when a change in rank can move the median. Includes a separate answer key.",
-    url: "teaching/worksheets/mean-median.pdf",
-    action: "Open worksheet",
-  },
-  {
     id: "walking-times-r",
     type: "Programming",
     context: "Descriptive statistics · Base R lab",
