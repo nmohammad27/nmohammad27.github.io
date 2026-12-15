@@ -368,6 +368,7 @@ listing("#resources", materials, resource, "type", [
   "Seminar & Conference Talks",
   "Statistical Concept",
   "Advanced Statistical Concept",
+  "Puzzle Problem",
   "ML Concept",
   "Worksheet",
   "Programming",
