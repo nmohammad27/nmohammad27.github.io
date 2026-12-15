@@ -1,41 +1,174 @@
-# nmohammad27.github.io
-Personal academic website of Nur Mohammad, featuring research, publications, teaching materials and statistical resources.
+# Nur Mohammad — Academic Website
 
+Personal academic website for research, publications, projects, teaching resources and statistical notes.
 
-## Adding a statistical concept
+The website's existing visual identity is intentionally preserved: Newsreader and Inter typography, the navy/blue colour palette, responsive layout, light/dark themes, navigation and page structure remain in place. The recent update focuses on organizing files and making the Teaching and Notes libraries easier to maintain.
 
-The Teaching page builds its category filters and resource entries from `content.js`. To add a concept, add an object to the `materials` array with `type: "Statistical Concept"`, a unique `id`, a title, a short description, and a URL to its HTML page. The filter button is generated automatically by `site.js`.
+## Folder map
 
-Create each full lesson as a separate HTML file inside `concepts/`. Reuse `../style.css` and the shared header/footer so the page follows the site's typography, colours, responsive layout and dark-mode setting. If a lesson uses mathematical notation, load MathJax as shown in `concepts/unbiasedness-consistency.html`. Put companion PDFs in `pdfs/` and link to them using a path relative to the concept page (for example, `../pdfs/example.pdf`).
+```text
+.
+├── index.html, research.html, publications.html, projects.html
+├── teaching.html, notes.html, cv.html
+├── assets/
+│   ├── css/style.css             # Shared site styles and design tokens
+│   ├── js/site.js                # Navigation, filters and interactions
+│   ├── fonts/                    # Newsreader and Inter web fonts
+│   └── images/                   # Logo, portrait and shared visual assets
+├── data/
+│   └── content.js                # Profile, news, publications, teaching and notes data
+├── cv/
+│   └── nur-mohammad-cv.pdf
+├── research/
+│   └── undergraduate-project/   # B.S. project report
+├── publications/
+│   ├── manuscripts/
+│   ├── posters/
+│   └── supplementary/
+├── academic/
+│   ├── awards/
+│   ├── certificates/
+│   ├── academic-service/
+│   └── workshops/
+├── teaching/
+│   ├── seminar-conference-talks/
+│   ├── statistical-concepts/
+│   │   └── slides/               # Companion decks and concept slide PDFs
+│   ├── advanced-statistical-concepts/
+│   │   └── slides/
+│   ├── ml-concepts/
+│   ├── worksheets/
+│   └── programming/
+├── notes/
+│   ├── articles/                 # Full-length Notes lessons
+│   └── images/                   # Images used by Notes articles
+├── concepts/                     # Legacy redirects; do not add new lessons here
+├── notes-concepts/               # Legacy redirects; do not add new articles here
+└── pdfs/                         # Legacy folder note only; do not add new PDFs here
+```
 
-Current concept lesson: `concepts/unbiasedness-consistency.html`. Its companion Beamer presentation is `pdfs/unbiasedness-and-consistency-slides.pdf`.
+See [`MIGRATION.md`](MIGRATION.md) for the exact old-to-new file mapping.
 
-## Adding a standalone statistical note
+## The main rule: content data vs. files
 
-The Notes page uses the `notes` array in `content.js`. Each note's short summary appears on `notes.html`; its `related` link can open a full standalone lesson.
+- **`data/content.js`** controls what appears in the Teaching and Notes lists, plus profile links, news and publications.
+- **The folders under `teaching/`, `notes/`, `research/` and `cv/` hold the actual files.**
+- **`assets/` holds shared code, fonts and images.** Edit `assets/css/style.css` only when changing the design; edit `assets/js/site.js` for site-wide behaviour.
 
-Keep full Notes lessons in `notes-concepts/` and their supporting images in `notes-concepts/images/`. For a new lesson:
+When adding a resource, first place the file in its matching folder, then add an entry to `data/content.js`. The `url` in that file must be a path from the repository root, for example:
 
-1. Create `notes-concepts/your-topic.html`.
-2. Put supporting images in `notes-concepts/images/` and reference them with paths such as `images/example.webp` from the lesson.
-3. Reuse the site's shared files with parent-relative paths: `../style.css`, `../content.js`, `../site.js`, and `../mark.svg`. Add `data-root="../"` to the lesson's `<body>` so the shared navigation, theme and CV links work from the subfolder.
-4. Add a new object to the `notes` array in the root `content.js`. Use a unique `id`, `topic`, `title`, `paragraphs`, and `related: ["Read the full lesson", "notes-concepts/your-topic.html"]`.
-5. Commit the HTML, supporting assets and updated `content.js` together.
+```js
+url: "teaching/statistical-concepts/my-new-lesson.html"
+```
 
-The existing `notes.html` and `site.js` already render the Notes list and its related link, so they normally do not need changes for each new lesson. See `notes-concepts/README` for the folder-specific maintenance guide.
+Do not put a leading `/` in these data URLs. This keeps the links working on GitHub Pages and local previews.
 
-### Current short Notes topics
+## Teaching: add a new resource
 
-The first four entries in `content.js` are expandable explanations shown directly on `notes.html`: p-values, confidence intervals, standard deviation versus standard error, and correlation versus causation. Simpson's Paradox is also listed there and links to its full lesson at `notes-concepts/simpsons-paradox.html`. The first four entries retain their original IDs so existing Notes bookmarks continue to work.
+The Teaching page has six permanent categories, shown in this order:
 
+1. Seminar & Conference Talks
+2. Statistical Concept
+3. Advanced Statistical Concept
+4. ML Concept
+5. Worksheet
+6. Programming
 
-## Mean, median and robustness teaching unit
+The filters are intentionally configured to show all six categories even when a category has no entries yet. This means the ML Concept section is ready for future work.
 
-The Teaching page includes a connected learning unit on the mean, median and sensitivity to extreme observations:
+### Add a PDF, worksheet, talk or programming file
 
-- Full concept lesson: `concepts/mean-median-robustness.html`.
-- Practice worksheet and answer key: `pdfs/mean-median.pdf`.
-- Reproducible base-R lab: `walking-times.R`.
-- Short explanation in the Notes page: the `mean-median-outliers` entry in `content.js`.
+1. Upload the file to the matching folder:
+   - Talk or conference presentation → `teaching/seminar-conference-talks/`
+   - Worksheet → `teaching/worksheets/`
+   - R/Python/programming material → `teaching/programming/`
+   - Companion slides for a lesson → that lesson category's `slides/` folder
+2. Add an object to the `materials` array in `data/content.js`.
+3. Set `type` to the exact category label above.
+4. Give the entry a unique `id`, title, short description, root-relative `url` and action label.
+5. Commit the file and `data/content.js` together.
 
-The interactive walking-time example in `teaching.html` links to that Notes entry. Keep the `outliers` Notes ID unchanged: it is a legacy bookmark for the separate correlation-versus-causation note.
+Example:
+
+```js
+{
+  id: "new-r-lab",
+  type: "Programming",
+  context: "R · Simulation",
+  title: "A New R Simulation Lab",
+  description: "A short explanation of what students will learn and practise.",
+  url: "teaching/programming/new-r-lab.R",
+  action: "Download R script",
+  download: true,
+},
+```
+
+For PDFs, omit `download: true` unless you want the browser to download rather than open the file.
+
+### Add a full interactive statistical lesson
+
+1. Create the HTML file in `teaching/statistical-concepts/` or `teaching/advanced-statistical-concepts/`. Put an ML lesson in `teaching/ml-concepts/`.
+2. Use one of the existing lesson pages as a template. The shared stylesheet, scripts and logo are two levels above the lesson, so use paths such as:
+   - `../../assets/css/style.css`
+   - `../../data/content.js`
+   - `../../assets/js/site.js`
+   - `../../assets/images/mark.svg`
+3. Set the body to include `data-root="../../"` so the shared navigation and CV links work.
+4. Add the lesson to `materials` in `data/content.js` with the matching category `type`.
+5. If it has a companion PDF, place that PDF in the category's `slides/` folder and link it from the lesson.
+
+### Add a new teaching category
+
+The six categories above are already established. If a genuinely new category is needed later, update the category array passed to `listing("#resources", ...)` in `assets/js/site.js`, then use the exact same label in the new `materials` entries. Add the matching folder under `teaching/`.
+
+## Notes: add a statistical explanation or myth
+
+The Notes page keeps its current categories and now also has **Statistical Myth**:
+
+- Statistical inference
+- Sampling and estimation
+- Statistical reasoning
+- Descriptive statistics
+- Statistical Myth
+
+To add a short note, add an object to the `notes` array in `data/content.js`. Each note needs a unique `id`, `topic`, `title` and `paragraphs` array. To place a note in the myth category, set:
+
+```js
+topic: "Statistical Myth"
+```
+
+Keep existing note IDs unchanged: IDs are used in page links and bookmarks.
+
+For a longer explanation:
+1. Create the full HTML article in `notes/articles/`.
+2. Put its images in `notes/images/`.
+3. Use `../../assets/css/style.css`, `../../data/content.js` and `../../assets/js/site.js`.
+4. Set `data-root="../../"` on the body.
+5. Add a `related` link in the matching Notes entry, for example:
+
+```js
+related: ["Read the full explanation", "notes/articles/my-new-article.html"]
+```
+
+## Other academic updates
+
+- **CV:** replace `cv/nur-mohammad-cv.pdf` with the updated file, keeping the filename stable. The CV page reads the path from `profile.cv` in `data/content.js`.
+- **Research documents:** store project reports and research presentations under `research/`, in a folder named for the project.
+- **Publication files:** store shareable author manuscripts, posters and supplementary files under `publications/`; keep metadata and DOI links in `data/content.js`.
+- **Academic records:** store awards, certificates, academic service and workshop documents under `academic/`. These folders do not change the public site until you choose to add a public-facing entry.
+- **News:** add the newest item at the top of the `news` array in `data/content.js`, using `YYYY-MM-DD`.
+- **Publications:** update the `publications` array in `data/content.js`; keep publication IDs stable so internal links continue to work.
+- **Shared images:** place the logo, portrait and shared site images in `assets/images/`. Images used only in a Notes article belong in `notes/images/`.
+
+## Maintenance safeguards
+
+- Keep IDs unique and do not rename existing IDs unless you also update every link that uses them.
+- Keep the exact category spelling in `data/content.js`.
+- Keep paths and filenames lowercase and descriptive; avoid spaces.
+- Do not upload new files into `pdfs/`, `concepts/` or `notes-concepts/`. Those are retained only as legacy notes/redirects.
+- Preserve the existing page design by reusing the shared stylesheet and lesson templates rather than creating a new visual system for each page.
+- Preview the site after adding files, especially links from nested lesson pages.
+
+## Current interactive feature
+
+The Teaching page now features **Mouse in a Maze**. Visitors can step through random door choices, see how time accumulates when the mouse loops back, and run a many-mouse simulation. The linked lesson explains the first-step expectation equation and why the expected escape time is 15 minutes.
