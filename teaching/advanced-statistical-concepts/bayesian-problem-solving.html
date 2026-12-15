@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="An interactive, story-driven lesson on discrete Bayesian updating and Poisson-Gamma conjugacy.">
+<title>Bayesian Problem Solving | Statistical Concepts</title>
+<script>
+window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global'}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#f5f8f7;--surface:#fff;--surface2:#edf6f2;--surface3:#edf3f8;--text:#20313d;--muted:#60727c;--line:#d9e5e2;--green:#176b58;--green2:#23967f;--blue:#3d719d;--red:#d95f70;--amber:#fff5e7;--amberline:#efd8b5;--shadow:0 12px 34px rgba(30,65,55,.07);--nav:rgba(255,255,255,.9)}
+[data-theme="dark"]{--bg:#101b1c;--surface:#182729;--surface2:#1d3430;--surface3:#1c2d3a;--text:#e7f0ed;--muted:#a6b9b5;--line:#304542;--green:#83d1b8;--green2:#4eb99d;--blue:#83b6df;--red:#f08b98;--amber:#342d21;--amberline:#655238;--shadow:0 12px 34px rgba(0,0,0,.2);--nav:rgba(24,39,41,.92)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.68 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{position:sticky;top:0;z-index:20;background:var(--nav);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.topbar-inner{max-width:1240px;margin:auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font-weight:850;color:var(--green)}.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.small-link,.theme-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700}
+.theme-btn{cursor:pointer}.breadcrumb{max-width:1160px;margin:20px auto 0;padding:0 24px;color:var(--muted);font-size:13px}
+.breadcrumb span{padding:0 7px;opacity:.6}
+.layout{max-width:1240px;margin:auto;padding:18px 24px 70px;display:grid;grid-template-columns:225px minmax(0,1fr);gap:34px;align-items:start}
+.sidebar{position:sticky;top:88px}.toc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px 16px;box-shadow:var(--shadow)}
+.toc-title{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:850;margin-bottom:10px}
+.toc a{display:block;padding:7px 8px;border-radius:8px;color:var(--muted);font-size:13px;line-height:1.4}
+.toc a:hover{background:var(--surface2);color:var(--green);text-decoration:none}
+main{min-width:0}.hero{padding:42px;border-radius:24px;background:linear-gradient(130deg,#e0f1ea 0%,#edf5f8 58%,#e6eff6 100%);color:#203c3b;border:1px solid #d5e7e1;box-shadow:var(--shadow)}
+[data-theme="dark"] .hero{background:linear-gradient(130deg,#1c3b34 0%,#1b3036 58%,#243448 100%);color:#edf8f3;border-color:#36524a}
+.eyebrow,.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:850;color:var(--green);margin-bottom:8px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.12;letter-spacing:-.035em;margin:0 0 16px;max-width:850px}
+.hero p{font-size:18px;max-width:820px;margin:0;color:inherit;opacity:.9}
+.tags{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.tag{font-size:12px;font-weight:750;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid rgba(42,105,84,.16);color:#285e50}
+[data-theme="dark"] .tag{background:rgba(255,255,255,.08);color:#c9f0df;border-color:#466b5e}
+section{margin-top:35px;scroll-margin-top:90px}h2{font-size:clamp(24px,3vw,31px);line-height:1.25;letter-spacing:-.02em;margin:0 0 13px}
+h3{font-size:19px;line-height:1.35;margin:0 0 9px}p{margin:10px 0 14px}.lead{font-size:18px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);margin-top:18px}
+.soft{background:var(--surface2)}.blue-soft{background:var(--surface3)}
+.callout{border-left:4px solid var(--green2);background:var(--surface2);border-radius:0 14px 14px 0;padding:17px 20px;margin:18px 0}
+.callout strong{color:var(--green)}.warning{border:1px solid var(--amberline);background:var(--amber);border-radius:16px;padding:18px 20px;margin:20px 0}
+.warning strong{color:#a66b20}[data-theme="dark"] .warning strong{color:#f0c27b}
+.formula{padding:15px 17px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);margin:13px 0;text-align:center;font-weight:750;overflow-x:auto}
+.definition{border:1px solid #cfe3da;background:var(--surface2);border-radius:18px;padding:22px 24px;margin:20px 0;text-align:center}
+.definition .big{font-size:clamp(19px,2.5vw,25px);font-weight:850;color:var(--green);margin:7px 0}
+.note{font-size:13px;color:var(--muted)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.mini{padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.mini p{font-size:14px;color:var(--muted);margin-bottom:0}
+.story{background:linear-gradient(130deg,var(--surface2),var(--surface3));border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:18px}
+.story .story-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--green);font-weight:900}
+.story p{margin:9px 0}.story strong{color:var(--green)}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+.controls label{font-size:14px;font-weight:750;min-width:155px}input[type=range]{accent-color:var(--green);width:min(230px,100%)}
+.control-value{font-variant-numeric:tabular-nums;font-weight:850;color:var(--green);min-width:48px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:14px}
+.metric{padding:14px 16px;border-radius:13px;background:var(--surface3);border:1px solid var(--line)}
+.metric small{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.metric strong{display:block;font-size:23px;color:var(--green);font-variant-numeric:tabular-nums;margin-top:4px}
+.bar-row{display:grid;grid-template-columns:105px 1fr 65px;align-items:center;gap:12px;margin:12px 0;font-size:13px}
+.bar-track{height:17px;border-radius:99px;background:var(--surface3);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--green2);transition:width .2s ease}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}.swatch{width:20px;height:4px;border-radius:4px;display:inline-block}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--surface2);color:var(--green);font-weight:850}
+.step{display:grid;grid-template-columns:40px 1fr;gap:13px;margin:18px 0;align-items:start}
+.num{width:36px;height:36px;border-radius:12px;background:var(--surface2);color:var(--green);display:grid;place-items:center;font-weight:900}
+.step-body{padding-top:3px}.pill{display:inline-flex;padding:5px 10px;border-radius:999px;background:var(--surface3);color:var(--blue);font-size:12px;font-weight:850}
+.takeaway{border-radius:20px;padding:24px;background:linear-gradient(130deg,var(--surface2),var(--surface3));border:1px solid var(--line);margin-top:20px}
+.takeaway h3{color:var(--green)}details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:850;color:var(--green)}
+.footer{max-width:1160px;margin:auto;padding:25px 24px 45px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:18px}.sidebar{position:static}.toc{display:flex;flex-wrap:wrap;gap:3px 8px}.toc-title{width:100%;margin-bottom:3px}.toc a{padding:6px 8px}}
+@media(max-width:620px){.topbar-inner{padding:10px 14px}.breadcrumb{padding:0 16px}.layout{padding:14px 14px 50px}.hero{padding:28px 22px;border-radius:19px}.hero p{font-size:16px}.card{padding:18px;border-radius:15px}.two-col,.metrics{grid-template-columns:1fr}.controls{align-items:flex-start;flex-direction:column}.bar-row{grid-template-columns:90px 1fr 52px;gap:7px}.footer{padding-left:16px;padding-right:16px}}
+@media print{.topbar,.sidebar,.theme-btn,.controls{display:none!important}body{background:#fff;color:#111}.layout{display:block;padding:0}.hero,.card,.warning,.takeaway,.story{box-shadow:none;break-inside:avoid}section{break-inside:avoid}}
+</style>
+</head>
+<body data-root="../../">
+<header class="topbar"><div class="topbar-inner">
+ <div class="brand">Statistical Concepts</div>
+ <div class="actions"><a class="small-link" href="slides/bayesian-problem-solving-slides.pdf" target="_blank" rel="noopener">Open Slides PDF ↗</a><a class="small-link" href="../../teaching.html">← Back to Teaching</a><button class="theme-btn" id="themeToggle" type="button">☾ Theme</button></div>
+</div></header>
+<div class="breadcrumb"><a href="../../index.html">Home</a><span>›</span><a href="../../teaching.html">Teaching</a><span>›</span>Statistical Concepts<span>›</span>Bayesian Problem Solving</div>
+
+<div class="layout">
+<aside class="sidebar"><nav class="toc">
+ <div class="toc-title">On this page</div>
+ <a href="#story">1. Two Bayesian problems</a>
+ <a href="#discrete">2. Four possible cases</a>
+ <a href="#discrete-rule">3. Posterior calculation</a>
+ <a href="#discrete-tool">4. Try the discrete update</a>
+ <a href="#poisson-story">5. Count-data story</a>
+ <a href="#poisson-model">6. Poisson model</a>
+ <a href="#likelihood">7. Build likelihood</a>
+ <a href="#gamma-prior">8. Gamma prior</a>
+ <a href="#posterior-derive">9. Derive posterior</a>
+ <a href="#posterior-mean">10. Posterior mean</a>
+ <a href="#gamma-tool">11. Explore the update</a>
+ <a href="#summary">12. Summary & checks</a>
+</nav></aside>
+<main>
+<section class="hero" id="story" style="margin-top:0">
+ <div class="eyebrow">A worked problem · Intuition before algebra</div>
+ <h1>Bayesian Problem Solving</h1>
+ <p>First update beliefs across four possible cases. Then solve a full Bayesian model for Poisson count data using a Gamma prior. Follow the logic from prior to likelihood to posterior.</p>
+ <div class="tags"><span class="tag">Discrete Bayes</span><span class="tag">Poisson likelihood</span><span class="tag">Gamma prior</span><span class="tag">Conjugacy</span><span class="tag">Posterior mean</span></div>
+</section>
+
+<section>
+ <div class="story">
+  <div class="story-label">The big picture</div>
+  <h2 style="margin-top:8px">Two problems, one Bayesian idea</h2>
+  <p>Imagine that you are trying to identify which explanation best fits an observation. You begin with four possible cases. Some are more plausible before you see the evidence than others. Once the evidence arrives, you update those starting probabilities.</p>
+  <p>Now imagine a different problem: you are counting how many events occur in each fixed time interval. The unknown quantity is the event rate \(\lambda\). You begin with a Gamma prior for that rate, observe Poisson counts, and update the prior into a posterior distribution.</p>
+  <p><strong>The common logic is the same:</strong> begin with a prior, use the likelihood to measure compatibility with the data, and normalise to obtain a posterior.</p>
+ </div>
+ <div class="callout"><strong>Bayesian workflow:</strong> Prior information + evidence from the data → posterior information.</div>
+</section>
+
+<section id="discrete">
+ <div class="kicker">Problem 1 · Discrete Bayesian updating</div>
+ <h2>Four possible cases are competing to explain the evidence</h2>
+ <p>The recording begins with four possible values or cases, labelled 1, 2, 3 and 4. Before observing the evidence \(x\), their prior probabilities are:</p>
+ <div class="table-wrap"><table><thead><tr><th>Case</th><th>Prior probability</th><th>Meaning</th></tr></thead>
+ <tbody><tr><td>\(\theta=1\)</td><td>0.10</td><td>10% starting belief</td></tr><tr><td>\(\theta=2\)</td><td>0.30</td><td>30% starting belief</td></tr><tr><td>\(\theta=3\)</td><td>0.20</td><td>20% starting belief</td></tr><tr><td>\(\theta=4\)</td><td>0.40</td><td>40% starting belief</td></tr></tbody></table></div>
+ <div class="formula">\(0.10+0.30+0.20+0.40=1\)</div>
+ <p>These four prior probabilities describe our uncertainty before seeing the new observation. Case 4 is initially the most plausible; Case 1 is initially the least plausible.</p>
+ <div class="callout"><strong>Think of the prior as the starting position.</strong> It is not yet the final answer because we have not used the new evidence.</div>
+</section>
+
+<section id="discrete-rule">
+ <div class="kicker">What does the evidence contribute?</div>
+ <h2>Each case has its own likelihood</h2>
+ <p>Ask one question for every possible case: <em>If this case were true, how likely would the observed evidence \(x\) be?</em> That is the likelihood \(P(x\mid\theta=j)\).</p>
+ <div class="two-col">
+  <div class="mini"><h3>Prior</h3><div class="formula">\(P(\theta=j)\)</div><p>How plausible was case \(j\) before observing \(x\)?</p></div>
+  <div class="mini"><h3>Likelihood</h3><div class="formula">\(P(x\mid\theta=j)\)</div><p>How compatible is the evidence with case \(j\)?</p></div>
+ </div>
+ <p>Bayes' theorem combines these two pieces. For case 1, for example:</p>
+ <div class="definition"><div class="big">\(P(\theta=1\mid x)=\dfrac{P(\theta=1)P(x\mid\theta=1)}{P(x)}\)</div><p class="note">Posterior = prior × likelihood ÷ total probability of the evidence.</p></div>
+ <p>The denominator is found by adding the joint contributions from all four possible cases:</p>
+ <div class="formula">\(P(x)=\sum_{j=1}^{4}P(\theta=j)P(x\mid\theta=j)\)</div>
+ <div class="formula">\(P(x)=0.1P(x\mid1)+0.3P(x\mid2)+0.2P(x\mid3)+0.4P(x\mid4)\)</div>
+ <p>So, for any case \(j\):</p>
+ <div class="formula">\(P(\theta=j\mid x)=\dfrac{P(\theta=j)P(x\mid\theta=j)}{\sum_{k=1}^{4}P(\theta=k)P(x\mid\theta=k)}\)</div>
+ <div class="warning"><strong>Source detail:</strong> The recording gives the four prior probabilities and writes the four-term denominator, but it does not provide numerical likelihood values or a completed numerical posterior. The calculator below uses clearly labelled practice likelihoods so you can explore the formula; those practice values are not claimed to be from the recording.</div>
+</section>
+
+<section id="discrete-tool">
+ <div class="kicker">Interactive intuition</div>
+ <h2>Try updating the four cases</h2>
+ <p>Keep the lecture's prior probabilities fixed. Adjust the likelihood of the same evidence under each case and watch the posterior probabilities change.</p>
+ <div class="card">
+  <p class="note"><strong>Practice settings only:</strong> The initial likelihood sliders are illustrative values, not values stated in the recording.</p>
+  <div id="discreteControls"></div>
+  <div class="metrics">
+   <div class="metric"><small>Total evidence probability P(x)</small><strong id="evidenceProb">0.000</strong></div>
+   <div class="metric"><small>Largest posterior case</small><strong id="topCase">Case 4</strong></div>
+   <div class="metric"><small>Posterior total</small><strong id="posteriorTotal">100%</strong></div>
+  </div>
+  <h3 style="margin-top:22px">Prior and posterior side by side</h3>
+  <div id="posteriorBars"></div>
+  <div class="callout" id="discreteInsight">A case can start with a smaller prior and become more plausible if the evidence is much more likely under that case.</div>
+  <button class="small-link" id="resetDiscrete" type="button">Reset practice settings</button>
+ </div>
+</section>
+
+<section id="poisson-story">
+ <div class="kicker">Problem 2 · A count-data model</div>
+ <h2>Now imagine counting events in repeated intervals</h2>
+ <div class="story">
+  <div class="story-label">A count-data story</div>
+  <p>Imagine that you manage a help desk and record the number of incoming calls during each hour. Some hours have few calls; other hours have more. The number of calls is random, but you believe there is an underlying average arrival rate.</p>
+  <p>Call that unknown average count per interval \(\lambda\). You observe counts \(x_1,x_2,\ldots,x_n\), one for each interval. Your task is to learn about \(\lambda\) from those observations.</p>
+  <p>The Poisson distribution describes the count in one interval. The Gamma distribution provides a convenient prior for the unknown positive rate \(\lambda\).</p>
+ </div>
+ <div class="definition"><div class="big">\(X_1,\ldots,X_n\mid\lambda\overset{iid}{\sim}\operatorname{Poisson}(\lambda)\)</div><p class="note">Each observation is a non-negative integer count, and λ is the expected number of events per interval.</p></div>
+</section>
+
+<section id="poisson-model">
+ <div class="kicker">Step 1 · Specify the sampling model</div>
+ <h2>The Poisson probability mass function</h2>
+ <p>For one observed count \(x_i\), the Poisson model gives:</p>
+ <div class="definition"><div class="big">\(P(X_i=x_i\mid\lambda)=\dfrac{e^{-\lambda}\lambda^{x_i}}{x_i!},\quad x_i=0,1,2,\ldots\)</div><p class="note">The rate λ must be positive. The factorial term accounts for the count value.</p></div>
+ <div class="two-col">
+  <div class="mini"><h3>\(e^{-\lambda}\)</h3><p>Part of the probability of observing a count under rate λ.</p></div>
+  <div class="mini"><h3>\(\lambda^{x_i}/x_i!\)</h3><p>Adjusts the probability according to the observed count \(x_i\).</p></div>
+ </div>
+ <p>For example, if the count in one hour is \(x_i=3\), its probability under a proposed rate λ is \(e^{-\lambda}\lambda^3/3!\).</p>
+</section>
+
+<section id="likelihood">
+ <div class="kicker">Step 2 · Build the likelihood</div>
+ <h2>Multiply the probabilities of all independent observations</h2>
+ <p>Because the counts are independent conditional on λ, the joint likelihood is the product of the individual Poisson probabilities:</p>
+ <div class="formula">\(L(\lambda\mid\mathbf{x})=\prod_{i=1}^{n}\dfrac{e^{-\lambda}\lambda^{x_i}}{x_i!}\)</div>
+ <p>Collect the terms that contain λ:</p>
+ <div class="formula">\(L(\lambda\mid\mathbf{x})=\dfrac{e^{-n\lambda}\lambda^{\sum_{i=1}^{n}x_i}}{\prod_{i=1}^{n}x_i!}\)</div>
+ <p>The denominator \(\prod x_i!\) depends on the observed data but not on λ. When we focus on the likelihood as a function of λ, it is a constant. Therefore:</p>
+ <div class="definition"><div class="big">\(L(\lambda\mid\mathbf{x})\propto e^{-n\lambda}\lambda^{S}\)</div><p class="note">Here \(S=\sum_{i=1}^{n}x_i\) is the total number of observed events.</p></div>
+ <div class="callout"><strong>Important insight:</strong> For this model, the data enter the likelihood through two summaries: the number of observation intervals \(n\) and the total count \(S\). The individual order of the counts does not change the posterior for λ.</div>
+</section>
+
+<section id="gamma-prior">
+ <div class="kicker">Step 3 · Choose a prior for the rate</div>
+ <h2>The Gamma distribution</h2>
+ <p>Since a Poisson rate cannot be negative, we need a prior distribution supported on positive values. The Gamma distribution is a natural choice.</p>
+ <div class="definition"><div class="big">\(\lambda\sim\operatorname{Gamma}(\alpha,\beta)\)</div>
+  <div class="formula">\(g(\lambda)=\dfrac{\beta^\alpha}{\Gamma(\alpha)}\lambda^{\alpha-1}e^{-\beta\lambda},\quad\lambda>0\)</div>
+  <p class="note">This lesson uses the shape–rate parameterisation: α is shape and β is rate.</p>
+ </div>
+ <div class="two-col">
+  <div class="mini"><h3>Shape α</h3><p>Changes the form of the prior distribution and contributes to the posterior shape.</p></div>
+  <div class="mini"><h3>Rate β</h3><p>Controls the horizontal scale of the prior and contributes to the posterior rate.</p></div>
+ </div>
+ <p>For a Gamma(shape α, rate β) distribution:</p>
+ <div class="formula">\(E(\lambda)=\dfrac{\alpha}{\beta}\qquad\operatorname{Var}(\lambda)=\dfrac{\alpha}{\beta^2}\)</div>
+ <div class="callout"><strong>Parameterisation warning:</strong> Some books use shape–scale notation, with density proportional to \(\lambda^{\alpha-1}e^{-\lambda/\theta}/\theta^\alpha\). In that notation, scale \(\theta=1/\beta\). Always check whether the second Gamma parameter means rate or scale.</div>
+</section>
+
+<section id="posterior-derive">
+ <div class="kicker">Step 4 · Combine prior and likelihood</div>
+ <h2>Bayes' rule in proportional form</h2>
+ <p>The posterior density is proportional to the prior density multiplied by the likelihood:</p>
+ <div class="definition"><div class="big">\(g(\lambda\mid\mathbf{x})\propto g(\lambda)L(\lambda\mid\mathbf{x})\)</div><p class="note">We can postpone the normalising constant until we identify the posterior family.</p></div>
+ <p>Substitute the Gamma prior and the Poisson likelihood kernel:</p>
+ <div class="formula">\(g(\lambda\mid\mathbf{x})\propto \lambda^{\alpha-1}e^{-\beta\lambda}\times e^{-n\lambda}\lambda^S\)</div>
+ <p>Now collect powers of λ and combine the exponential terms:</p>
+ <div class="formula">\(g(\lambda\mid\mathbf{x})\propto \lambda^{\alpha+S-1}e^{-(\beta+n)\lambda}\)</div>
+ <div class="step"><div class="num">1</div><div class="step-body"><strong>Add the total count to the shape.</strong><p>The power becomes \(\alpha+S-1\), so the new shape parameter is \(\alpha+S\).</p></div></div>
+ <div class="step"><div class="num">2</div><div class="step-body"><strong>Add the number of intervals to the rate.</strong><p>The exponential term becomes \(e^{-(\beta+n)\lambda}\), so the new rate parameter is \(\beta+n\).</p></div></div>
+</section>
+
+<section>
+ <div class="kicker">Recognise the kernel</div>
+ <h2>The posterior is also a Gamma distribution</h2>
+ <p>The expression \(\lambda^{\alpha+S-1}e^{-(\beta+n)\lambda}\) has the same kernel as a Gamma density. Therefore:</p>
+ <div class="definition"><div class="big">\(\boxed{\lambda\mid\mathbf{x}\sim\operatorname{Gamma}(\alpha+S,\beta+n)}\)</div><p class="note">Gamma prior + Poisson likelihood → Gamma posterior.</p></div>
+ <p>This is called <strong>conjugacy</strong>. The prior and posterior belong to the same family, so updating the distribution only changes its parameters.</p>
+ <div class="two-col">
+  <div class="mini"><h3>Prior</h3><div class="formula">\(\operatorname{Gamma}(\alpha,\beta)\)</div><p>Our uncertainty before observing the counts.</p></div>
+  <div class="mini"><h3>Posterior</h3><div class="formula">\(\operatorname{Gamma}(\alpha+S,\beta+n)\)</div><p>Our updated uncertainty after observing the counts.</p></div>
+ </div>
+</section>
+
+<section>
+ <div class="kicker">Match the recording's worked result</div>
+ <h2>Use the prior Gamma(2, 1)</h2>
+ <p>The final expression written in the recording is \(\operatorname{Gamma}(\sum x_i+2,n+1)\). This corresponds to a prior with shape 2 and rate 1 under the shape–rate convention.</p>
+ <div class="formula">\(g(\lambda)=\lambda e^{-\lambda},\quad\lambda>0\)</div>
+ <p>Combining it with the Poisson likelihood gives:</p>
+ <div class="formula">\(g(\lambda\mid\mathbf{x})\propto \lambda e^{-\lambda}\times e^{-n\lambda}\lambda^S\)</div>
+ <div class="formula">\(g(\lambda\mid\mathbf{x})\propto \lambda^{S+1}e^{-(n+1)\lambda}\)</div>
+ <div class="definition"><div class="big">\(\boxed{\lambda\mid\mathbf{x}\sim\operatorname{Gamma}(S+2,n+1)}\)</div><p class="note">This is the posterior distribution reached in the lecture.</p></div>
+</section>
+
+<section id="posterior-mean">
+ <div class="kicker">Step 5 · Summarise the posterior</div>
+ <h2>Calculate the posterior mean</h2>
+ <p>The mean of a Gamma distribution with shape \(a\) and rate \(b\) is \(a/b\). For the posterior:</p>
+ <div class="definition"><div class="big">\(\boxed{E(\lambda\mid\mathbf{x})=\dfrac{S+2}{n+1}}\)</div><p class="note">The posterior mean is the updated estimate of the Poisson rate.</p></div>
+ <p>It can also be written as a weighted average of the prior mean and the sample mean:</p>
+ <div class="formula">\(\dfrac{\alpha+S}{\beta+n}=\dfrac{\beta}{\beta+n}\left(\dfrac{\alpha}{\beta}\right)+\dfrac{n}{\beta+n}\left(\dfrac{S}{n}\right)\)</div>
+ <div class="two-col">
+  <div class="mini"><h3>Prior mean</h3><div class="formula">\(\alpha/\beta\)</div><p>The starting estimate of the event rate.</p></div>
+  <div class="mini"><h3>Sample mean</h3><div class="formula">\(S/n\)</div><p>The average observed count per interval.</p></div>
+ </div>
+ <div class="callout"><strong>Intuition:</strong> The posterior mean balances the prior rate and the observed average count. As the number of intervals n grows, the data receive more weight. The prior still contributes, especially when the sample is small.</div>
+</section>
+
+<section id="gamma-tool">
+ <div class="kicker">Interactive visual explanation</div>
+ <h2>Watch the Gamma prior update</h2>
+ <p>Change the prior and the count data. The chart shows how the posterior distribution responds. The starting values below are practice settings; the video gives the symbolic derivation rather than a complete numerical dataset.</p>
+ <div class="card">
+  <div class="controls"><label for="shapeSlider">Prior shape α</label><input id="shapeSlider" type="range" min="1" max="8" step="0.5" value="2"><span class="control-value" id="shapeVal">2.0</span></div>
+  <div class="controls"><label for="rateSlider">Prior rate β</label><input id="rateSlider" type="range" min="0.5" max="5" step="0.5" value="1"><span class="control-value" id="rateVal">1.0</span></div>
+  <div class="controls"><label for="nObsSlider">Observation intervals n</label><input id="nObsSlider" type="range" min="2" max="40" step="1" value="6"><span class="control-value" id="nObsVal">6</span></div>
+  <div class="controls"><label for="sumSlider">Total observed events S</label><input id="sumSlider" type="range" min="0" max="80" step="1" value="9"><span class="control-value" id="sumVal">9</span></div>
+  <div class="metrics">
+   <div class="metric"><small>Prior mean α / β</small><strong id="priorMean">2.000</strong></div>
+   <div class="metric"><small>Sample mean S / n</small><strong id="sampleMean">1.500</strong></div>
+   <div class="metric"><small>Posterior mean</small><strong id="postMean">1.571</strong></div>
+  </div>
+  <div class="metrics">
+   <div class="metric"><small>Posterior shape</small><strong id="postShape">11</strong></div>
+   <div class="metric"><small>Posterior rate</small><strong id="postRate">7</strong></div>
+   <div class="metric"><small>Posterior variance</small><strong id="postVar">0.224</strong></div>
+  </div>
+  <svg id="gammaChart" class="chart" viewBox="0 0 760 360" role="img" aria-label="Gamma prior and posterior density curves"></svg>
+  <div class="legend"><span><i class="swatch" style="background:#3d719d"></i>Prior density</span><span><i class="swatch" style="background:#23967f"></i>Posterior density</span></div>
+  <div class="callout" id="gammaInsight">The posterior combines the prior rate with the sample average. More observation intervals give the data more influence.</div>
+  <button class="small-link" id="resetGamma" type="button">Reset to lecture prior</button>
+ </div>
+</section>
+
+<section id="summary">
+ <div class="kicker">Remember the structure</div><h2>One Bayesian logic, two kinds of unknowns</h2>
+ <div class="two-col">
+  <div class="mini"><h3>Discrete cases</h3><div class="formula">\(\text{Posterior}\propto\text{Prior}\times\text{Likelihood}\)</div><p>Update the probability assigned to each candidate case.</p></div>
+  <div class="mini"><h3>Poisson rate</h3><div class="formula">\(\lambda\mid\mathbf{x}\sim\operatorname{Gamma}(\alpha+S,\beta+n)\)</div><p>Update the distribution of the unknown event rate.</p></div>
+ </div>
+ <div class="takeaway">
+  <h3>The Poisson–Gamma update in one sentence</h3>
+  <p>Start with a Gamma prior for the event rate; each observed count contributes to the total \(S\), and each interval contributes one unit to the rate update.</p>
+  <div class="formula">\(\boxed{\alpha_{\text{post}}=\alpha+S,\qquad\beta_{\text{post}}=\beta+n}\)</div>
+  <div class="formula">\(\boxed{E(\lambda\mid\mathbf{x})=\dfrac{\alpha+S}{\beta+n}}\)</div>
+ </div>
+ <h3 style="margin-top:24px">Check your understanding</h3>
+ <details><summary>1. Why must the four prior probabilities add to 1?</summary><p>They describe all mutually exclusive and exhaustive candidate cases, so their total probability must equal 1.</p></details>
+ <details><summary>2. What is the role of the likelihood?</summary><p>It measures how compatible the observed evidence is with each possible hypothesis or parameter value.</p></details>
+ <details><summary>3. Why does the Poisson likelihood contain \(e^{-n\lambda}\)?</summary><p>Each of the n independent Poisson observations contributes a factor \(e^{-\lambda}\). Multiplying n such factors gives \(e^{-n\lambda}\).</p></details>
+ <details><summary>4. Why does the total count S update the Gamma shape?</summary><p>The likelihood contains \(\lambda^S\). Multiplying by the prior kernel \(\lambda^{\alpha-1}\) gives \(\lambda^{\alpha+S-1}\), the kernel of a Gamma distribution with shape \(\alpha+S\).</p></details>
+ <details><summary>5. Why does n update the Gamma rate?</summary><p>The likelihood contributes \(e^{-n\lambda}\). Combined with the prior factor \(e^{-\beta\lambda}\), it becomes \(e^{-(\beta+n)\lambda}\), giving posterior rate \(\beta+n\).</p></details>
+ <details><summary>6. What is the posterior mean in the lecture's prior example?</summary><p>For prior Gamma(2,1), it is \((S+2)/(n+1)\), using shape–rate parameterisation.</p></details>
+</section>
+</main></div>
+<footer class="footer"><div>Statistical Concepts · Teaching Notes</div><div><a href="../../teaching.html">Teaching</a> · <a href="../../index.html">Home</a></div></footer>
+
+<script>
+(function(){
+ const root=document.documentElement,theme=document.getElementById('themeToggle');
+ try{if(localStorage.getItem('statConceptTheme')==='dark')root.setAttribute('data-theme','dark')}catch(e){}
+ theme.addEventListener('click',()=>{const dark=root.getAttribute('data-theme')!=='dark';if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');try{localStorage.setItem('statConceptTheme',dark?'dark':'light')}catch(e){}});
+ const $=id=>document.getElementById(id);
+ const priors=[.1,.3,.2,.4];
+ const defaults=[.8,.4,.2,.1];
+ const holder=$('discreteControls');
+ priors.forEach((p,i)=>{
+  const row=document.createElement('div');row.className='controls';
+  row.innerHTML=`<label for="like${i}">Likelihood P(x | case ${i+1})</label><input id="like${i}" type="range" min="0.01" max="1" step="0.01" value="${defaults[i]}"><span class="control-value" id="likeVal${i}">${defaults[i].toFixed(2)}</span>`;
+  holder.appendChild(row);
+ });
+ function updateDiscrete(){
+  const likes=priors.map((_,i)=>+$(`like${i}`).value);
+  const weights=priors.map((p,i)=>p*likes[i]),den=weights.reduce((a,b)=>a+b,0);
+  const post=weights.map(v=>v/den);
+  $('evidenceProb').textContent=den.toFixed(3);
+  $('topCase').textContent=`Case ${post.indexOf(Math.max(...post))+1}`;
+  $('posteriorTotal').textContent=(post.reduce((a,b)=>a+b,0)*100).toFixed(0)+'%';
+  $('posteriorBars').innerHTML=priors.map((p,i)=>`<div class="bar-row"><strong>Case ${i+1}</strong><div class="bar-track"><div class="bar-fill" style="width:${100*p}%"></div></div><span>Prior ${(100*p).toFixed(1)}%</span></div><div class="bar-row"><strong>Posterior</strong><div class="bar-track"><div class="bar-fill" style="width:${100*post[i]}%;background:#3d719d"></div></div><span>${(100*post[i]).toFixed(1)}%</span></div>`).join('');
+  likes.forEach((v,i)=>$(`likeVal${i}`).textContent=v.toFixed(2));
+  const max=post.indexOf(Math.max(...post));
+  $('discreteInsight').textContent=`After weighting each prior by its likelihood and normalising, Case ${max+1} has the largest posterior probability (${(100*post[max]).toFixed(1)}%). Notice that the highest prior does not have to remain the highest posterior.`;
+ }
+ priors.forEach((_,i)=>$(`like${i}`).addEventListener('input',updateDiscrete));
+ $('resetDiscrete').addEventListener('click',()=>{defaults.forEach((v,i)=>$(`like${i}`).value=v);updateDiscrete()});
+ updateDiscrete();
+
+ function logGamma(z){
+  const p=[676.5203681218851,-1259.1392167224028,771.3234287776531,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(z<.5)return Math.log(Math.PI)-Math.log(Math.sin(Math.PI*z))-logGamma(1-z);
+  z-=1;let x=.99999999999980993;for(let i=0;i<p.length;i++)x+=p[i]/(z+i+1);
+  const t=z+p.length-.5;return .5*Math.log(2*Math.PI)+(z+.5)*Math.log(t)-t+Math.log(x);
+ }
+ function gammaDensity(x,a,b){if(x<=0)return 0;return Math.exp(a*Math.log(b)-logGamma(a)+(a-1)*Math.log(x)-b*x)}
+ function updateGamma(){
+  const a=+$('shapeSlider').value,b=+$('rateSlider').value,n=+$('nObsSlider').value,S=+$('sumSlider').value;
+  const ap=a+S,bp=b+n,pm=a/b,sm=S/n,post=ap/bp,pvar=ap/(bp*bp);
+  $('shapeVal').textContent=a.toFixed(1);$('rateVal').textContent=b.toFixed(1);
+  $('nObsVal').textContent=n;$('sumVal').textContent=S;
+  $('priorMean').textContent=pm.toFixed(3);$('sampleMean').textContent=sm.toFixed(3);$('postMean').textContent=post.toFixed(3);
+  $('postShape').textContent=ap.toFixed(1);$('postRate').textContent=bp.toFixed(1);$('postVar').textContent=pvar.toFixed(3);
+  const W=760,H=360,L=68,R=22,T=25,B=52,pw=W-L-R,ph=H-T-B;
+  const xmax=Math.max(5,Math.max(pm,post)+4*Math.sqrt(Math.max(a/(b*b),pvar))+2);
+  const p1=[],p2=[];let ymax=0;
+  for(let i=0;i<=320;i++){const x=.002+(xmax-.002)*i/320,y1=gammaDensity(x,a,b),y2=gammaDensity(x,ap,bp);p1.push([x,y1]);p2.push([x,y2]);ymax=Math.max(ymax,y1,y2)}
+  ymax*=1.12;
+  const px=x=>L+x/xmax*pw,py=y=>T+ph-y/ymax*ph;
+  let out=[];
+  for(let k=0;k<=4;k++){const y=T+ph-k*ph/4;out.push(`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="var(--line)"/>`);out.push(`<text x="${L-9}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${(ymax*k/4).toFixed(2)}</text>`)}
+  out.push(`<line x1="${L}" y1="${T+ph}" x2="${W-R}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1.3"/>`);
+  [0,.25,.5,.75,1].forEach(f=>out.push(`<text x="${px(xmax*f)}" y="${T+ph+22}" text-anchor="middle" font-size="11" fill="var(--muted)">${(xmax*f).toFixed(1)}</text>`));
+  const path=pts=>pts.map((p,i)=>`${i?'L':'M'} ${px(p[0]).toFixed(2)} ${py(p[1]).toFixed(2)}`).join(' ');
+  out.push(`<path d="${path(p1)}" fill="none" stroke="#3d719d" stroke-width="3.2" stroke-linejoin="round"/>`);
+  out.push(`<path d="${path(p2)}" fill="none" stroke="#23967f" stroke-width="3.6" stroke-linejoin="round"/>`);
+  out.push(`<line x1="${px(pm)}" y1="${T}" x2="${px(pm)}" y2="${T+ph}" stroke="#3d719d" stroke-dasharray="4 5" opacity=".7"/>`);
+  out.push(`<line x1="${px(post)}" y1="${T}" x2="${px(post)}" y2="${T+ph}" stroke="#23967f" stroke-dasharray="4 5" opacity=".7"/>`);
+  out.push(`<text x="${L+pw/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--muted)">Poisson rate λ</text>`);
+  out.push(`<text x="17" y="${T+ph/2}" text-anchor="middle" font-size="11" fill="var(--muted)" transform="rotate(-90 17 ${T+ph/2})">Density</text>`);
+  $('gammaChart').innerHTML=out.join('');
+  const priorWeight=b/(b+n),dataWeight=n/(b+n);
+  $('gammaInsight').textContent=`Posterior mean ${post.toFixed(3)} = ${(100*priorWeight).toFixed(1)}% weight on prior mean ${pm.toFixed(3)} + ${(100*dataWeight).toFixed(1)}% weight on sample mean ${sm.toFixed(3)}.`;
+ }
+ ['shapeSlider','rateSlider','nObsSlider','sumSlider'].forEach(id=>$(id).addEventListener('input',updateGamma));
+ $('resetGamma').addEventListener('click',()=>{$('shapeSlider').value=2;$('rateSlider').value=1;$('nObsSlider').value=6;$('sumSlider').value=9;updateGamma()});
+ updateGamma();
+})();
+</script>
+</body></html>
