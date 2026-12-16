@@ -332,7 +332,7 @@ const notes = [
     ],
     related: [
       "Explore the interactive model and worked solution",
-      "notes/articles/coaching-centre-heterogeneous-model.html"
+      "notes/problem/coaching-centre-heterogeneous-model.html"
     ],
   },
   {
