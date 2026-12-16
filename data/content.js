@@ -323,6 +323,19 @@ const notes = [
     ],
   },
   {
+    id: "heterogeneous-coaching-staffing",
+    topic: "Problems",
+    title: "Who Should the Coaching Centre Call? A Heterogeneous Attendance Model",
+    paragraphs: [
+      "A coaching centre has five classes and eight available teachers, but historical attendance records show that teachers have different probabilities of arriving. How should the director choose whom to call to minimize expected staffing cost?",
+      "Explore a Poisson-binomial model, estimate individual attendance probabilities from historical records, and compare all 256 possible teacher combinations using an interactive calculator."
+    ],
+    related: [
+      "Explore the interactive model and worked solution",
+      "notes/articles/coaching-centre-heterogeneous-model.html"
+    ],
+  },
+  {
     id: "change-points",
     topic: "Statistical inference",
     title: "What does a p-value actually tell us?",
