@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive statistical case study in teacher attendance, Poisson-binomial probabilities and staffing optimization.">
+<title>Who Should the Coaching Centre Call? | Statistical Problems</title>
+<style>
+:root{
+  --ink:#17263f;--muted:#5f6d80;--blue:#2856a5;--blue2:#eaf1fb;
+  --line:#dfe5ed;--paper:#fff;--soft:#f6f8fb;--green:#21845b;
+  --greenbg:#eaf6f0;--orange:#b65c2a;--orangebg:#fff3e9;
+  --shadow:0 14px 38px rgba(22,39,67,.07);--radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.68}
+a{color:var(--blue)}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{width:min(1120px,calc(100% - 40px));margin:0 auto}
+.topline{border-bottom:1px solid var(--line);padding:16px 0;color:var(--muted);font-size:.88rem}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.brandmark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--blue);color:#fff;font-family:Georgia,serif;font-size:1.2rem}
+.hero{padding:68px 0 42px}
+.eyebrow{color:var(--blue);font-size:.77rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.16;letter-spacing:-.025em}
+h1{font-size:clamp(2.55rem,6vw,4.8rem);max-width:900px;margin:14px 0 18px}
+h2{font-size:clamp(1.8rem,4vw,2.55rem);margin:0 0 14px}
+h3{font-size:1.42rem;margin:0 0 10px}
+.lede{font-size:1.16rem;color:#46566d;max-width:820px}
+.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:stretch;margin-top:30px}
+.story-card,.hero-stat,.panel,.lesson-card,.callout{border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+.story-card{padding:25px}
+.story-card p{margin:0 0 13px;color:#4f5d70}
+.story-card p:last-child{margin-bottom:0}
+.hero-stat{padding:25px;background:linear-gradient(145deg,#f5f8fd,#fff)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat{padding:15px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.stat strong{display:block;font-family:Georgia,serif;font-size:1.8rem;line-height:1.2}
+.stat span{font-size:.83rem;color:var(--muted)}
+.teacher-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.avatar{width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:var(--blue2);color:var(--blue);font-weight:800;font-size:.84rem;border:1px solid #d7e3f5}
+.section{padding:48px 0;border-top:1px solid var(--line)}
+.section-intro{max-width:820px;color:var(--muted);margin:0 0 24px}
+.kicker{font-size:.75rem;color:var(--blue);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.panel{padding:22px;box-shadow:none}
+.panel.soft{background:var(--soft)}
+.panel h3{margin-bottom:8px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.note{border-left:4px solid var(--blue);background:#f2f6fc;padding:15px 17px;border-radius:0 12px 12px 0;color:#40516a}
+.warning{border-left-color:var(--orange);background:var(--orangebg)}
+.success{border-left-color:var(--green);background:var(--greenbg)}
+.math{overflow-x:auto;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:12px;padding:15px 17px;margin:14px 0;font-family:Georgia,serif;font-size:1.13rem;color:#1b2c48}
+.math.center{text-align:center}
+.math .smallmath{display:block;font-size:.92rem;color:#58677d;margin-top:7px}
+.inline-math{font-family:Georgia,serif;background:#f2f5f9;padding:1px 5px;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:#66758a;background:#f8fafc}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.teacher-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.teacher-table{min-width:520px}
+.prob-cell{min-width:150px}
+.mini-track{height:8px;border-radius:20px;background:#e8edf4;overflow:hidden;margin-top:5px}
+.mini-fill{height:100%;background:var(--blue);border-radius:20px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.control{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.control label{display:block;font-size:.83rem;font-weight:700;color:#506078;margin-bottom:6px}
+.control input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px 11px;color:var(--ink);background:#fff}
+.control small{display:block;color:var(--muted);font-size:.76rem;margin-top:5px}
+.btn{border:0;border-radius:10px;background:var(--blue);color:#fff;padding:11px 16px;font-weight:700}
+.btn.secondary{background:#edf2f8;color:#254b88}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.output-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:18px}
+.result-main{background:linear-gradient(145deg,#f1f6ff,#fff);border:1px solid #dbe6f5;border-radius:16px;padding:22px}
+.result-value{font-family:Georgia,serif;font-size:clamp(2.3rem,5vw,3.3rem);font-weight:700;letter-spacing:-.04em;color:var(--green);line-height:1.1}
+.result-label{font-size:.82rem;color:var(--muted);margin-top:5px}
+.metric-list{display:grid;gap:9px;margin-top:18px}
+.metric{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #e1e8f0;padding-bottom:8px;font-size:.92rem}
+.metric:last-child{border:0;padding-bottom:0}
+.metric strong{font-variant-numeric:tabular-nums}
+.result-side{border:1px solid var(--line);border-radius:16px;padding:20px}
+.result-side .big{font-family:Georgia,serif;font-size:1.9rem;font-weight:700}
+.strategy-box{border:1px solid var(--line);border-radius:15px;padding:18px;margin-top:16px}
+.teacher-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.choice{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700}
+.choice input{accent-color:var(--blue);width:17px;height:17px}
+.chart-panel{border:1px solid var(--line);border-radius:15px;padding:18px;background:#fff;min-width:0}
+.chart-panel h3{font-size:1.2rem}
+.chart-wrap{width:100%;overflow:hidden}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.table-highlight{background:#f0f6ff;font-weight:700}
+.pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;font-size:.75rem;font-weight:800;background:var(--blue2);color:var(--blue)}
+.pill.green{background:var(--greenbg);color:var(--green)}
+.pill.orange{background:var(--orangebg);color:var(--orange)}
+.steps{display:grid;gap:12px;counter-reset:step}
+.step{display:grid;grid-template-columns:42px 1fr;gap:13px;align-items:start}
+.stepnum{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font-weight:800}
+.step p{margin:4px 0;color:var(--muted)}
+.footer{padding:32px 0 55px;color:var(--muted);font-size:.86rem;border-top:1px solid var(--line)}
+details{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+details+details{margin-top:9px}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--muted);margin-bottom:0}
+#error{display:none;color:#9b3b22;background:#fff1eb;padding:11px 13px;border-radius:9px;margin-top:12px}
+@media(max-width:780px){
+ .page{width:min(100% - 28px,720px)}
+ .hero{padding-top:42px}
+ .hero-grid,.grid-2,.output-grid{grid-template-columns:1fr}
+ .grid-3{grid-template-columns:1fr}
+ .controls{grid-template-columns:1fr 1fr}
+ .teacher-choices{grid-template-columns:repeat(2,1fr)}
+ .section{padding:36px 0}
+}
+@media(max-width:440px){
+ .controls{grid-template-columns:1fr}
+ .stat-grid{grid-template-columns:1fr 1fr}
+ h1{font-size:2.55rem}
+ th,td{padding:9px}
+}
+@media print{
+ .topline,.btn-row,.teacher-choices,.controls input{display:none!important}
+ body{color:#000}
+ .panel,.story-card,.hero-stat,.chart-panel{box-shadow:none;break-inside:avoid}
+ .section{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="topline">
+  <div class="page brand"><span class="brandmark">∑</span><span>STATISTICAL PROBLEMS <span style="font-weight:400;color:#8390a1">/ A STORY IN DECISION-MAKING</span></span></div>
+</header>
+
+<main class="page">
+<section class="hero">
+  <div class="eyebrow">Probability · Applied statistics · Optimization</div>
+  <h1>Who should the coaching centre call?</h1>
+  <p class="lede">Eight teachers are available, five classes must run tomorrow, and every teacher has a different attendance history. The director has one decision to make: whom should they call to keep the expected cost as low as possible?</p>
+
+  <div class="hero-grid">
+    <article class="story-card">
+      <div class="kicker">The story</div>
+      <h3>It is 8:00 p.m. The timetable is ready. The teachers are not.</h3>
+      <p>Tomorrow, your coaching centre has five classes. You have eight teachers on your contact list. You pay <strong>$10 for every teacher who actually arrives</strong>. But every class without a teacher costs you another <strong>$20 in penalty</strong>.</p>
+      <p>At first, you thought every teacher had an 80% chance of showing up. Then you checked the attendance register. One teacher has attended almost every time; another has missed quite a few classes.</p>
+      <p>So the question changes. It is no longer just <em>how many teachers should I call?</em> It is <strong>which teachers should I call?</strong></p>
+    </article>
+    <aside class="hero-stat">
+      <div class="kicker">Tomorrow's challenge</div>
+      <div class="stat-grid">
+        <div class="stat"><strong>5</strong><span>Classes to cover</span></div>
+        <div class="stat"><strong>8</strong><span>Available teachers</span></div>
+        <div class="stat"><strong>$10</strong><span>Per arriving teacher</span></div>
+        <div class="stat"><strong>$20</strong><span>Per uncovered class</span></div>
+      </div>
+      <div class="teacher-strip" aria-label="Eight available teachers">
+        <span class="avatar">A</span><span class="avatar">B</span><span class="avatar">C</span><span class="avatar">D</span>
+        <span class="avatar">E</span><span class="avatar">F</span><span class="avatar">G</span><span class="avatar">H</span>
+      </div>
+      <p class="small muted" style="margin:13px 0 0">Eight names. Eight different attendance histories. 256 possible calling strategies.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="kicker">01 · Learn from the attendance register</div>
+  <h2>Not every teacher has the same chance of arriving.</h2>
+  <p class="section-intro">Suppose the coaching centre has recorded 20 comparable teaching opportunities for each teacher. Edit the historical records below. The estimated attendance probability updates automatically as attended opportunities divided by total opportunities.</p>
+
+  <div class="teacher-table-wrap">
+    <table class="teacher-table">
+      <thead><tr><th>Teacher</th><th class="num">Attended</th><th class="num">Total opportunities</th><th class="num">Estimated attendance</th></tr></thead>
+      <tbody>
+        <tr class="history-row" data-teacher="A"><td><strong>Teacher A</strong></td><td class="num"><input aria-label="Teacher A attended" data-field="attended" type="number" min="0" max="10000" value="19" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher A total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">95.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:95%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="B"><td><strong>Teacher B</strong></td><td class="num"><input aria-label="Teacher B attended" data-field="attended" type="number" min="0" max="10000" value="18" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher B total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">90.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:90%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="C"><td><strong>Teacher C</strong></td><td class="num"><input aria-label="Teacher C attended" data-field="attended" type="number" min="0" max="10000" value="18" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher C total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">90.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:90%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="D"><td><strong>Teacher D</strong></td><td class="num"><input aria-label="Teacher D attended" data-field="attended" type="number" min="0" max="10000" value="17" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher D total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">85.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:85%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="E"><td><strong>Teacher E</strong></td><td class="num"><input aria-label="Teacher E attended" data-field="attended" type="number" min="0" max="10000" value="17" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher E total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">85.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:85%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="F"><td><strong>Teacher F</strong></td><td class="num"><input aria-label="Teacher F attended" data-field="attended" type="number" min="0" max="10000" value="16" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher F total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">80.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:80%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="G"><td><strong>Teacher G</strong></td><td class="num"><input aria-label="Teacher G attended" data-field="attended" type="number" min="0" max="10000" value="15" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher G total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">75.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:75%"></div></div></td></tr>
+        <tr class="history-row" data-teacher="H"><td><strong>Teacher H</strong></td><td class="num"><input aria-label="Teacher H attended" data-field="attended" type="number" min="0" max="10000" value="13" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num"><input aria-label="Teacher H total opportunities" data-field="total" type="number" min="1" max="10000" value="20" style="width:76px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;text-align:right"></td><td class="num prob-cell"><strong class="prob-display">65.0%</strong><div class="mini-track"><div class="mini-fill prob-fill" style="width:65%"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">These are illustrative historical records. In a real analysis, count only opportunities when a teacher was actually scheduled or invited.</p>
+  <div class="note"><strong>First estimate:</strong> For teacher <em>i</em>, use <span class="inline-math">p̂ᵢ = attendedᵢ / total opportunitiesᵢ</span>. For now, we treat this estimated probability as fixed. Later, we can model the uncertainty in this estimate using Bayesian statistics.</div>
+  <div id="error" role="alert"></div>
+</section>
+
+<section class="section" id="model">
+  <div class="kicker">02 · Build the probability model</div>
+  <h2>Each teacher is a Bernoulli random variable.</h2>
+  <p class="section-intro">For each teacher, attendance has two possible outcomes: arrives or does not arrive. The probability differs from one teacher to another.</p>
+
+  <div class="grid-2">
+    <div class="panel soft">
+      <h3>Define individual attendance</h3>
+      <div class="math center">Xᵢ = 1 if teacher i arrives; 0 otherwise</div>
+      <div class="math center">Xᵢ ~ Bernoulli(pᵢ)</div>
+      <p class="small muted">For example, Teacher A has an estimated attendance probability of 0.95, while Teacher H has an estimated probability of 0.65.</p>
+    </div>
+    <div class="panel soft">
+      <h3>Count the arrivals in a selected group</h3>
+      <div class="math center">A<sub>S</sub> = ∑<sub>i∈S</sub> Xᵢ</div>
+      <p class="small muted">S is the set of teachers the director calls. The total number of arrivals is the sum of their individual attendance indicators.</p>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:17px"><strong>Why not an ordinary Binomial distribution?</strong> A Binomial model assumes the same success probability for every trial. Here, the teachers have different probabilities. Under our independence assumption, the sum follows a <strong>Poisson-binomial distribution</strong>.</div>
+
+  <h3 style="margin-top:28px">The Poisson-binomial recursion</h3>
+  <p>Let q<sub>r</sub><sup>(j)</sup> be the probability that exactly r of the first j selected teachers arrive. Start with q<sub>0</sub><sup>(0)</sup> = 1. When we add a teacher with attendance probability p<sub>j</sub>:</p>
+  <div class="math center">
+    q<sub>r</sub><sup>(j)</sup> = (1 − p<sub>j</sub>) q<sub>r</sub><sup>(j−1)</sup> + p<sub>j</sub> q<sub>r−1</sub><sup>(j−1)</sup>
+    <span class="smallmath">The first term: the new teacher is absent. The second term: the new teacher arrives.</span>
+  </div>
+  <p class="muted">This recursion builds the complete distribution without listing every possible attendance pattern one by one.</p>
+</section>
+
+<section class="section" id="cost">
+  <div class="kicker">03 · Translate attendance into money</div>
+  <h2>What does each attendance outcome cost?</h2>
+  <p class="section-intro">The director pays only for teachers who actually arrive. Each class that remains uncovered creates a penalty.</p>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Cost for one particular outcome</h3>
+      <div class="math center">C = cA<sub>S</sub> + L(K − A<sub>S</sub>)<sup>+</sup></div>
+      <p class="small muted">Here, (x)<sup>+</sup> = max(x, 0), K is the number of classes, c is the payment per arriving teacher, and L is the penalty per uncovered class.</p>
+    </div>
+    <div class="panel">
+      <h3>Expected total cost</h3>
+      <div class="math center">E(C | S) = c ∑<sub>i∈S</sub> pᵢ + L ∑<sub>r=0</sub><sup>K−1</sup> (K−r)qᵣ</div>
+      <p class="small muted">Expected teacher payments plus expected penalties. qᵣ is the probability that exactly r teachers arrive.</p>
+    </div>
+  </div>
+  <div class="note warning" style="margin-top:16px"><strong>Assumption to remember:</strong> Every arriving teacher is paid, even if more teachers arrive than there are classes. We also assume one teacher can cover one class and that the director calls everyone before attendance is known.</div>
+</section>
+
+<section class="section" id="calculator">
+  <div class="kicker">04 · Experiment with the model</div>
+  <h2>Let the director change the plan.</h2>
+  <p class="section-intro">Change the number of classes, teacher payment or uncovered-class penalty. The calculator evaluates every possible subset of the eight teachers and finds the lowest expected-cost strategy.</p>
+
+  <div class="controls">
+    <div class="control"><label for="classes">Classes to cover (K)</label><input id="classes" type="number" min="1" max="20" step="1" value="5"><small>Number of classes requiring a teacher.</small></div>
+    <div class="control"><label for="wage">Payment per arriving teacher ($)</label><input id="wage" type="number" min="0" max="100000" step="1" value="10"><small>Paid only if the teacher arrives.</small></div>
+    <div class="control"><label for="penalty">Penalty per uncovered class ($)</label><input id="penalty" type="number" min="0" max="100000" step="1" value="20"><small>Charged for each class without a teacher.</small></div>
+  </div>
+  <div class="btn-row"><button class="btn" id="recalculate">Recalculate all 256 strategies</button><button class="btn secondary" id="reset">Restore original example</button></div>
+
+  <div class="output-grid">
+    <div class="result-main">
+      <div class="kicker">Lowest expected cost</div>
+      <div class="result-value" id="optimal-cost">$55.50</div>
+      <div class="result-label">Expected total cost under the best strategy</div>
+      <div class="metric-list">
+        <div class="metric"><span>Teachers to call</span><strong id="optimal-group">A, B, C, D, E</strong></div>
+        <div class="metric"><span>Number of teachers</span><strong id="optimal-count">5</strong></div>
+        <div class="metric"><span>Expected arrivals</span><strong id="optimal-arrivals">4.45</strong></div>
+        <div class="metric"><span>Expected uncovered classes</span><strong id="optimal-uncovered">0.55</strong></div>
+        <div class="metric"><span>Probability all classes are covered</span><strong id="optimal-coverage">55.60%</strong></div>
+      </div>
+    </div>
+    <aside class="result-side">
+      <span class="pill green">Decision from the model</span>
+      <div class="big" id="decision-title" style="margin-top:12px">Call five teachers.</div>
+      <p class="small muted" id="decision-text">Under the default assumptions, A–E give the lowest expected cost. Calling another teacher increases expected cost slightly.</p>
+      <div class="note success small" id="reliability-note">The expected-cost optimum is not necessarily the safest strategy. Its coverage probability is shown separately.</div>
+    </aside>
+  </div>
+
+  <div class="grid-2" style="margin-top:18px">
+    <div class="chart-panel">
+      <h3>Best expected cost at each call count</h3>
+      <p class="small muted">For each possible number of calls, the chart shows the least expensive combination.</p>
+      <div class="chart-wrap" id="cost-chart" aria-label="Expected cost chart"></div>
+      <div class="chart-legend"><span><i class="legend-dot" style="background:#2856a5"></i>Best combination for that call count</span><span><i class="legend-dot" style="background:#21845b"></i>Overall optimum</span></div>
+    </div>
+    <div class="chart-panel">
+      <h3>How many teachers might arrive?</h3>
+      <p class="small muted">Poisson-binomial distribution for the currently selected group.</p>
+      <div class="chart-wrap" id="distribution-chart" aria-label="Attendance probability distribution"></div>
+      <div class="chart-legend"><span><i class="legend-dot" style="background:#d58a4b"></i>Fewer than required</span><span><i class="legend-dot" style="background:#21845b"></i>Enough to cover all classes</span></div>
+    </div>
+  </div>
+
+  <div class="strategy-box">
+    <div class="kicker">Try a different strategy</div>
+    <h3>Choose the teachers yourself.</h3>
+    <p class="small muted">Select any combination below. Your expected cost and coverage probability will update immediately. Use the button to return to the model's optimal group.</p>
+    <div class="teacher-choices" id="teacher-choices">
+      <label class="choice"><input type="checkbox" value="0" checked> Teacher A</label>
+      <label class="choice"><input type="checkbox" value="1" checked> Teacher B</label>
+      <label class="choice"><input type="checkbox" value="2" checked> Teacher C</label>
+      <label class="choice"><input type="checkbox" value="3" checked> Teacher D</label>
+      <label class="choice"><input type="checkbox" value="4" checked> Teacher E</label>
+      <label class="choice"><input type="checkbox" value="5"> Teacher F</label>
+      <label class="choice"><input type="checkbox" value="6"> Teacher G</label>
+      <label class="choice"><input type="checkbox" value="7"> Teacher H</label>
+    </div>
+    <div class="btn-row"><button class="btn secondary" id="load-optimal">Load optimal group</button><button class="btn ghost" id="clear-group">Clear selection</button></div>
+    <div class="grid-3" style="margin-top:16px">
+      <div class="stat"><strong id="manual-cost">$55.50</strong><span>Expected cost of your group</span></div>
+      <div class="stat"><strong id="manual-coverage">55.60%</strong><span>Chance all classes are covered</span></div>
+      <div class="stat"><strong id="manual-arrivals">4.45</strong><span>Expected arrivals</span></div>
+    </div>
+    <div class="note small" id="manual-comparison" style="margin-top:14px">Your selected group is currently the optimal group.</div>
+    <div class="note small" id="marginal-note" style="margin-top:10px">Marginal decision rule will appear here.</div>
+  </div>
+
+  <h3 style="margin-top:30px">Compare the best group at each call count</h3>
+  <div class="teacher-table-wrap">
+    <table>
+      <thead><tr><th>Teachers called</th><th>Best combination</th><th class="num">Expected cost</th><th class="num">Coverage probability</th></tr></thead>
+      <tbody id="best-by-size"></tbody>
+    </table>
+  </div>
+  <p class="small muted">The search checks all 256 subsets, including the option of calling nobody. A combination is ranked by expected cost, not by coverage probability alone.</p>
+</section>
+
+<section class="section" id="worked">
+  <div class="kicker">05 · Walk through the original example</div>
+  <h2>Why does A, B, C, D and E win?</h2>
+  <p class="section-intro">Let's calculate the expected cost for the five most reliable teachers by hand. This is the same calculation the interactive tool performs.</p>
+
+  <div class="steps">
+    <div class="step"><div class="stepnum">1</div><div><h3>Select the five most reliable teachers</h3><p>For the default data, this group is A, B, C, D and E, with probabilities 0.95, 0.90, 0.90, 0.85 and 0.85.</p></div></div>
+    <div class="step"><div class="stepnum">2</div><div><h3>Calculate expected arrivals</h3><div class="math">E(A) = 0.95 + 0.90 + 0.90 + 0.85 + 0.85 = 4.45</div></div></div>
+    <div class="step"><div class="stepnum">3</div><div><h3>Calculate the probability that all five arrive</h3><div class="math">P(A = 5) = 0.95 × 0.90 × 0.90 × 0.85 × 0.85 = 0.55596375</div><p>So the probability of covering all five classes is approximately 55.60%.</p></div></div>
+    <div class="step"><div class="stepnum">4</div><div><h3>Calculate expected uncovered classes</h3><p>Because exactly five teachers are called, every absence creates one uncovered class.</p><div class="math">E(U) = 5 − E(A) = 5 − 4.45 = 0.55</div></div></div>
+    <div class="step"><div class="stepnum">5</div><div><h3>Combine teacher payments and penalties</h3><div class="math">Expected payment = 10 × 4.45 = $44.50<br>Expected penalty = 20 × 0.55 = $11.00<br><strong>Expected total cost = $55.50</strong></div></div></div>
+  </div>
+  <div class="note success"><strong>Important:</strong> For this five-teacher group, the expected number of uncovered classes is 5 − expected arrivals because no more than five teachers can arrive. If we call more than five teachers, we must use the full Poisson-binomial distribution to calculate the expected uncovered classes.</div>
+</section>
+
+<section class="section" id="insight">
+  <div class="kicker">06 · The surprising part</div>
+  <h2>Why might the model choose a less reliable teacher?</h2>
+  <p class="section-intro">This is where the problem becomes especially interesting. We pay only when a teacher arrives. A backup teacher with a lower attendance probability can therefore be cheaper, even though they are less reliable.</p>
+
+  <div class="panel soft">
+    <h3>What happens if we add one more teacher?</h3>
+    <p>Suppose the current selected group has A<sub>S</sub> arrivals. A new teacher with attendance probability p<sub>j</sub> is added. The new teacher is useful only when the current group would otherwise leave at least one class uncovered.</p>
+    <div class="math center">ΔE(C) = pⱼ [ c − L × P(A<sub>S</sub> &lt; K) ]</div>
+    <p class="small muted">This is the change in expected cost from adding the new teacher. A negative value means adding the teacher lowers expected cost; a positive value means it raises expected cost.</p>
+    <p class="small" id="marginal-example"><strong>Default example:</strong> Starting with A–E, the chance that at least one class is uncovered is 44.40%. Adding H increases expected cost by about $0.73.</p>
+  </div>
+  <div class="grid-2" style="margin-top:16px">
+    <div class="panel">
+      <h3>Why H can be the sixth teacher</h3>
+      <p class="small muted">The five strongest teachers already provide a relatively reliable core. If the director insists on adding a sixth teacher, H has the lowest expected wage among the remaining candidates. Under this particular payment rule, that can make H the least costly extra call.</p>
+    </div>
+    <div class="panel">
+      <h3>Why expected cost is not the whole story</h3>
+      <p class="small muted">The lowest-cost strategy covers all five classes only about 55.60% of the time in our illustrative example. A real coaching centre might prefer a more expensive strategy if reliability or reputation matters more than average cost.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="assumptions">
+  <div class="kicker">07 · Model boundaries</div>
+  <h2>What are we assuming?</h2>
+  <p class="section-intro">A statistical model is useful because it simplifies reality. But readers should know what has been simplified.</p>
+  <details open><summary>1. Attendance outcomes are independent</summary><p>One teacher arriving does not affect another teacher's chance of arriving. Shared events such as heavy rain, transport strikes or illness could violate this assumption.</p></details>
+  <details><summary>2. Historical proportions are treated as known probabilities</summary><p>We use attended divided by scheduled opportunities. With only 20 observations, these estimates are uncertain. A later Bayesian extension can model that uncertainty.</p></details>
+  <details><summary>3. Every arriving teacher receives the same payment</summary><p>We assume $10 is paid only when a teacher arrives, whether or not all classes already have teachers. If teachers are paid for accepting a call, the cost model changes.</p></details>
+  <details><summary>4. Each teacher can cover one class</summary><p>We assume teachers are interchangeable and any arriving teacher can cover any class. Subject qualifications, class times and teacher preferences are not modelled yet.</p></details>
+  <details><summary>5. All calls are made before attendance is known</summary><p>The director chooses one group in advance. There is no second round of calls after learning who has confirmed.</p></details>
+  <details><summary>6. The objective is expected cost</summary><p>The model minimizes average cost over repeated comparable days. It does not guarantee that all classes will be covered tomorrow. A reliability constraint could be added later.</p></details>
+</section>
+
+<section class="section" id="next">
+  <div class="kicker">08 · Where can we go next?</div>
+  <h2>A simple story can lead to deeper statistics.</h2>
+  <p class="section-intro">We began with a practical staffing question. The next extensions can introduce more statistical ideas one at a time.</p>
+  <div class="grid-3">
+    <div class="panel"><span class="pill">Next step</span><h3 style="margin-top:12px">Bayesian estimation</h3><p class="small muted">The true attendance probabilities are unknown. Use Beta distributions to represent uncertainty from limited historical data.</p></div>
+    <div class="panel"><span class="pill">Later</span><h3 style="margin-top:12px">Correlated attendance</h3><p class="small muted">Rain or transport disruption may affect several teachers at once. Introduce a shared external condition.</p></div>
+    <div class="panel"><span class="pill">Later</span><h3 style="margin-top:12px">Sequential decisions</h3><p class="small muted">Call teachers in stages, observe confirmations and decide whether to contact backups.</p></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <strong>Statistical Problems</strong><br>
+  A story-led introduction to probability, statistical modelling and decision-making.<br>
+  <span>All teacher records and dollar amounts in this example are illustrative assumptions for learning purposes.</span>
+</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const names=["A","B","C","D","E","F","G","H"];
+  const defaults=[
+    {a:19,t:20},{a:18,t:20},{a:18,t:20},{a:17,t:20},
+    {a:17,t:20},{a:16,t:20},{a:15,t:20},{a:13,t:20}
+  ];
+  const $=id=>document.getElementById(id);
+  let currentModel=null;
+  let manualTouched=false;
+
+  function money(x){return "$"+x.toFixed(2);}
+  function pct(x){return (100*x).toFixed(2)+"%";}
+  function fmt(x){return x.toFixed(2);}
+  function combinations(p,K,wage,penalty){
+    const all=[];
+    for(let mask=0;mask<(1<<p.length);mask++){
+      const idx=[];
+      for(let i=0;i<p.length;i++) if(mask&(1<<i)) idx.push(i);
+      let q=[1];
+      for(const i of idx){
+        const pi=p[i], next=new Array(q.length+1).fill(0);
+        for(let r=0;r<q.length;r++){
+          next[r]+=q[r]*(1-pi);
+          next[r+1]+=q[r]*pi;
+        }
+        q=next;
+      }
+      const expectedArrivals=idx.reduce((s,i)=>s+p[i],0);
+      let expectedUncovered=0;
+      for(let r=0;r<Math.min(K,q.length);r++) expectedUncovered+=(K-r)*q[r];
+      const expectedWage=wage*expectedArrivals;
+      const expectedPenalty=penalty*expectedUncovered;
+      const expectedCost=expectedWage+expectedPenalty;
+      const coverage=q.reduce((s,v,r)=>s+(r>=K?v:0),0);
+      all.push({idx,mask,count:idx.length,q,expectedArrivals,expectedUncovered,expectedWage,expectedPenalty,expectedCost,coverage});
+    }
+    const bestBySize=[];
+    for(let m=0;m<=p.length;m++){
+      const choices=all.filter(x=>x.count===m).sort((a,b)=>a.expectedCost-b.expectedCost);
+      bestBySize.push(choices[0]);
+    }
+    const overall=all.reduce((best,x)=>x.expectedCost<best.expectedCost-1e-10?x:best,all[0]);
+    return {all,bestBySize,overall};
+  }
+  function getHistory(){
+    const p=[];
+    const rows=[...document.querySelectorAll(".history-row")];
+    for(let i=0;i<rows.length;i++){
+      const a=Number(rows[i].querySelector('[data-field="attended"]').value);
+      const t=Number(rows[i].querySelector('[data-field="total"]').value);
+      if(!Number.isInteger(a)||!Number.isInteger(t)||t<1||a<0||a>t||t>10000){
+        throw new Error("Check Teacher "+names[i]+": attended must be a whole number between 0 and total opportunities; total must be between 1 and 10,000.");
+      }
+      p.push(a/t);
+    }
+    return p;
+  }
+  function getAssumptions(){
+    const K=Number($("classes").value), wage=Number($("wage").value), penalty=Number($("penalty").value);
+    if(!Number.isInteger(K)||K<1||K>20) throw new Error("The number of classes must be a whole number from 1 to 20.");
+    if(!Number.isFinite(wage)||wage<0||!Number.isFinite(penalty)||penalty<0) throw new Error("Payment and penalty must be non-negative numbers.");
+    return {K,wage,penalty};
+  }
+  function groupName(x){return x.idx.length?x.idx.map(i=>names[i]).join(", "):"Nobody";}
+  function updateProbabilityCells(p){
+    document.querySelectorAll(".history-row").forEach((row,i)=>{
+      const v=p[i];
+      row.querySelector(".prob-display").textContent=pct(v);
+      row.querySelector(".prob-fill").style.width=(v*100)+"%";
+    });
+  }
+  function renderCostChart(bestBySize,overall){
+    const W=680,H=260,L=48,R=16,T=18,B=42,plotW=W-L-R,plotH=H-T-B;
+    const vals=bestBySize.map(x=>x.expectedCost);
+    let max=Math.max(1,...vals)*1.18;
+    const y=v=>T+plotH-(v/max)*plotH;
+    const step=plotW/bestBySize.length, bw=Math.min(42,step*.58);
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minimum expected cost for each number of teachers called">`;
+    for(let g=0;g<=4;g++){
+      const v=max*g/4, yy=y(v);
+      s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#e7ecf2" stroke-width="1"/>`;
+      s+=`<text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#718096">$${v.toFixed(0)}</text>`;
+    }
+    bestBySize.forEach((x,i)=>{
+      const xx=L+i*step+(step-bw)/2, yy=y(x.expectedCost), hh=T+plotH-yy;
+      const best=x.mask===overall.mask;
+      s+=`<rect x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="5" fill="${best?"#21845b":"#6d91c7"}"/>`;
+      s+=`<text x="${xx+bw/2}" y="${Math.max(12,yy-6)}" text-anchor="middle" font-size="10" fill="#42516a">$${x.expectedCost.toFixed(0)}</text>`;
+      s+=`<text x="${xx+bw/2}" y="${H-18}" text-anchor="middle" font-size="11" fill="#536277">${i}</text>`;
+    });
+    s+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="#718096">Number of teachers called</text></svg>`;
+    $("cost-chart").innerHTML=s;
+  }
+  function renderDistributionChart(result,K){
+    const q=result.q, W=680,H=260,L=48,R=16,T=18,B=42,plotW=W-L-R,plotH=H-T-B;
+    const max=Math.max(.01,...q)*1.18;
+    const y=v=>T+plotH-(v/max)*plotH;
+    const step=plotW/q.length,bw=Math.min(48,step*.58);
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Probability distribution for the number of teachers who arrive">`;
+    for(let g=0;g<=4;g++){
+      const v=max*g/4, yy=y(v);
+      s+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#e7ecf2" stroke-width="1"/>`;
+      s+=`<text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#718096">${(100*v).toFixed(0)}%</text>`;
+    }
+    q.forEach((v,i)=>{
+      const xx=L+i*step+(step-bw)/2, yy=y(v), hh=T+plotH-yy;
+      const enough=i>=K;
+      s+=`<rect x="${xx}" y="${yy}" width="${bw}" height="${hh}" rx="5" fill="${enough?"#21845b":"#d58a4b"}"/>`;
+      s+=`<text x="${xx+bw/2}" y="${Math.max(12,yy-6)}" text-anchor="middle" font-size="10" fill="#42516a">${(100*v).toFixed(1)}%</text>`;
+      s+=`<text x="${xx+bw/2}" y="${H-18}" text-anchor="middle" font-size="11" fill="#536277">${i}</text>`;
+    });
+    s+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="#718096">Number of teachers arriving</text></svg>`;
+    $("distribution-chart").innerHTML=s;
+  }
+  function renderTable(bestBySize,overall){
+    $("best-by-size").innerHTML=bestBySize.map(x=>{
+      const best=x.mask===overall.mask;
+      return `<tr class="${best?"table-highlight":""}"><td>${x.count}${best?' <span class="pill green">Overall best</span>':""}</td><td>${groupName(x)}</td><td class="num">${money(x.expectedCost)}</td><td class="num">${pct(x.coverage)}</td></tr>`;
+    }).join("");
+  }
+  function selectedIndices(){
+    return [...$("teacher-choices").querySelectorAll('input[type="checkbox"]')]
+      .filter(el=>el.checked).map(el=>Number(el.value));
+  }
+  function setManual(idx){
+    const set=new Set(idx);
+    $("teacher-choices").querySelectorAll('input[type="checkbox"]').forEach(el=>el.checked=set.has(Number(el.value)));
+    updateManual();
+  }
+  function updateManual(){
+    if(!currentModel)return;
+    const idx=selectedIndices();
+    const item=currentModel.all.find(x=>x.idx.length===idx.length&&x.idx.every((v,j)=>v===idx[j]));
+    if(!item)return;
+    $("manual-cost").textContent=money(item.expectedCost);
+    $("manual-coverage").textContent=pct(item.coverage);
+    $("manual-arrivals").textContent=fmt(item.expectedArrivals);
+    const diff=item.expectedCost-currentModel.overall.expectedCost;
+    $("manual-comparison").textContent=Math.abs(diff)<1e-8
+      ?"Your selected group is currently the optimal group."
+      :`Your group costs ${money(Math.abs(diff))} ${diff>0?"more":"less"} in expected terms than the current optimum.`;
+    renderDistributionChart(item,currentModel.K);
+    const p=currentModel.p, K=currentModel.K, wage=currentModel.wage, penalty=currentModel.penalty;
+    const q=item.q;
+    const pShort=q.reduce((s,v,r)=>s+(r<K?v:0),0);
+    const notSelected=p.map((v,i)=>i).filter(i=>!idx.includes(i));
+    if(notSelected.length){
+      const candidates=notSelected.map(i=>({i,delta:p[i]*(wage-penalty*pShort)})).sort((a,b)=>a.delta-b.delta);
+      const c=candidates[0];
+      const verb=c.delta<0?"would lower":c.delta>0?"would increase":"would leave unchanged";
+      $("marginal-note").textContent=`If you add Teacher ${names[c.i]} next, expected cost ${verb} by ${money(Math.abs(c.delta))}. This uses ΔE(C) = pⱼ × [wage − penalty × P(current arrivals < classes)].`;
+    }else{
+      $("marginal-note").textContent="All available teachers are already selected, so there is no additional teacher to test.";
+    }
+    const cheapestNext = notSelected.map(i=>({i,delta:p[i]*(wage-penalty*pShort)})).sort((a,b)=>a.delta-b.delta)[0];
+    if(cheapestNext){
+      const direction=cheapestNext.delta<0?"lowers":cheapestNext.delta>0?"raises":"does not change";
+      $("marginal-example").innerHTML=`<strong>For the current group:</strong> The probability that at least one class is uncovered is ${pct(pShort)}. Adding Teacher ${names[cheapestNext.i]} ${direction} expected cost by ${money(Math.abs(cheapestNext.delta))}.`;
+    }else{
+      $("marginal-example").textContent="All available teachers are already selected.";
+    }
+  }
+  function recalculate(){
+    try{
+      $("error").style.display="none";
+      const p=getHistory(), {K,wage,penalty}=getAssumptions();
+      updateProbabilityCells(p);
+      const model=enumerate(p,K,wage,penalty);
+      currentModel={...model,p,K,wage,penalty};
+      const o=model.overall;
+      $("optimal-cost").textContent=money(o.expectedCost);
+      $("optimal-group").textContent=groupName(o);
+      $("optimal-count").textContent=o.count;
+      $("optimal-arrivals").textContent=fmt(o.expectedArrivals);
+      $("optimal-uncovered").textContent=fmt(o.expectedUncovered);
+      $("optimal-coverage").textContent=pct(o.coverage);
+      $("decision-title").textContent=o.count===0?"Call nobody.":`Call ${o.count} teacher${o.count===1?"":"s"}.`;
+      $("decision-text").textContent=`The lowest expected cost comes from calling ${groupName(o)}. The result is based on the historical proportions and cost assumptions currently entered.`;
+      $("reliability-note").textContent=`This strategy covers all ${K} classes with probability ${pct(o.coverage)}. Expected-cost minimization does not guarantee full coverage.`;
+      renderCostChart(model.bestBySize,o);
+      renderTable(model.bestBySize,o);
+      if(!manualTouched){
+        setManual(o.idx);
+        manualTouched=true;
+      }else{
+        updateManual();
+      }
+    }catch(e){
+      $("error").textContent=e.message;
+      $("error").style.display="block";
+    }
+  }
+  function reset(){
+    document.querySelectorAll(".history-row").forEach((row,i)=>{
+      row.querySelector('[data-field="attended"]').value=defaults[i].a;
+      row.querySelector('[data-field="total"]').value=defaults[i].t;
+    });
+    $("classes").value=5;$("wage").value=10;$("penalty").value=20;
+    manualTouched=false;
+    recalculate();
+  }
+  $("recalculate").addEventListener("click",recalculate);
+  $("reset").addEventListener("click",reset);
+  $("load-optimal").addEventListener("click",()=>{if(currentModel)setManual(currentModel.overall.idx);});
+  $("clear-group").addEventListener("click",()=>setManual([]));
+  $("teacher-choices").addEventListener("change",()=>{manualTouched=true;updateManual();});
+  document.querySelectorAll(".history-row input,#classes,#wage,#penalty").forEach(el=>{
+    el.addEventListener("change",()=>{manualTouched=false;recalculate();});
+  });
+  recalculate();
+})();
+</script>
+</body>
+</html>
