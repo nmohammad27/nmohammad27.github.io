@@ -310,6 +310,19 @@ const materials = [
 // Keep these IDs stable: existing Notes bookmarks use them as URL fragments.
 const notes = [
   {
+    id: "coaching-centre-staffing",
+    topic: "Problems",
+    title: "How Many Teachers Should a Coaching Centre Call?",
+    paragraphs: [
+      "Imagine you are managing a coaching centre with five scheduled classes and eight available teachers. Each teacher has an 80% probability of attending.",
+      "Every arriving teacher costs $10, while every uncovered class incurs a penalty of $20. How many teachers should you call to minimize the expected total cost?"
+    ],
+    related: [
+      "Explore the complete problem and solution",
+      "notes/problems/coaching-centre-staffing.html"
+    ],
+  },
+  {
     id: "change-points",
     topic: "Statistical inference",
     title: "What does a p-value actually tell us?",
