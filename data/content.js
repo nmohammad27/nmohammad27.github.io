@@ -319,7 +319,7 @@ const notes = [
     ],
     related: [
       "Explore the complete problem and solution",
-      "notes/problems/coaching-centre-staffing.html"
+      "notes/problem/coaching-centre-staffing.html"
     ],
   },
   {
