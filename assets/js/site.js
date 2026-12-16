@@ -362,6 +362,7 @@ listing("#articles", notes, note, "topic", [
   "Sampling and estimation",
   "Statistical reasoning",
   "Descriptive statistics",
+  "Problems",
   "Statistical Myth",
 ]);
 listing("#resources", materials, resource, "type", [
