@@ -333,32 +333,32 @@ footer.wrap{padding:26px 0 36px;border-top:1px solid var(--line);font-size:14px;
  <p>We are both fifteen minutes away from the busiest arrival time. Suppose the same number of people tend to turn up at each of those two times. So why does one of us have time to finish a whole episode of a TV show while waiting?</p>
  <figure class="compare">
   <figcaption>Two choices in the original flat</figcaption>
-  <div class="strip"><button data-example="765">12:45 PM</button><span><i style="width:8.53%"></i></span><b>6.1 min</b></div>
-  <div class="strip"><button data-example="795">1:15 PM</button><span><i style="width:100%"></i></span><b>71.8 min</b></div>
+  <div class="strip"><button data-example="765">12:45 PM</button><span><i style="width:13.95%"></i></span><b>2.7 min</b></div>
+  <div class="strip"><button data-example="795">1:15 PM</button><span><i style="width:100%"></i></span><b>19.6 min</b></div>
   <p>Average time in line across many possible days. Choose either time to load the original flat in the calculator.</p>
  </figure>
  <p>By 1:15, many people who arrived near 1 PM are still in the corridor. An arrival curve tells us who is joining. To know who is left, we also have to follow the people leaving.</p>
- <p class="aside">The derivation uses the original 32-person flat throughout. Change the calculator freely and the example below stays the same.</p>
+ <p class="aside">The derivation uses the original 32-person flat throughout. The 50% shower probability and 20-minute arrival spread are illustrative starting assumptions, not measured DU hall statistics. Change the calculator freely; the worked example below stays the same.</p>
  <section>
   <h3>Who else wants a shower?</h3>
-  <p>My towel is already in my hand. I have decided to shower, so only <strong>31 other people</strong> can get ahead of me. Write <var>m</var> for this number. For each of them, toss a coin with a 90% chance of heads. Heads means one shower during this rush. Tails means no shower in the window.</p>
-  <div class="eq">X<sub>i</sub> ∼ Bernoulli(0.9) <br> M = <span class="sum"><sup>31</sup>∑<sub>i=1</sub></span> X<sub>i</sub> ∼ Binomial(31, 0.9)</div>
-  <p>With independent decisions, the expected number of other shower users is <strong>31 × 0.9 = 27.9</strong>. The 90% describes taking a shower. We do not need a separate probability of being home.</p>
+  <p>My towel is already in my hand. I have decided to shower, so only <strong>31 other people</strong> can get ahead of me. Write <var>m</var> for this number. For each of them, imagine a coin with a 50% chance of heads. Heads means one shower during this rush. Tails means no shower in the window.</p>
+  <div class="eq">X<sub>i</sub> ∼ Bernoulli(0.5) <br> M = <span class="sum"><sup>31</sup>∑<sub>i=1</sub></span> X<sub>i</sub> ∼ Binomial(31, 0.5)</div>
+  <p>With independent decisions, the expected number of other shower users is <strong>31 × 0.5 = 15.5</strong>. The 50% is the chance of taking one shower during this 80-minute rush window; it is not a separate measure of whether someone is physically in the hall.</p>
  </section>
  <section>
   <h3>Put a clock on each arrival</h3>
   <p>Set the clock to zero at 12:20 PM. One o’clock is minute 40, and 1:40 PM is minute 80. We assume that each participant chooses an arrival time independently, with times near minute 40 most likely. A bell curve is a simple first guess. We trim it to the 80-minute window and rescale its area to one.</p>
-  <div class="eq"><i>T</i> ∼ Normal(40, 15<sup>2</sup>) restricted to [0, 80]</div>
-  <p>The 15 minutes here describe the spread of arrival times before trimming. The standard deviation after trimming is about 14.53 minutes. The average length of a shower also happens to be 15 minutes. These are two different inputs.</p>
+  <div class="eq"><i>T</i> ∼ Normal(40, 20<sup>2</sup>) restricted to [0, 80]</div>
+  <p>The 20 minutes here describe the standard deviation of arrival times before trimming. Because the normal curve is restricted to this 80-minute window, its actual standard deviation is about 17.59 minutes. The average shower lasts 15 minutes. These are two different inputs.</p>
   <details class="mathMore"><summary>How do we trim the bell curve?</summary>
    <p>Let φ and Φ be the standard normal density and cumulative distribution function. For an arrival window [<var>a</var>, <var>b</var>], centre <var>θ</var> and spread <var>σ</var>, write <var>z</var><sub>x</sub> = (<var>x</var> − <var>θ</var>)/<var>σ</var>. The retained area is <var>Z</var> = Φ(<var>z</var><sub>b</sub>) − Φ(<var>z</var><sub>a</sub>).</p>
    <div class="eq">f(t) = <span class="frac"><span>φ(z<sub>t</sub>)</span><span>σ Z</span></span> &nbsp; &nbsp; F(t) = <span class="frac"><span>Φ(z<sub>t</sub>) − Φ(z<sub>a</sub>)</span><span>Z</span></span></div>
    <p>These expressions apply inside the window. Outside it the density is zero. The cumulative probability is zero before the window and one after it.</p>
   </details>
   <p>The two roommates pick minutes 25 and 55. The curve has the same height at both points, so the rate of new arrivals is the same. What changes is how many people have arrived <em>so far</em>.</p>
-  <p>Let <var>F(t)</var> be the chance that a participant arrives by time <var>t</var>. For any one flatmate, the chance of both showering and arriving by then is <var>pF(t)</var>, where <var>p</var> = 0.9. Half the symmetric curve lies before 1 PM. That gives us</p>
-  <div class="eq">E[K(40)] = 31 × 0.9 × 0.5 = 13.95.</div>
-  <p>By 1 PM, about 14 people have arrived on average. Some may already be back in their rooms. Counting arrivals alone would overstate the queue.</p>
+  <p>Let <var>F(t)</var> be the chance that a participant arrives by time <var>t</var>. For any one flatmate, the chance of both showering and arriving by then is <var>pF(t)</var>, where <var>p</var> = 0.5. Half the symmetric curve lies before 1 PM. That gives us</p>
+  <div class="eq">E[K(40)] = 31 × 0.5 × 0.5 = 7.75.</div>
+  <p>By 1 PM, about 8 people have arrived on average. Some may already be back in their rooms. Counting arrivals alone would overstate the queue.</p>
  </section>
  <section>
   <h3>When will a door open?</h3>
@@ -417,41 +417,44 @@ footer.wrap{padding:26px 0 36px;border-top:1px solid var(--line);font-size:14px;
   <p>For the mean, imagine every possible queue length. Multiply the wait for each one by its probability and add the results. This is the law of total expectation.</p>
   <div class="eq">E[W(t)] = <span class="sum"><sup>m</sup>∑<sub>n=c</sub></span> π<sub>n</sub>(t) <span class="frac"><span>n − c + 1</span><span>c μ</span></span></div>
   <p>Here is a useful shortcut. Let <var>Q</var> count people already waiting, excluding those showering. Each person in line adds one completion. If all three rooms are busy, I need one more completion for myself.</p>
-  <div class="eq">E[W] = 5 × (E[Q] + P(W &gt; 0))<br>≈ 5 × (6.7669 + 0.9936)<br>= <strong>38.8 minutes</strong></div>
-  <p>At 1 PM, the model gives a <strong>99.36% chance of waiting</strong> and an average start around 1:39 PM. On the days I actually wait, the mean is 38.8026 / 0.99363 ≈ 39.05 minutes. The first average includes days when I walk straight in.</p>
+  <div class="eq">E[W] = 5 × (E[Q] + P(W &gt; 0))<br>≈ 5 × (1.5530 + 0.7459)<br>= <strong>11.49 minutes</strong></div>
+  <p>At 1 PM, the model gives a <strong>74.59% chance of waiting</strong> and an average start around 1:11 PM. On the days I actually wait, the mean is 11.4944 / 0.74586 ≈ 15.41 minutes. The first average includes days when I walk straight in.</p>
   <details class="mathMore"><summary>What if I only have ten minutes to spare?</summary>
    <p>Given <var>n ≥ c</var>, I need <var>r = n − c + 1</var> completions. Until my turn, all <var>c</var> showers stay occupied. The independent exponential intervals between those completions add to an Erlang waiting time with shape <var>r</var> and rate <var>cμ</var>.</p>
    <div class="eq">P(W &gt; x | N = n) = e<sup>−cμx</sup> <span class="sum"><sup>r−1</sup>∑<sub>j=0</sub></span> <span class="frac"><span>(cμx)<sup>j</sup></span><span>j!</span></span></div>
-   <p>For <var>x ≥ 0</var>, multiply this by π<sub>n</sub>(t) and sum over <var>n ≥ c</var>. At 1 PM, the chance of waiting more than ten minutes is about 93.89%.</p>
+   <p>For <var>x ≥ 0</var>, multiply this by π<sub>n</sub>(t) and sum over <var>n ≥ c</var>. At 1 PM, the chance of waiting more than ten minutes is about 43.09%.</p>
   </details>
  </section>
  <section>
   <h3>How late can I leave my room?</h3>
   <p>If the corridor starts empty at 12:20 PM, arriving exactly then guarantees a free shower under this model. That answer follows from the starting assumption. A more useful question is how long I can keep reading if I am willing to wait five minutes on average.</p>
   <table><caption>Predictions for the original flat</caption><thead><tr><th>Arrival</th><th>Chance of waiting</th><th>Mean wait</th></tr></thead><tbody>
-  <tr><td>12:35 PM</td><td>6.20%</td><td>0.39 min</td></tr>
-  <tr><td>12:40 PM</td><td>24.35%</td><td>1.91 min</td></tr>
-  <tr class="highlight"><td>12:44 PM</td><td>49.23%</td><td>5.00 min</td></tr>
-  <tr><td>12:45 PM</td><td>55.92%</td><td>6.13 min</td></tr>
-  <tr><td>1:00 PM</td><td>99.36%</td><td>38.80 min</td></tr>
-  <tr><td>1:15 PM</td><td>&gt;99.99%</td><td>71.79 min</td></tr>
-  <tr><td>1:24 PM</td><td>&gt;99.99%</td><td>77.39 min</td></tr>
-  <tr><td>1:40 PM</td><td>99.93%</td><td>68.55 min</td></tr>
+  <tr><td>12:35 PM</td><td>6.61%</td><td>0.42 min</td></tr>
+  <tr><td>12:40 PM</td><td>16.66%</td><td>1.22 min</td></tr>
+  <tr><td>12:44 PM</td><td>28.32%</td><td>2.36 min</td></tr>
+  <tr><td>12:45 PM</td><td>31.58%</td><td>2.73 min</td></tr>
+  <tr class="highlight"><td>12:49 PM</td><td>45.08%</td><td>4.53 min</td></tr>
+  <tr><td>12:50 PM</td><td>48.41%</td><td>5.06 min</td></tr>
+  <tr><td>1:00 PM</td><td>74.59%</td><td>11.49 min</td></tr>
+  <tr><td>1:15 PM</td><td>87.31%</td><td>19.59 min</td></tr>
+  <tr><td>1:21 PM</td><td>86.91%</td><td>20.46 min</td></tr>
+  <tr><td>1:24 PM</td><td>85.82%</td><td>20.28 min</td></tr>
+  <tr><td>1:40 PM</td><td>68.90%</td><td>14.36 min</td></tr>
   </tbody></table>
-  <p>The latest whole minute that works is <strong>12:44 PM</strong>. The unrounded mean is 4.9986 minutes. By 12:45 it has crossed six minutes. At 12:44 there is still a 49.23% chance I will have to wait, and when I do, the average delay is about 10.15 minutes.</p>
+  <p>The latest whole minute that keeps the expected wait within five minutes is <strong>12:49 PM</strong>. The unrounded mean is 4.5335 minutes. By 12:50 it has crossed five minutes, reaching 5.06 minutes. At 12:49 there is still a 45.08% chance I will have to wait, and when I do, the average delay is about 10.06 minutes.</p>
   <p>For an available set of minutes <var>A</var>, the calculator minimises E[W(t)] and P(W(t) &gt; 0) separately over <var>A</var>. It also finds the last minute in <var>A</var> whose mean wait is within your limit. A short average is no guarantee of a short wait on any one day.</p>
-  <p>The busiest arrival minute is 1 PM. The longest average wait comes at <strong>1:24 PM</strong>. My roommate was right that the rush of new arrivals would slow down. He forgot about the people who were already there.</p>
+  <p>The busiest arrival minute is 1 PM. The longest average wait comes at <strong>1:21 PM</strong>. My roommate was right that the rush of new arrivals would slow down. He forgot about the people who were already there.</p>
  </section>
  <section>
   <h3>Do the numbers hold up?</h3>
-  <p>Three busy showers can finish 12 showers per hour on average. Near 1 PM, the 31 other residents generate an expected arrival rate of about 0.75 people per minute, equivalent to almost 45 per hour <em>at that instant</em>. With that many people joining, the long queue makes sense. The window ends at 1:40 PM for arrivals. Anyone still waiting keeps their place.</p>
+  <p>Three busy showers can finish 12 showers per hour on average. Near 1 PM, the 31 other residents generate an expected arrival rate of about 0.324 people per minute, equivalent to about 19.4 per hour <em>at that instant</em>. With that many people joining, the long queue makes sense. The window ends at 1:40 PM for arrivals. Anyone still waiting keeps their place.</p>
   <p>As a check, a separate simulation ran through one million independent days with the original settings. On each day, it drew the other residents’ shower decisions, sorted their arrival times and assigned each person to the first available room. At each test time, it recorded how long a newcomer would wait behind those already there.</p>
   <table><caption>Mean wait in minutes, two ways</caption><thead><tr><th>Arrival</th><th>Equations</th><th>Simulation</th></tr></thead><tbody>
-  <tr><td>12:45 PM</td><td>6.13</td><td>6.13</td></tr>
-  <tr><td>1:00 PM</td><td>38.80</td><td>38.78</td></tr>
-  <tr><td>1:15 PM</td><td>71.79</td><td>71.76</td></tr>
+  <tr><td>12:45 PM</td><td>2.73</td><td>2.74</td></tr>
+  <tr><td>1:00 PM</td><td>11.49</td><td>11.54</td></tr>
+  <tr><td>1:15 PM</td><td>19.59</td><td>19.63</td></tr>
   </tbody></table>
-  <p class="aside">The agreement checks the calculation under the stated assumptions. These are simulated days. We have no measured waiting times from the flat.</p>
+  <p class="aside">The agreement checks the calculation under the stated assumptions. These are simulated days, not observed DU hall data. No measured shower-arrival records have been used.</p>
   <h4>What could change the answer?</h4>
   <p>We assume identical rooms, one orderly line, no reservations and nobody leaving to try later. Roommates might come in groups after class, avoid a visible queue or take showers of nearly fixed length. Even one occupied room at 12:20 would change the starting conditions.</p>
   <p>To test the model in a real flat, record anonymous arrival, shower start and finish times over several days, including short waits and people who leave. Compare the predicted and observed waiting times on fresh days.</p>
@@ -549,7 +552,7 @@ function queueModel(s, refinement=1) {
 }
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
-const defaults=Object.freeze({res:32,rooms:3,prob:90,dur:15,first:740,last:820,peak:780,spread:15,t:780,from:740,until:820,budget:5,ahead:2,chart:'wait'});
+const defaults=Object.freeze({res:32,rooms:3,prob:50,dur:15,first:740,last:820,peak:780,spread:20,t:780,from:740,until:820,budget:5,ahead:2,chart:'wait'});
 const names=['res','rooms','prob','dur','first','last','peak','spread'],times=['first','last','peak'];
 const labels={wait:'Expected wait (minutes)',risk:'Probability all rooms are busy (%)',rate:'Expected arrivals per minute'};
 const pad=n=>String(n).padStart(2,'0'),hhmm=t=>pad(Math.floor(t/60))+':'+pad(t%60);
@@ -631,7 +634,7 @@ function restart(extra={}){load({...defaults,...extra});$('shareLoad').hidden=tr
 $('reset').onclick=()=>{restart();$('options').open=false;$('breakdown').open=false;notice('Original flat restored.')};
 function goCalculator(){ $('calculator').scrollIntoView({block:'start'});$('slider').focus({preventScroll:true}) }
 all('[data-example]').forEach(btn=>btn.onclick=()=>{restart({t:+btn.dataset.example});goCalculator()});
-$('four').onclick=()=>{restart({rooms:4});goCalculator();notice('Four showers at 1 PM. Original wait with three showers was 38.8 min.')};
+$('four').onclick=()=>{restart({rooms:4});goCalculator();notice('Four showers at 1 PM. Original wait with three showers was 11.5 min.')};
 function setRange(element){
   element.style.setProperty('--fill',(100*(+element.value-Number(element.min))/(Number(element.max)-Number(element.min)))+'%');
 }
