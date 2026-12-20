@@ -160,6 +160,16 @@ const materials = [
     action: "Explore the puzzle",
   },
   {
+    id: "shower-queue-puzzle",
+    type: "Puzzle Problem",
+    context: "Probability · Queueing theory · Expected waiting time",
+    title: "The Shower Queue Puzzle",
+    description:
+      "Thirty-two flatmates share three showers. Would you wait less at 12:45 PM or 1:15 PM? Choose an arrival time and explore how the queue builds up.",
+    url: "teaching/puzzle-problems/shower-queue.html",
+    action: "Explore the puzzle",
+  },
+  {
     id: "holland-causal-inference",
     type: "Seminar & Conference Talks",
     slideDate: "25 Aug 2026",
