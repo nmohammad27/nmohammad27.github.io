@@ -552,7 +552,7 @@ function queueModel(s, refinement=1) {
 }
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
-const defaults=Object.freeze({res:32,rooms:3,prob:50,dur:15,first:740,last:820,peak:780,spread:20,t:780,from:740,until:820,budget:5,ahead:2,chart:'wait'});
+const defaults=Object.freeze({res:32,rooms:3,prob:50,dur:12,first:740,last:820,peak:780,spread:20,t:780,from:740,until:820,budget:5,ahead:2,chart:'wait'});
 const names=['res','rooms','prob','dur','first','last','peak','spread'],times=['first','last','peak'];
 const labels={wait:'Expected wait (minutes)',risk:'Probability all rooms are busy (%)',rate:'Expected arrivals per minute'};
 const pad=n=>String(n).padStart(2,'0'),hhmm=t=>pad(Math.floor(t/60))+':'+pad(t%60);
