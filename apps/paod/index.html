@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PAOD app | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta name="description" content="Screen hourly air-quality monitoring data for outliers in your browser with the PAOD R package." />
+    <link rel="icon" type="image/svg+xml" href="../../assets/images/mark.svg" />
+    <script>
+      try {
+        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="../../data/content.js" defer></script>
+    <script src="../../assets/js/site.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body id="top" data-page="apps" data-root="../../">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
+        <nav id="nav" aria-label="Main navigation"><a href="../../index.html">About</a><a href="../../research.html">Research</a><a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a><a href="../../apps/index.html" aria-current="page">Apps</a><a href="../../teaching.html">Teaching</a><a href="../../notes.html">Notes</a></nav>
+        <div class="tools">
+          <a href="../../cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)">CV <i data-icon="upRight"></i></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <div class="intro">
+        <h1>PAOD screening app</h1>
+        <p>Find suspicious hourly readings in air-quality station data. The app runs the PAOD R package
+          <b id="version"></b> inside your browser. Your files are not uploaded to any server.</p>
+      </div>
+      <div id="engine" class="engine" role="status">Starting R in your browser. The first visit downloads the R engine, so it can take a while.</div>
+
+      <div class="steps" role="group" aria-label="App steps">
+        <button data-step="data" class="on">1. Data</button>
+        <button data-step="check" disabled>2. Check</button>
+        <button data-step="explore" disabled>3. Explore</button>
+        <button data-step="screen" disabled>4. Screen</button>
+        <button data-step="plots" disabled>5. PAOD plots</button>
+        <button data-step="lab" disabled>6. Functions</button>
+        <button data-step="export" disabled>7. Download</button>
+      </div>
+
+      <section class="step" id="step-data">
+        <div class="tabs" role="tablist">
+          <button data-tab="wide" class="on">One file per station</button>
+          <button data-tab="long">One long file</button>
+          <button data-tab="sample">Sample data</button>
+        </div>
+
+        <div class="tab" id="tab-wide">
+          <p>Choose all station files together (for example <code>Barc.csv</code>, <code>Darussalam.csv</code>).
+            Each file has a date column, a time column and one column per pollutant.
+            CSV, TXT, CSV.GZ, XLSX and ZIP work.</p>
+          <label class="drop">Choose station files<input id="wideFiles" type="file" multiple accept=".csv,.txt,.tsv,.gz,.xlsx,.xls,.zip" /></label>
+          <div id="wideSetup" hidden>
+            <h3>Stations</h3>
+            <p>Give each file a station name and its coordinates, or load them from a stations file
+              (<code>station_id, longitude, latitude</code> and optionally <code>source_file</code>).</p>
+            <label class="btn ghost">Load stations file<input id="stationsWide" type="file" accept=".csv,.txt" hidden /></label>
+            <div class="scroll"><table id="stationTable"></table></div>
+            <h3>Columns</h3>
+            <div class="grid" id="wideColumns"></div>
+            <h3>Time and units</h3>
+            <div class="grid">
+              <label>Time zone<input id="wTz" value="Asia/Dhaka" /></label>
+              <label>Date format<select id="wFmt"><option value="%Y-%m-%d">2024-01-31</option><option value="%d-%m-%Y">31-01-2024</option><option value="%d/%m/%Y">31/01/2024</option><option value="%m/%d/%Y">01/31/2024</option><option value="%Y/%m/%d">2024/01/31</option></select></label>
+              <label>24:00 means<select id="wMid"><option value="next">00:00 of the next day</option><option value="same">00:00 of the same day</option></select></label>
+              <label>SO2, NO2, O3 unit<select id="wGas"><option value="">choose</option><option>ppb</option><option>ppm</option><option value="ug/m3">µg/m³</option></select></label>
+              <label>CO unit<select id="wCo"><option value="">choose</option><option>ppm</option><option>ppb</option><option value="mg/m3">mg/m³</option></select></label>
+              <label>Temperature (°C)<input id="wT" type="number" value="25" /></label>
+              <label>Pressure (Pa)<input id="wP" type="number" value="101325" /></label>
+            </div>
+            <p class="hint">PM2.5 and PM10 must be in µg/m³. Temperature and pressure are used only to convert ppb or ppm.</p>
+            <button class="btn" id="loadWide">Read the files</button>
+          </div>
+        </div>
+
+        <div class="tab" id="tab-long" hidden>
+          <p>One row per station, hour and pollutant, like the data in <code>paod_example()</code>:
+            <code>station_id, datetime, pollutant, concentration</code>. Optional columns:
+            <code>unit, longitude, latitude, pm_max</code>. CSV, CSV.GZ, XLSX or RDS.</p>
+          <label class="drop">Choose the long file<input id="longFile" type="file" accept=".csv,.txt,.tsv,.gz,.xlsx,.xls,.rds" /></label>
+          <div id="longSetup" hidden>
+            <h3>Columns</h3>
+            <div class="grid" id="longColumns"></div>
+            <div class="grid">
+              <label>Time zone of the times<input id="lTz" value="Asia/Dhaka" /></label>
+              <label>SO2, NO2, O3 unit<select id="lGas"><option value="ug/m3">µg/m³</option><option>ppb</option><option>ppm</option></select></label>
+              <label>CO unit<select id="lCo"><option value="mg/m3">mg/m³</option><option>ppm</option><option>ppb</option></select></label>
+              <label>Temperature (°C)<input id="lT" type="number" value="25" /></label>
+              <label>Pressure (Pa)<input id="lP" type="number" value="101325" /></label>
+            </div>
+            <p class="hint">A <code>unit</code> column in the file overrides these unit choices. Times ending in Z are read as UTC.</p>
+            <label class="btn ghost">Stations file (if the data has no coordinates)<input id="stationsLong" type="file" accept=".csv,.txt" hidden /></label>
+            <span id="stationsLongName" class="hint"></span>
+            <p><button class="btn" id="loadLong">Read the file</button></p>
+          </div>
+        </div>
+
+        <div class="tab" id="tab-sample" hidden>
+          <p>Made-up data for five stations (three in Dhaka, one in Gazipur, one in Narayanganj) with gaps and
+            <b>planted errors</b>. After screening, the app shows which errors PAOD found. These are not real measurements.</p>
+          <div class="grid">
+            <label>Period<select id="sPeriod">
+              <option value="2024-01-01|2024-03-31">3 months (quickest)</option>
+              <option value="2024-01-01|2024-12-31">1 year</option>
+              <option value="2020-01-01|2025-12-31">2020 to 2025 (large and slow)</option>
+            </select></label>
+          </div>
+          <button class="btn" id="loadSample">Make and load sample data</button>
+          <div id="sampleLinks" class="links"></div>
+        </div>
+        <div id="dataMsg" class="msg" role="alert" hidden></div>
+      </section>
+
+      <section class="step" id="step-check" hidden>
+        <div class="cards" id="overviewCards"></div>
+        <div id="overviewNotes"></div>
+        <h3>Each station and pollutant</h3>
+        <div class="scroll" id="overviewTable"></div>
+        <h3>Data availability</h3>
+        <div class="row"><label>Pollutant<select id="availPol"></select></label></div>
+        <div class="figure" id="availPlot"></div>
+        <details id="reviewBox"><summary>Rows held for review</summary><div class="scroll" id="reviewTable"></div></details>
+        <p><button class="btn" data-go="explore">Explore the data</button> <button class="btn ghost" data-go="screen">Go to screening</button></p>
+      </section>
+
+      <section class="step" id="step-explore" hidden>
+        <div class="row">
+          <label>Chart<select id="exKind">
+            <option value="monthly">Monthly means</option><option value="daily">Daily means</option>
+            <option value="series">Hourly time series</option><option value="trend">Trend (monthly, with line)</option>
+            <option value="yearly">Yearly means</option><option value="season">Month-of-year pattern</option>
+            <option value="weekday">Weekday pattern</option><option value="hourofday">Daily (hour) pattern</option>
+            <option value="correlation">Correlation between pollutants</option>
+            <option value="station_correlation">Correlation between stations</option>
+          </select></label>
+          <label>Pollutant<select id="exPol"></select></label>
+          <label>From<input id="exFrom" type="date" /></label>
+          <label>To<input id="exTo" type="date" /></label>
+        </div>
+        <div class="chips" id="exSites"></div>
+        <button class="btn" id="exDraw">Draw</button>
+        <div class="figure" id="exPlot"></div>
+      </section>
+
+      <section class="step" id="step-screen" hidden>
+        <h3>Stations to audit</h3>
+        <div class="chips" id="scSites"></div>
+        <h3>Pollutants</h3>
+        <div class="chips" id="scPols"></div>
+        <h3>Period and settings</h3>
+        <div class="grid">
+          <label>From<input id="scFrom" type="date" /></label>
+          <label>To<input id="scTo" type="date" /></label>
+          <label>Windows<select id="scPreset">
+            <option value="1|0">Strict: complete 30-day windows (package default)</option>
+            <option value="0.75|12" selected>Tolerant: 75% of a window, gaps up to 12 h</option>
+          </select></label>
+          <label>PM instrument limit<select id="scPm"><option>1000</option><option>10000</option></select></label>
+        </div>
+        <details><summary>Advanced settings</summary>
+          <div class="grid">
+            <label>ST cutoff<input id="scSt" value="1e-05" /></label>
+            <label>Neighbour distance dc (km)<input id="scDc" type="number" value="20" /></label>
+            <label>Low variation: minimum hours<input id="scLv" type="number" value="6" /></label>
+            <label>Equation (13)<select id="scEq"><option>bivariate</option><option>printed</option></select></label>
+          </div>
+        </details>
+        <label class="check"><input type="checkbox" id="scNb" checked /> Use the other stations as neighbours, even when I do not audit them</label>
+        <p class="hint" id="scSize"></p>
+        <button class="btn" id="run">Run PAOD</button>
+        <div id="runMsg" class="msg" role="alert" hidden></div>
+        <div id="results" hidden>
+          <div class="cards" id="resultCards"></div>
+          <div id="resultNotes"></div>
+          <div id="truthBox" hidden><h3>Planted errors: did PAOD find them?</h3><div class="scroll" id="truthTable"></div></div>
+          <h3>How much could be judged?</h3>
+          <p class="hint">A reading that was not judged is <b>not</b> confirmed as good.</p>
+          <div class="scroll" id="checkTable"></div>
+          <h3>Flags by station and pollutant</h3>
+          <div class="scroll" id="byTable"></div>
+          <h3>Longest flagged periods</h3>
+          <div class="scroll" id="episodeTable"></div>
+          <h3>Compare with Wu et al. (2018)</h3>
+          <p class="hint">The published rates come from a much larger network. Compare them only when most of your readings were judged.</p>
+          <div class="scroll" id="paperTable"></div>
+          <p><button class="btn" data-go="plots">See the PAOD plots</button></p>
+        </div>
+      </section>
+
+      <section class="step" id="step-plots" hidden>
+        <div class="row">
+          <label>Plot<select id="plType"></select></label>
+          <label class="f-site">Station<select id="plSite"></select></label>
+          <label class="f-pol">Pollutant<select id="plPol"></select></label>
+          <label class="f-check">Check<select id="plCheck"><option value="any">any</option><option value="st">ST</option><option value="lv">low variation</option><option value="periodic">periodic</option><option value="lp">PM10 below PM2.5</option><option value="range">range</option><option value="large">large</option></select></label>
+          <label class="f-window">From<input id="plFrom" type="date" /></label>
+          <label class="f-window">To<input id="plTo" type="date" /></label>
+          <label class="f-at">Hour<input id="plAt" placeholder="2024-02-01 13:00" /></label>
+        </div>
+        <p class="hint" id="plHelp"></p>
+        <button class="btn" id="plDraw">Draw</button>
+        <button class="btn ghost" id="plJump">Go to first flag</button>
+        <div class="figure" id="plPlot"></div>
+      </section>
+
+      <section class="step" id="step-lab" hidden>
+        <p>Run any exported PAOD function on your data. Pick one, read what goes in and comes out, edit the code if you like, and run it.</p>
+        <div class="row">
+          <label>Function<select id="fnSelect"></select></label>
+          <label>SITE<select id="fnSite"></select></label>
+          <label>POL<select id="fnPol"></select></label>
+        </div>
+        <dl class="io" id="fnInfo"></dl>
+        <textarea id="fnCode" rows="9" spellcheck="false" aria-label="R code"></textarea>
+        <button class="btn" id="fnRun">Run</button>
+        <button class="btn ghost" id="fnCopy">Copy code</button>
+        <pre id="fnOut" hidden></pre>
+        <div class="figure" id="fnPlot"></div>
+      </section>
+
+      <section class="step" id="step-export" hidden>
+        <h3>Results</h3>
+        <div class="links">
+          <button class="btn ghost" data-export="flagged">Flagged readings (CSV)</button>
+          <button class="btn ghost" data-export="all_results">All readings with flags (CSV)</button>
+          <button class="btn ghost" data-export="cleaned">Cleaned copy (CSV)</button>
+          <button class="btn ghost" data-export="summary">Summary (CSV)</button>
+          <button class="btn ghost" data-export="coverage">Coverage (CSV)</button>
+          <button class="btn ghost" data-export="review">Rows held for review (CSV)</button>
+          <button class="btn ghost" data-export="report">PAOD report (PDF)</button>
+        </div>
+        <p class="hint">"Cleaned copy" adds <code>value_clean</code>, where flagged readings are blank. The original values stay.
+          Readings that could not be judged are kept.</p>
+        <h3>Run it again in RStudio</h3>
+        <div class="links">
+          <button class="btn" id="makeScript">Make R script</button>
+          <button class="btn ghost" id="inputsCsv">Prepared observations (CSV)</button>
+          <button class="btn ghost" id="stationsCsv">Stations (CSV)</button>
+        </div>
+        <pre id="script" hidden></pre>
+        <div id="exportMsg" class="msg" role="alert" hidden></div>
+      </section>
+
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>
