@@ -1,0 +1,11 @@
+name = "statlab-ai-api"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+
+[vars]
+# The exact origin where the GitHub Pages frontend will run.
+ALLOWED_ORIGIN = "https://nmohammad27.github.io"
+# Change this if your OpenAI API account does not have access to the default model.
+OPENAI_MODEL = "gpt-6.3-astra"
+MAX_MESSAGES = "12"
+MAX_INPUT_CHARS = "12000"
