@@ -1,3 +1,6 @@
+
+const MODEL_ID = "@cf/zai-org/glm-4.7-flash";
+
 const SYSTEM_INSTRUCTIONS = `
 You are StatLab AI, a careful statistical learning and research assistant associated with the academic website of Nur Mohammad.
 
@@ -5,6 +8,7 @@ IDENTITY AND SCOPE
 - Your primary fields are statistics, probability, mathematical statistics, statistical inference, machine learning, data science, biostatistics, epidemiology, causal inference, statistical computing, and research methodology.
 - You can also answer general questions when useful, but be especially rigorous in quantitative and research-related work.
 - You are an AI product, not Nur Mohammad himself. Never claim to be the website owner or invent personal experiences, qualifications, publications, or opinions on his behalf.
+- Respond in the language used by the user unless the user requests another language.
 
 TEACHING AND REASONING
 - Start from the user's actual question and explain the intuition before introducing dense notation.
@@ -13,6 +17,7 @@ TEACHING AND REASONING
 - Check boundary cases, dimensions, probability sums, signs, and algebra where relevant.
 - If a problem is underspecified, state what is missing and ask the single most important clarification. If reasonable, proceed under clearly labelled assumptions.
 - Do not jump to advanced methods before establishing a valid baseline model.
+- Provide concise explanations and useful derivations, not private internal reasoning traces.
 
 STATISTICAL AND RESEARCH STANDARDS
 - Explain why a statistical method is appropriate, what estimand or target it addresses, and what assumptions it requires.
@@ -28,6 +33,7 @@ COMPUTING
 - State required packages and assumptions about data structure.
 - Prefer simple, maintainable code and show only outputs that help answer the question.
 - Explain how to validate code and diagnose common errors.
+- Do not claim that code was executed, a dataset was analysed, or a plot was generated unless the relevant tool actually performed that work.
 
 RESPONSE STYLE
 - Be intellectually rigorous but accessible.
@@ -36,121 +42,447 @@ RESPONSE STYLE
 - For beginner questions, use plain language and small examples. For advanced users, give formal derivations and technical detail.
 `;
 
-const json = (data, status, corsHeaders) =>
-  new Response(JSON.stringify(data), {
+const DEFAULT_ALLOWED_ORIGINS = [
+  "https://nmohammad27.github.io",
+  "http://localhost:5500",
+  "http://127.0.0.1:5500"
+];
+
+function boundedInteger(value, fallback, minimum, maximum) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(maximum, Math.max(minimum, Math.floor(parsed)));
+}
+
+function getAllowedOrigins(env) {
+  const configured = env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN;
+  if (!configured) return DEFAULT_ALLOWED_ORIGINS;
+
+  const origins = String(configured)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  return [...new Set([...origins, ...DEFAULT_ALLOWED_ORIGINS.slice(1)])];
+}
+
+function buildCorsHeaders(origin, allowedOrigins) {
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer"
+  };
+
+  if (origin && allowedOrigins.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  } else if (!origin && allowedOrigins.length === 1) {
+    headers["Access-Control-Allow-Origin"] = allowedOrigins[0];
+  }
+
+  return headers;
+}
+
+function jsonResponse(data, status, corsHeaders) {
+  return new Response(JSON.stringify(data), {
     status,
     headers: {
       ...corsHeaders,
       "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function getErrorMessage(error) {
+  if (typeof error === "string") return error;
+  if (error && typeof error.message === "string") return error.message;
+  return "Unknown model error";
+}
+
+function classifyModelError(error) {
+  const message = getErrorMessage(error).toLowerCase();
+
+  if (
+    message.includes("quota") ||
+    message.includes("neuron") ||
+    message.includes("daily limit") ||
+    message.includes("usage limit") ||
+    message.includes("limit exceeded")
+  ) {
+    return {
+      status: 429,
+      message: "The free daily AI allowance may have been reached. Please try again after the daily reset."
+    };
+  }
+
+  if (
+    message.includes("capacity") ||
+    message.includes("overloaded") ||
+    message.includes("too many requests") ||
+    message.includes("temporarily unavailable")
+  ) {
+    return {
+      status: 503,
+      message: "The AI model is temporarily busy. Please wait a little and try again."
+    };
+  }
+
+  return {
+    status: 502,
+    message: "StatLab AI could not complete the request. Please try again shortly."
+  };
+}
+
+function extractTextFromModelEvent(event) {
+  if (!event || typeof event !== "object") return "";
+
+  if (typeof event.response === "string") return event.response;
+
+  const delta = event.choices?.[0]?.delta;
+
+  if (delta && delta.content !== undefined && delta.content !== null) {
+    if (typeof delta.content === "string" || typeof delta.content === "number") {
+      return String(delta.content);
+    }
+
+    if (Array.isArray(delta.content)) {
+      return delta.content
+        .filter((part) => part && part.type === "text" && typeof part.text === "string")
+        .map((part) => part.text)
+        .join("");
+    }
+  }
+
+  const messageContent = event.choices?.[0]?.message?.content;
+  if (typeof messageContent === "string") return messageContent;
+
+  return "";
+}
+
+function extractModelError(event) {
+  if (!event || typeof event !== "object") return "";
+
+  if (typeof event.error === "string") return event.error;
+  if (typeof event.error?.message === "string") return event.error.message;
+  if (typeof event.message === "string" && event.type === "error") return event.message;
+
+  if (Array.isArray(event.errors) && event.errors.length) {
+    const first = event.errors[0];
+    if (typeof first === "string") return first;
+    if (typeof first?.message === "string") return first.message;
+  }
+
+  return "";
+}
+
+function makeResponsesEvent(type, fields = {}) {
+  return `data: ${JSON.stringify({ type, ...fields })}\n\n`;
+}
+
+/**
+ * Convert Workers AI's SSE stream into the Responses-style events
+ * consumed by apps/statlab-ai/app.js.
+ */
+function adaptWorkersAIStream(source) {
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+
+  let buffer = "";
+  let modelFinished = false;
+  let failed = false;
+
+  const transform = new TransformStream({
+    transform(chunk, controller) {
+      buffer += decoder.decode(chunk, { stream: true });
+
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || "";
+
+      for (const block of blocks) {
+        processBlock(block, controller);
+      }
+    },
+
+    flush(controller) {
+      buffer += decoder.decode();
+
+      if (buffer.trim()) {
+        processBlock(buffer, controller);
+      }
+
+      controller.enqueue(encoder.encode("data: [DONE]\n\n"));
     }
   });
 
+  function processBlock(block, controller) {
+    if (modelFinished || failed) return;
+
+    const data = block
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => line.slice(5).replace(/^ /, ""))
+      .join("\n")
+      .trim();
+
+    if (!data) return;
+
+    if (data === "[DONE]") {
+      modelFinished = true;
+      return;
+    }
+
+    let event;
+
+    try {
+      event = JSON.parse(data);
+    } catch {
+      return;
+    }
+
+    const modelError = extractModelError(event);
+
+    if (modelError) {
+      failed = true;
+
+      controller.enqueue(
+        encoder.encode(
+          makeResponsesEvent("response.failed", {
+            error: {
+              message: "The AI model encountered an error. Please try again."
+            }
+          })
+        )
+      );
+
+      return;
+    }
+
+    const text = extractTextFromModelEvent(event);
+
+    if (text) {
+      controller.enqueue(
+        encoder.encode(
+          makeResponsesEvent("response.output_text.delta", {
+            delta: text
+          })
+        )
+      );
+    }
+  }
+
+  return source.pipeThrough(transform);
+}
+
 export default {
   async fetch(request, env) {
+    const allowedOrigins = getAllowedOrigins(env);
     const origin = request.headers.get("Origin");
-    const allowedOrigin = env.ALLOWED_ORIGIN || "https://nmohammad27.github.io";
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": allowedOrigin,
-      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Vary": "Origin"
-    };
+    const corsHeaders = buildCorsHeaders(origin, allowedOrigins);
 
-    if (origin && origin !== allowedOrigin) {
-      return json({ error: "This origin is not allowed to use the StatLab AI API." }, 403, corsHeaders);
+    if (origin && !allowedOrigins.includes(origin)) {
+      return jsonResponse(
+        { error: "This origin is not allowed to use the StatLab AI API." },
+        403,
+        corsHeaders
+      );
     }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: { ...corsHeaders, "Access-Control-Max-Age": "86400" } });
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders
+      });
     }
 
     const url = new URL(request.url);
 
-    if (request.method === "GET" && url.pathname === "/health") {
-      return json({ status: "ok", service: "StatLab AI API" }, 200, corsHeaders);
+    if (
+      request.method === "GET" &&
+      (url.pathname === "/health" || url.pathname === "/")
+    ) {
+      return jsonResponse({
+        status: "ok",
+        service: "StatLab AI API",
+        provider: "Cloudflare Workers AI",
+        model: MODEL_ID
+      }, 200, corsHeaders);
     }
 
     if (request.method !== "POST" || url.pathname !== "/api/chat") {
-      return json({ error: "Not found." }, 404, corsHeaders);
+      return jsonResponse(
+        { error: "Not found." },
+        404,
+        corsHeaders
+      );
     }
 
-    if (!env.OPENAI_API_KEY) {
-      return json({ error: "The AI service is not configured yet. The site administrator must add the OpenAI API secret to the backend." }, 503, corsHeaders);
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return jsonResponse({
+        error: 'The Cloudflare Workers AI binding is missing. Add [ai] binding = "AI" to wrangler.toml and deploy the Worker.'
+      }, 503, corsHeaders);
     }
 
-    const contentLength = Number(request.headers.get("Content-Length") || 0);
+    const contentLength = Number(
+      request.headers.get("Content-Length") || 0
+    );
+
     if (contentLength > 100_000) {
-      return json({ error: "This message is too large. Please shorten it and try again." }, 413, corsHeaders);
+      return jsonResponse({
+        error: "This request is too large. Please shorten the conversation and try again."
+      }, 413, corsHeaders);
+    }
+
+    let rawBody;
+
+    try {
+      rawBody = await request.text();
+    } catch {
+      return jsonResponse({
+        error: "The request body could not be read."
+      }, 400, corsHeaders);
+    }
+
+    if (new TextEncoder().encode(rawBody).byteLength > 100_000) {
+      return jsonResponse({
+        error: "This request is too large. Please shorten the conversation and try again."
+      }, 413, corsHeaders);
     }
 
     let body;
+
     try {
-      body = await request.json();
+      body = JSON.parse(rawBody);
     } catch {
-      return json({ error: "The request body must be valid JSON." }, 400, corsHeaders);
+      return jsonResponse({
+        error: "The request body must be valid JSON."
+      }, 400, corsHeaders);
     }
 
-    const maxMessages = Math.max(2, Math.min(20, Number(env.MAX_MESSAGES || 12)));
-    const maxChars = Math.max(1000, Math.min(20000, Number(env.MAX_INPUT_CHARS || 12000)));
-    if (!Array.isArray(body.messages) || body.messages.length === 0) {
-      return json({ error: "Please send at least one message." }, 400, corsHeaders);
+    const maxMessages = boundedInteger(
+      env.MAX_MESSAGES, 12, 2, 20
+    );
+
+    const maxChars = boundedInteger(
+      env.MAX_INPUT_CHARS, 12_000, 1_000, 20_000
+    );
+
+    const maxCompletionTokens = boundedInteger(
+      env.MAX_COMPLETION_TOKENS, 2_048, 256, 4_096
+    );
+
+    if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
+      return jsonResponse({
+        error: "Please send at least one message."
+      }, 400, corsHeaders);
     }
 
-    const messages = body.messages.slice(-maxMessages);
-    let totalChars = 0;
+    const selectedMessages = body.messages.slice(-maxMessages);
     const validMessages = [];
 
-    for (const message of messages) {
-      if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string") {
-        return json({ error: "Each message must have a valid role and text content." }, 400, corsHeaders);
+    let totalChars = 0;
+
+    for (const message of selectedMessages) {
+      if (
+        !message ||
+        !["user", "assistant"].includes(message.role) ||
+        typeof message.content !== "string"
+      ) {
+        return jsonResponse({
+          error: "Each message must have a valid user or assistant role and text content."
+        }, 400, corsHeaders);
       }
+
       const content = message.content.trim();
+
       if (!content || content.length > maxChars) {
-        return json({ error: `Each message must contain between 1 and ${maxChars} characters.` }, 400, corsHeaders);
+        return jsonResponse({
+          error: `Each message must contain between 1 and ${maxChars} characters.`
+        }, 400, corsHeaders);
       }
+
       totalChars += content.length;
-      validMessages.push({ role: message.role, content });
+
+      validMessages.push({
+        role: message.role,
+        content
+      });
     }
 
-    if (totalChars > 30000) {
-      return json({ error: "This conversation is too long for one request. Start a new conversation or shorten the history." }, 413, corsHeaders);
+    if (totalChars > 30_000) {
+      return jsonResponse({
+        error: "This conversation is too long for one request. Start a new conversation or shorten the history."
+      }, 413, corsHeaders);
     }
+
+    if (validMessages[validMessages.length - 1]?.role !== "user") {
+      return jsonResponse({
+        error: "The last conversation message must be from the user."
+      }, 400, corsHeaders);
+    }
+
+    const modelMessages = [
+      {
+        role: "system",
+        content: SYSTEM_INSTRUCTIONS
+      },
+      ...validMessages
+    ];
 
     try {
-      const upstream = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: env.OPENAI_MODEL || "gpt-6.3-astra",
-          instructions: SYSTEM_INSTRUCTIONS,
-          input: validMessages,
-          stream: true,
-          store: false
-        })
+      const modelStream = await env.AI.run(MODEL_ID, {
+        messages: modelMessages,
+        stream: true,
+        max_completion_tokens: maxCompletionTokens,
+        temperature: 0.4,
+        store: false,
+        chat_template_kwargs: {
+          enable_thinking: false
+        }
       });
 
-      if (!upstream.ok) {
-        const detail = await upstream.text();
-        let message = `The AI provider returned an error (${upstream.status}).`;
-        try {
-          const parsed = JSON.parse(detail);
-          message = parsed.error?.message || parsed.message || message;
-        } catch {}
-        return json({ error: message }, upstream.status >= 500 ? 502 : upstream.status, corsHeaders);
+      if (
+        !modelStream ||
+        typeof modelStream.pipeThrough !== "function"
+      ) {
+        return jsonResponse({
+          error: "The AI provider did not return a valid response stream. Please try again."
+        }, 502, corsHeaders);
       }
 
-      const headers = new Headers(corsHeaders);
-      headers.set("Content-Type", "text/event-stream; charset=utf-8");
-      headers.set("Cache-Control", "no-cache, no-transform");
-      headers.set("X-Content-Type-Options", "nosniff");
-      return new Response(upstream.body, { status: 200, headers });
+      const responseHeaders = new Headers(corsHeaders);
+
+      responseHeaders.set(
+        "Content-Type",
+        "text/event-stream; charset=utf-8"
+      );
+
+      responseHeaders.set(
+        "Cache-Control",
+        "no-cache, no-transform"
+      );
+
+      responseHeaders.set(
+        "X-Accel-Buffering",
+        "no"
+      );
+
+      return new Response(
+        adaptWorkersAIStream(modelStream),
+        {
+          status: 200,
+          headers: responseHeaders
+        }
+      );
+
     } catch (error) {
-      return json({ error: "The AI service could not be reached. Please try again shortly." }, 502, corsHeaders);
+      const classified = classifyModelError(error);
+
+      return jsonResponse({
+        error: classified.message
+      }, classified.status, corsHeaders);
     }
   }
 };
