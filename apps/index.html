@@ -1,1 +1,56 @@
-
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Apps | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta name="description" content="Browser apps for statistics and air-quality research." />
+    <link rel="icon" type="image/svg+xml" href="../assets/images/mark.svg" />
+    <script>
+      try {
+        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/css/style.css" />
+    <script src="../data/content.js" defer></script>
+    <script src="../assets/js/site.js" defer></script>
+  </head>
+  <body id="top" data-page="apps" data-root="../">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="../index.html"><img src="../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
+        <nav id="nav" aria-label="Main navigation"><a href="../index.html">About</a><a href="../research.html">Research</a><a href="../publications.html">Publications</a><a href="../projects.html">Projects</a><a href="../apps/index.html" aria-current="page">Apps</a><a href="../teaching.html">Teaching</a><a href="../notes.html">Notes</a></nav>
+        <div class="tools">
+          <a href="../cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)">CV <i data-icon="upRight"></i></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <div class="intro">
+        <h1>Apps</h1>
+        <p>Small tools that run in your browser. Your files stay on your computer.</p>
+      </div>
+      <!-- To add another app, copy one <section> block. -->
+      <section class="entry" id="paod">
+        <div class="side">Air quality<span>R package</span></div>
+        <div>
+          <h2>PAOD: outlier screening for air-quality data</h2>
+          <p>Upload hourly station files or one long table, add station coordinates, and screen the readings with the
+            PAOD method of Wu et al. (2018). See how much could be checked, what was flagged and where.</p>
+          <div class="actions"><a href="paod/index.html">Open the app <i data-icon="arrow"></i></a></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>
