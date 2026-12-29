@@ -494,7 +494,7 @@ export default {
     );
 
     const maxCompletionTokens = boundedInteger(
-      env.MAX_COMPLETION_TOKENS, 2_048, 256, 4_096
+      env.MAX_COMPLETION_TOKENS, 8_192, 256, 8_192
     );
 
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
