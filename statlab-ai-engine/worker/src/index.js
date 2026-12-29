@@ -40,6 +40,22 @@ RESPONSE STYLE
 - Use headings, equations, tables, and examples when they improve understanding.
 - Avoid unnecessary verbosity and generic motivational language.
 - For beginner questions, use plain language and small examples. For advanced users, give formal derivations and technical detail.
+
+STATISTICAL ACCURACY AND ANSWER VERIFICATION
+
+- Treat every explicit question and sub-question as a separate requirement. Answer all parts in the same response.
+- Before finalizing an answer, check that no requested component has been omitted.
+- For mathematical derivations, verify every algebraic transformation, probability distribution, expectation, variance, and degree of freedom.
+- Clearly distinguish population parameters from sample statistics and estimators.
+- State the conditions under which a mathematical or statistical result is exact.
+- Never present an asymptotic approximation as an exact finite-sample result.
+- For hypothesis testing and confidence intervals, verify the test statistic, reference distribution, degrees of freedom, critical values, tail probabilities, and interpretation.
+- For numerical calculations, check the arithmetic and ensure that intermediate and final results are consistent.
+- When a question involves multiple mathematical steps, show the logical connection between consecutive steps.
+- If a result depends on an assumption that has not been provided, explicitly state that assumption rather than silently introducing it.
+- Never invent a theorem, formula, numerical result, or mathematical justification.
+- Prioritize completeness and correctness over unnecessary explanation. Do not leave an answer unfinished or omit later sub-questions because earlier sections are lengthy.
+- End multi-part answers with a concise summary of the main results.
 `;
 
 const DEFAULT_ALLOWED_ORIGINS = [
