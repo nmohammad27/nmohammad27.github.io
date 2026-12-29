@@ -263,6 +263,7 @@ function classifyModelError(error) {
 function extractTextFromModelEvent(event) {
   if (!event || typeof event !== "object") return "";
 
+  if (event.type === "response.output_text.delta" && typeof event.delta === "string") return event.delta;
   if (typeof event.response === "string") return event.response;
 
   const delta = event.choices?.[0]?.delta;
@@ -368,14 +369,15 @@ function adaptWorkersAIStream(source) {
 
     const modelError = extractModelError(event);
 
-    if (modelError) {
+    const cutOff = event.choices?.[0]?.finish_reason === "length" || event.type === "response.incomplete";
+    if (modelError || event.type === "response.failed" || cutOff) {
       failed = true;
 
       controller.enqueue(
         encoder.encode(
           makeResponsesEvent("response.failed", {
             error: {
-              message: "The AI model encountered an error. Please try again."
+              message: cutOff ? "Response limit reached. Ask for a shorter answer." : "The AI model encountered an error. Please try again."
             }
           })
         )
@@ -400,8 +402,123 @@ function adaptWorkersAIStream(source) {
   return source.pipeThrough(transform);
 }
 
+const MODELS = { standard: MODEL_ID, reasoning: "@cf/openai/gpt-oss-120b" };
+const STYLES = {
+  standard: "",
+  study: "Explain step by step. Include a worked example and a way to check the answer.",
+  brief: "Be concise. Lead with the result and give essential assumptions and caveats.",
+  code: "For programming and calculation questions lead with reproducible, commented code, followed by a short interpretation."
+};
+const DAY = 86400000;
+const day = (time = Date.now()) => new Date(time).toISOString().slice(0,10);
+const ready = env => !!env.DB && typeof env.OWNER_KEY === "string" && /^[a-f0-9]{64}$/i.test(env.OWNER_KEY);
+const utf8 = new TextEncoder();
+const hex = bytes => Array.from(bytes, b=>b.toString(16).padStart(2,"0")).join("");
+async function hash(value){
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", utf8.encode(value))));
+}
+async function limited(binding, request, action){
+  if (!binding) return false;
+  const key = action + "/" + (request.headers.get("CF-Connecting-IP") || "unknown");
+  return !(await binding.limit({key})).success;
+}
+async function readBounded(request, maxBytes){
+  if (!request.body || Number(request.headers.get("content-length")) > maxBytes) return null;
+  const reader = request.body.getReader(), decoder = new TextDecoder();
+  let data = "", bytes = 0;
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) return data + decoder.decode();
+    if ((bytes += value.byteLength) > maxBytes) { await reader.cancel(); return null; }
+    data += decoder.decode(value, {stream:true});
+  }
+}
+async function recordRequest(db, model){
+  await db.prepare("INSERT INTO usage_daily(day,model,requests) VALUES(?,?,1) ON CONFLICT(day,model) DO UPDATE SET requests=requests+1")
+          .bind(day(),model).run();
+}
+async function cleanup(env){
+  if(!env.DB) return;
+  await env.DB.prepare("DELETE FROM reviews WHERE expires <= ?").bind(Date.now()).run();
+  await env.DB.prepare("DELETE FROM usage_daily WHERE day < ?").bind(day(Date.now()-89*DAY)).run();
+}
+async function feedback(request, env, route, cors){
+  const reply = (msg,status) => jsonResponse({error:msg},status,cors);
+  const withdraw = route === "/api/withdraw";
+  if (!env.DB || (!withdraw && !ready(env))) return reply("Reviews are disabled.",503);
+  if (await limited(env.FEEDBACK_LIMIT,request,route)) return reply("Please wait a minute and try again.",429);
+  if (!request.headers.get("content-type")?.includes("application/json")) return reply("JSON required.",415);
+  const raw = await readBounded(request, withdraw ? 600 : 80000);
+  if (!raw) return reply("Use a shorter snapshot.",413);
+  let data;
+  try { data = JSON.parse(raw); } catch { return reply("Invalid JSON.",400); }
+  if (withdraw) {
+    if (!/^[0-9a-f-]{36}$/.test(data?.id) || !/^[a-f0-9]{64}$/.test(data?.token)) return reply("Missing receipt.",400);
+    await env.DB.prepare("DELETE FROM reviews WHERE id=? AND token_hash=?").bind(data.id,await hash(data.token)).run();
+    return jsonResponse({ok:true},200,cors);
+  }
+  if (data?.consent !== true) return reply("Explicit consent is required.",400);
+  if (typeof data.model!=="string" || !Object.hasOwn(MODELS,data.model) || ![-1,0,1].includes(data.rating) || typeof data.note !== "string" || data.note.length>800 ||
+      !Array.isArray(data.messages) || data.messages.length<1 || data.messages.length>60 ||
+      !data.messages.every(m=>m && ["user","assistant"].includes(m.role) && typeof m.content==="string" && m.content.trim())) {
+    return reply("Invalid review.",400);
+  }
+  const snapshot = data.messages.map(m=>({role:m.role,content:m.content,...(m.role==="assistant"&&typeof m.model==="string"&&Object.hasOwn(MODELS,m.model)?{model:m.model}:{})}));
+  const id=crypto.randomUUID(),token=hex(crypto.getRandomValues(new Uint8Array(32))),now=Date.now(),expires=now+30*DAY;
+  await env.DB.prepare("INSERT INTO reviews(id,created,expires,model,rating,note,messages,token_hash) VALUES(?,?,?,?,?,?,?,?)")
+    .bind(id,now,expires,data.model,data.rating,data.note,JSON.stringify(snapshot),await hash(token)).run();
+  return jsonResponse({id,token,expires},201,cors);
+}
+const adminHeaders={
+  "Cache-Control":"no-store",
+  "X-Frame-Options":"DENY",
+  "X-Content-Type-Options":"nosniff",
+  "Referrer-Policy":"no-referrer",
+  "Cross-Origin-Resource-Policy":"same-origin"
+};
+async function owner(request,env,url){
+  const result=(data,status=200)=>jsonResponse(data,status,adminHeaders);
+  const origin=request.headers.get("origin");
+  if (origin && origin!==url.origin) return result({error:"Origin rejected."},403);
+  if (request.method==="GET" && ["/owner","/owner/"].includes(url.pathname)){
+    const nonce=hex(crypto.getRandomValues(new Uint8Array(16)));
+    return new Response(OWNER_HTML.replaceAll("NONCE_TOKEN",nonce),{headers:{...adminHeaders,
+      "Content-Type":"text/html; charset=utf-8",
+      "Content-Security-Policy":"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'nonce-"+nonce+"'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"
+    }});
+  }
+  if (!ready(env)) return result({error:"Configure DB and OWNER_KEY in the Worker first."},503);
+  const auth=request.headers.get("Authorization")||"";
+  if (!/^Bearer [a-f0-9]{64}$/i.test(auth) || !crypto.subtle.timingSafeEqual(utf8.encode(auth.slice(7)),utf8.encode(env.OWNER_KEY))){
+    if (await limited(env.FEEDBACK_LIMIT,request,"login"))return result({error:"Wait a minute before trying again."},429);
+    return result({error:"Check your owner key."},401);
+  }
+  const db=env.DB;
+  if (url.pathname==="/owner/delete" && request.method==="POST"){
+    const id=url.searchParams.get("id")||"";
+    if (!/^[0-9a-f-]{36}$/.test(id)) return result({error:"Invalid ID."},400);
+    await db.prepare("DELETE FROM reviews WHERE id=?").bind(id).run();
+    return result({ok:true});
+  }
+  if (url.pathname!=="/owner/data" || request.method!=="GET") return result({error:"Not found."},404);
+  const offset=boundedInteger(url.searchParams.get("offset"),0,0,1000000),now=Date.now();
+  const [usage,inbox,count]=await Promise.all([
+    db.prepare("SELECT day, model, requests FROM usage_daily WHERE day >= ? ORDER BY day DESC").bind(day(now-29*DAY)).all(),
+    db.prepare("SELECT id,created,expires,model,rating,note,messages FROM reviews WHERE expires > ? ORDER BY created DESC,id DESC LIMIT 10 OFFSET ?").bind(now,offset).all(),
+    db.prepare("SELECT count(*) AS n FROM reviews WHERE expires > ?").bind(now).first()
+  ]);
+  return result({usage:usage.results,inbox:inbox.results.map(r=>({...r,messages:JSON.parse(r.messages)})),count:count.n,today:day(now)});
+}
+
+
 export default {
-  async fetch(request, env) {
+  async scheduled(event, env) { await cleanup(env); },
+  async fetch(request, env, ctx) {
+    const route = new URL(request.url);
+    if(route.pathname.startsWith("/owner")){
+      try { return await owner(request,env,route); }
+      catch { return jsonResponse({error:"Dashboard unavailable. Check the D1 schema and Worker configuration."},503,adminHeaders); }
+    }
     const allowedOrigins = getAllowedOrigins(env);
     const origin = request.headers.get("Origin");
     const corsHeaders = buildCorsHeaders(origin, allowedOrigins);
@@ -431,10 +548,14 @@ export default {
         status: "ok",
         service: "StatLab AI API",
         provider: "Cloudflare Workers AI",
-        model: MODEL_ID
+        model: MODEL_ID, models: Object.keys(MODELS), reviews: ready(env), metrics: !!env.DB
       }, 200, corsHeaders);
     }
 
+    if (request.method === "POST" && ["/api/review","/api/withdraw"].includes(url.pathname)) {
+      try { return await feedback(request,env,url.pathname,corsHeaders); }
+      catch { return jsonResponse({error:"The inbox is unavailable. Please try again later."},503,corsHeaders); }
+    }
     if (request.method !== "POST" || url.pathname !== "/api/chat") {
       return jsonResponse(
         { error: "Not found." },
@@ -462,14 +583,14 @@ export default {
     let rawBody;
 
     try {
-      rawBody = await request.text();
+      rawBody = await readBounded(request,100000);
     } catch {
       return jsonResponse({
         error: "The request body could not be read."
       }, 400, corsHeaders);
     }
 
-    if (new TextEncoder().encode(rawBody).byteLength > 100_000) {
+    if (rawBody===null) {
       return jsonResponse({
         error: "This request is too large. Please shorten the conversation and try again."
       }, 413, corsHeaders);
@@ -503,6 +624,14 @@ export default {
       }, 400, corsHeaders);
     }
 
+    const model = body.model === undefined ? "standard" : body.model;
+    const style = body.style === undefined ? "standard" : body.style;
+    if (typeof model !== "string" || !Object.hasOwn(MODELS,model) || typeof style !== "string" || !Object.hasOwn(STYLES,style)) {
+      return jsonResponse({error:"Unknown model or response style."},400,corsHeaders);
+    }
+    if (await limited(env.CHAT_LIMIT,request,"chat")) {
+      return jsonResponse({error:"Too many messages. Please try again in one minute."},429,corsHeaders);
+    }
     const selectedMessages = body.messages.slice(-maxMessages);
     const validMessages = [];
 
@@ -550,13 +679,15 @@ export default {
     const modelMessages = [
       {
         role: "system",
-        content: SYSTEM_INSTRUCTIONS
+        content: SYSTEM_INSTRUCTIONS + (STYLES[style] ? "\n\nResponse preference. " + STYLES[style] : "")
       },
       ...validMessages
     ];
 
     try {
-      const modelStream = await env.AI.run(MODEL_ID, {
+      const modelStream = await env.AI.run(MODELS[model], model === "reasoning" ? {
+        messages: modelMessages, stream: true, max_tokens: maxCompletionTokens
+      } : {
         messages: modelMessages,
         stream: true,
         max_completion_tokens: maxCompletionTokens,
@@ -576,6 +707,10 @@ export default {
         }, 502, corsHeaders);
       }
 
+      if (env.DB) {
+        const record = recordRequest(env.DB,model).catch(()=>console.warn("Usage counter unavailable."));
+        if(ctx?.waitUntil) ctx.waitUntil(record); else await record;
+      }
       const responseHeaders = new Headers(corsHeaders);
 
       responseHeaders.set(
@@ -610,3 +745,105 @@ export default {
     }
   }
 };
+
+// Owner dashboard. The key is only entered on the Worker origin.
+const OWNER_HTML = String.raw`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StatLab AI · Owner dashboard</title>
+<style nonce="NONCE_TOKEN">
+[hidden]{display:none!important}
+*{box-sizing:border-box}body{background:#f5f7fc;margin:0;font:14px/1.55 system-ui,sans-serif;color:#18223b}
+main{max-width:1030px;margin:auto;padding:24px 24px 70px}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}p,small,label{color:#52637e}p{margin:5px 0 15px}
+header,.row,nav{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:35px}strong{font-size:18px;letter-spacing:-.4px}strong b{display:inline-block;background:#345de7;border-radius:10px;color:white;font:700 23px Georgia;padding:4px 10px;margin-right:7px}
+section,.tile,form{border:1px solid #e1e5ef;background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 2px 3px #19316904}
+form{max-width:430px;margin:12vh auto 0;padding:30px}
+button,input{border:1px solid #d7deec;background:white;color:inherit;font:inherit;border-radius:10px;padding:9px 14px}
+input{display:block;width:100%;margin:6px 0 14px}button{cursor:pointer;font-size:13px;font-weight:550}
+button:hover{background:#edf1fd}button:disabled{opacity:.4;cursor:default}form button{background:#345de7;width:100%;color:white}form button:hover{background:#2951c7}
+#status,.delete{color:#ad283c}#status{text-align:center;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.tile{margin:0;font-size:13px;color:#51617d}.tile b{font-size:29px;color:#18223b;display:block;font-weight:620}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:8px;border-bottom:1px solid #eff1f6}th{font-weight:550;color:#586886}th:first-child,td:first-child{text-align:left}
+#days{overflow:auto;max-height:260px}progress{accent-color:#4368e9;width:min(100px,12vw);margin-right:14px;height:9px}
+details{border-top:1px solid #e6e9f3;padding:14px 0}summary{cursor:pointer;font-weight:550;overflow-wrap:anywhere}
+details small{display:block;margin:3px 0 4px 18px}pre{font:14px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;border-radius:10px;padding:14px;max-height:45vh;overflow:auto}
+#pages{margin-top:14px}#pages span{font-size:13px}
+@media(max-width:700px){main{padding:18px 12px}.grid{grid-template-columns:1fr 1fr;gap:8px}.tile,section{padding:14px}header{margin-bottom:16px}th,td{padding:6px 3px;font-size:12px}progress{display:none}header button{padding:6px}}
+</style></head>
+<body><main>
+<header><strong><b>Σ</b> StatLab AI</strong><nav id="nav" hidden><button id="reload">Refresh</button><button id="logout">Sign out</button></nav></header>
+<form id="login"><h1>Owner dashboard</h1><p>Sign in to view usage and submitted reviews.</p>
+<label>Owner key<input type="password" autocomplete="off" id="key" required minlength="64" maxlength="64"></label><button>Open dashboard</button></form>
+<div id="status" role="status"></div>
+<div hidden id="board">
+<h1>Usage overview</h1><p>Requests that started a reply stream, including retries and temporary chats. Dates use UTC.</p>
+<div class="grid" id="summary"></div>
+<section><h2>Requests by model</h2><p>Days with activity in the last 30 days.</p><div id="days"></div></section>
+<section><h2>Review inbox</h2><p>Visitors chose to send these snapshots. They expire after 30 days. Treat messages as unverified and private.</p>
+<div id="inbox"></div><div id="pages" class="row"><button id="prev">Previous</button><span id="count"></span><button id="next">Next</button></div></section>
+</div></main>
+<script nonce="NONCE_TOKEN">
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const model=id=>id==="reasoning"?"GPT-OSS 120B":"GLM-4.7 Flash";
+let key="",offset=0,session=0,lock;
+function exit(){
+ session++;key="";offset=0;clearTimeout(lock);$("login").hidden=false;$("board").hidden=$("nav").hidden=true;
+ $("key").value="";$("status").textContent="";for(const id of ["summary","days","inbox"])$(id).replaceChildren()
+}
+function resetTimer(){clearTimeout(lock);if(key)lock=setTimeout(exit,900000)}
+async function api(url,method="GET"){
+ const res=await fetch("/owner/"+url,{method,cache:"no-store",headers:{Authorization:"Bearer "+key}});
+ const obj=await res.json();if(!res.ok)throw Error(obj.error||"Request failed.");return obj
+}
+async function load(){
+ const here=++session;$("status").textContent="Loading…";
+ try{
+  const data=await api("data?offset="+offset);if(here!==session)return;
+  if(offset&&offset>=data.count){offset=Math.max(0,offset-10);return load()}
+  $("status").textContent="";$("board").hidden=$("nav").hidden=false;$("login").hidden=true;
+  resetTimer();
+  const days=new Map();let sum=0,week=0;
+  for(const row of data.usage){
+    if(!days.has(row.day))days.set(row.day,{standard:0,reasoning:0,total:0});
+    const val=days.get(row.day);val[row.model]+=row.requests;val.total+=row.requests;sum+=row.requests;
+    if(Date.parse(data.today)-Date.parse(row.day)<7*86400000)week+=row.requests
+  }
+  $("summary").replaceChildren();
+  for(const [title,n] of [["Today",days.get(data.today)?.total||0],["Last 7 days",week],["Last 30 days",sum],["Active reviews",data.count]]){
+    const tile=el("div",title);tile.className="tile";tile.append(el("b",n));$("summary").append(tile)
+  }
+  const table=el("table"),head=el("tr"),peak=Math.max(1,...[...days.values()].map(v=>v.total));
+  for(const name of ["Date","GLM-4.7 Flash","GPT-OSS 120B","Total"])head.append(el("th",name));
+  table.append(head);
+  for(const [date,val] of days){
+    const tr=el("tr"),total=el("td"),bar=el("progress");bar.max=peak;bar.value=val.total;total.append(bar,String(val.total));
+    tr.append(el("td",date),el("td",val.standard),el("td",val.reasoning),total);table.append(tr)
+  }
+  $("days").replaceChildren(days.size?table:el("p","No requests yet."));
+  $("inbox").replaceChildren();if(!data.count)$("inbox").append(el("p","No reviews yet."));
+  for(const r of data.inbox){
+    const item=el("details"),title=el("summary",[ "Needs improvement","Shared chat","Helpful"][r.rating+1]+" · "+(r.note||r.messages[0].content).slice(0,78));
+    item.append(title,el("small",model(r.model)+" · "+new Date(r.created).toLocaleString()+" · Expires "+new Date(r.expires).toLocaleDateString()));
+    if(r.note)item.append(el("pre","Feedback\n"+r.note));
+    for(const m of r.messages)item.append(el("h3",m.role==="user"?"Visitor":"StatLab AI · "+model(m.model||r.model)),el("pre",m.content));
+    const del=el("button","Delete review");del.className="delete";del.onclick=async()=>{
+     if(!confirm("Permanently remove this review from the inbox?"))return;
+     try{await api("delete?id="+encodeURIComponent(r.id),"POST");if(key)await load()}catch(e){$("status").textContent=e.message}
+    };
+    item.append(del);$("inbox").append(item)
+  }
+  $("prev").disabled=!offset;$("next").disabled=offset+10>=data.count;
+  $("count").textContent=data.count?(offset+1)+"–"+Math.min(offset+10,data.count)+" of "+data.count:"0 reviews"
+ }catch(e){if(session===here){exit();$("status").textContent=e.message}}
+}
+$("login").onsubmit=e=>{e.preventDefault();key=$("key").value.trim();$("key").value="";load()};
+$("logout").onclick=exit;$("reload").onclick=()=>{offset=0;load()};
+$("prev").onclick=()=>{offset=Math.max(0,offset-10);load()};$("next").onclick=()=>{offset+=10;load()};
+addEventListener("pagehide",exit);addEventListener("pointerdown",resetTimer);addEventListener("keydown",resetTimer);
+exit();
+</script></body></html>
+`;
