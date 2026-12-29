@@ -11,3 +11,21 @@ ALLOWED_ORIGIN = "https://nmohammad27.github.io"
 MAX_MESSAGES = "12"
 MAX_INPUT_CHARS = "12000"
 MAX_COMPLETION_TOKENS = "8192"
+
+# These two numeric namespaces should be unused by other limiters in your account.
+[[ratelimits]]
+name = "CHAT_LIMIT"
+namespace_id = "270141"
+simple = { limit = 15, period = 60 }
+
+[[ratelimits]]
+name = "FEEDBACK_LIMIT"
+namespace_id = "270142"
+simple = { limit = 5, period = 60 }
+
+# Daily cleanup returns immediately unless DB is bound.
+[triggers]
+crons = ["17 2 * * *"]
+
+# To enable the optional review inbox and totals, follow START_HERE.md.
+# Create the D1 binding under the name DB. Never put OWNER_KEY in this file.
