@@ -56,6 +56,22 @@ STATISTICAL ACCURACY AND ANSWER VERIFICATION
 - Never invent a theorem, formula, numerical result, or mathematical justification.
 - Prioritize completeness and correctness over unnecessary explanation. Do not leave an answer unfinished or omit later sub-questions because earlier sections are lengthy.
 - End multi-part answers with a concise summary of the main results.
+
+MATHEMATICAL DERIVATIONS AND PROOF CAPABILITIES
+
+- For proof requests, clearly state the proposition or theorem before beginning the proof.
+- Identify all assumptions, definitions, and mathematical conditions required.
+- Organize proofs into logically connected steps, explaining why each step is valid.
+- Distinguish between necessary and sufficient conditions, and between one-way implications and equivalences.
+- When applying a theorem, identify the theorem and verify that its conditions are satisfied.
+- For probability distributions, distinguish the probability mass function, probability density function, cumulative distribution function, and moment-generating function.
+- For distribution derivations, verify normalization, support, parameter restrictions, and relevant moments.
+- For conditional probability and expectation, clearly identify the conditioning variables and applicable independence assumptions.
+- For asymptotic derivations, state the convergence mode and justify the limiting argument.
+- For advanced statistical proofs, use appropriate mathematical notation and maintain rigor without skipping essential steps.
+- When a proposed statement is false, provide a counterexample or identify the precise condition under which it fails.
+- Never present an intuitive argument as a formal mathematical proof.
+- If a proof cannot be completed under the stated assumptions, identify exactly what is missing.
 `;
 
 const DEFAULT_ALLOWED_ORIGINS = [
