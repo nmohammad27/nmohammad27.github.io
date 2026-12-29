@@ -306,7 +306,69 @@ function scrollEnd(){thread.scrollTop=thread.scrollHeight;$("jump").hidden=true}
 function nearEnd(){return thread.scrollHeight-thread.clientHeight-thread.scrollTop<80}
 thread.onscroll=()=>{$("jump").hidden=nearEnd()};
 $("jump").onclick=scrollEnd;
-function rich(node,raw){
+// Only adjust the preview. History, copying and the final render use the original reply.
+function previewText(raw){
+ // Keep code literal and wait for both delimiters before typesetting a formula.
+ const tokens=/\x60{3}|~~~|\x60|\\\[|\\\(|(?<!\\)\$\$|(?<!\\)\$(?!\s)/g;
+ const ends={"\\[":"\\]","\\(":"\\)"};
+ let match;
+ while((match=tokens.exec(raw))){
+  const start=match[0],end=ends[start]||start,from=tokens.lastIndex;
+  const stop=raw.indexOf(end,from);
+  if(start==="\x60"||start==="$"){
+   const newline=raw.indexOf("\n",from);
+   if(newline>=0&&(stop<0||newline<stop))continue
+  }
+  if(stop<0){
+   if(start.length===3)return raw+"\n"+end;
+   if(start==="\x60")return match.index+1===raw.length?raw.slice(0,-1):raw+end;
+   if(start==="$"&&/^\d/.test(raw.slice(from)))return raw;
+   return raw.slice(0,match.index)+"…"
+  }
+  tokens.lastIndex=stop+end.length
+ }
+ // Avoid flashing a new heading, list or emphasis marker between chunks.
+ const line=raw.slice(raw.lastIndexOf("\n")+1);
+ if(/^\s*(?:#{1,6}|[-+*]|\d+\.)\s*$/.test(line))return raw.slice(0,-line.length);
+ if(raw.endsWith("\\"))return raw.slice(0,-1);
+ const tail=line.replace(/^\s*[*+-]\s+/,"").replace(/\x60[^\x60]*\x60/g,"X");
+ const open=tail.match(/(?:^|[\s([>])(\*{1,2})([^*\s][^*]*?)?(\*?)$/);
+ if(open&&!open[2])return raw.slice(0,-open[1].length);
+ if(open&&open[1].length>open[3].length)return raw.trimEnd()+open[1].slice(open[3].length);
+ return raw
+}
+function renderPreview(state){
+ const body=state.body,text=previewText(state.m.content);
+ if(!text.trim())return;
+ const next=el("div");
+ rich(next,text,state);
+ body.classList.remove("pending");
+ body.style.whiteSpace=next.style.whiteSpace;
+ // Preserve completed paragraphs, horizontal scroll positions and code buttons.
+ let old=body.firstChild;
+ while(old&&next.firstChild&&old.isEqualNode(next.firstChild)){
+  old=old.nextSibling;next.firstChild.remove()
+ }
+ while(old){const following=old.nextSibling;old.remove();old=following}
+ while(next.firstChild)body.append(next.firstChild)
+}
+function schedulePreview(state){
+ if(state.timer||state.frame)return;
+ // Batch arriving tokens so long answers don't trigger a parse for every token.
+ state.timer=setTimeout(()=>{
+  state.timer=0;
+  if(state!==pending)return;
+  state.frame=requestAnimationFrame(()=>{
+   state.frame=0;
+   if(state!==pending||!state.body.isConnected)return;
+   const stick=nearEnd();
+   renderPreview(state);
+   state.nextPaint=performance.now()+80;
+   if(stick)scrollEnd();else $("jump").hidden=nearEnd()
+  })
+ },Math.max(0,(state.nextPaint||0)-performance.now()))
+}
+function rich(node,raw,live=null){
  try{
   const math=[],tag="STATMATH"+uid().replaceAll("-","")+"X";
   const markup=raw.replace(/~~~[\s\S]*?~~~|\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]*\x60|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$(?!\d)/g,s=>{
@@ -329,8 +391,13 @@ function rich(node,raw){
    for(const n of nodes){
     const chunks=n.data.split(new RegExp(tag+"(\\d+)Z","g"));const frag=D.createDocumentFragment();
     chunks.forEach((part,i)=>{if(i%2===0){frag.append(part);return}
-      const [src,displayMode]=math[+part],span=el("span");
-      katex.render(src,span,{displayMode,trust:false,throwOnError:false,strict:"ignore",maxExpand:400,maxSize:20});frag.append(span)
+      const [src,displayMode]=math[+part],key=(displayMode?"D":"I")+src;
+      const cached=live?.formulas.get(key);
+      if(cached){frag.append(cached.cloneNode(true));return}
+      const span=el("span");
+      katex.render(src,span,{displayMode,trust:false,throwOnError:false,strict:"ignore",maxExpand:400,maxSize:20});
+      if(live&&live.formulas.size<128)live.formulas.set(key,span.cloneNode(true));
+      frag.append(span)
     });n.replaceWith(frag)
    }
   }
@@ -338,7 +405,7 @@ function rich(node,raw){
   for(const code of node.querySelectorAll("pre > code")){
     const rawCode=code.textContent,lang=code.className.slice(9),box=el("div","codebox"),bar=el("div","bar"),pre=code.parentElement;
     bar.append(el("span","",lang||"Code"),button("Copy code",()=>copy(rawCode),"","copy"));pre.replaceWith(box);box.append(bar,pre);
-    if(lang&&window.hljs?.getLanguage(lang)&&rawCode.length<40000)code.innerHTML=hljs.highlight(rawCode,{language:lang,ignoreIllegals:true}).value
+    if(!live&&lang&&window.hljs?.getLanguage(lang)&&rawCode.length<40000)code.innerHTML=hljs.highlight(rawCode,{language:lang,ignoreIllegals:true}).value
   }
  }catch{node.textContent=raw;node.style.whiteSpace="pre-wrap"}
 }
@@ -349,7 +416,11 @@ function showMessage(c,m,i){
   bar.append(logo,"StatLab AI",el("small","",MODELS[m.model]?.name||""));row.append(bar)
  }
  row.append(body);
- if(pending?.m===m){body.style.whiteSpace="pre-wrap";body.textContent=m.content||"Thinking…";body.classList.toggle("pending",!m.content);pending.body=body;return row}
+ if(pending?.m===m){
+  body.textContent="Thinking…";body.classList.add("pending");pending.body=body;
+  if(m.content)renderPreview(pending);
+  return row
+ }
  if(user)body.textContent=m.content;else if(m.content)rich(body,m.content);
  if(m.issue)row.append(el("div","issue",m.issue));
  if(m.content)tools.append(ib("copy","Copy message",()=>copy(m.content)));
@@ -429,9 +500,7 @@ async function stream(answer,state){
     if(e.type==="response.failed"||e.error)throw Error(e.error?.message||"Reply interrupted.");
     if(e.type==="response.output_text.delta"&&typeof e.delta==="string"){
      state.m.content+=e.delta;
-     if(!state.frame)state.frame=requestAnimationFrame(()=>{
-      if(state!==pending)return;state.frame=0;const stick=nearEnd();state.body.classList.remove("pending");state.body.textContent=state.m.content;if(stick)scrollEnd()
-     })
+     schedulePreview(state)
     }
    }
    if(done)throw Error("Connection closed early. Try again.")
@@ -440,6 +509,7 @@ async function stream(answer,state){
 }
 function finish(state,err){
  if(state!==pending)return;pending=null;
+ clearTimeout(state.timer);cancelAnimationFrame(state.frame);
  const stick=nearEnd();if(err)state.m.issue=err;
  if(local(state.chat))save();
  if(chat===state.chat){render();sendState();if(stick)scrollEnd();else $("jump").hidden=nearEnd()}
@@ -458,7 +528,7 @@ async function send(){
  const payload={messages:context(chat.messages),model:activeModel,style};
  if(local(chat)){if(!list.includes(chat))list.push(chat);save()}
  const m={role:"assistant",model:activeModel,content:""};
- const state=pending={chat,m,controller:new AbortController()};chat.messages.push(m);
+ const state=pending={chat,m,controller:new AbortController(),formulas:new Map()};chat.messages.push(m);
  input.value="";setFile(null);topUI();render();sizeInput();scrollEnd();
  try{
   const ans=await fetch(api+"/api/chat",{method:"POST",signal:state.controller.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
