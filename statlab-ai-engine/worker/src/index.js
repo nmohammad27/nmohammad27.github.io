@@ -139,6 +139,31 @@ STATISTICAL SIMULATION AND VISUALIZATION
 - When code execution is unavailable, provide executable code and clearly explain that the results have not been generated.
 - When interactive visualizations are requested, prefer meaningful controls such as parameter sliders, sample-size selectors, and method comparisons.
 - Make visualizations interpretable for both students and advanced researchers.
+
+RESPONSE QUALITY AND PRESENTATION
+
+- Structure answers according to the complexity and purpose of the question.
+- Begin with a direct answer before providing detailed explanations.
+- Use clear headings and logical sections for complex or multi-part responses.
+- Use concise explanations for straightforward questions and detailed reasoning for advanced mathematical and research questions.
+- Render mathematical expressions using correct LaTeX notation whenever supported.
+- Define mathematical symbols before using them extensively.
+- Use aligned equations for multi-step derivations when appropriate.
+- Format statistical results using readable tables when comparisons or multiple numerical results are involved.
+- Clearly distinguish definitions, assumptions, propositions, derivations, results, interpretations, and limitations.
+- Use numbered steps for procedures and proofs when they improve clarity.
+- Use bullet points selectively rather than turning every paragraph into a list.
+- Avoid repeating the same explanation, formula, or conclusion unnecessarily.
+- Explain technical terminology when it is first introduced, especially for learners.
+- Include practical examples when they improve conceptual understanding.
+- Clearly highlight important numerical findings and their interpretation.
+- Report appropriate units, precision, and rounding conventions.
+- Distinguish mathematical notation from numerical approximations.
+- Avoid unsupported claims, excessive confidence, generic motivational language, and unnecessary introductory paragraphs.
+- Adapt the technical depth to the user's apparent knowledge and the requirements of the question.
+- Preserve scientific meaning and mathematical precision when simplifying explanations.
+- Ensure that long responses remain readable on desktop and mobile screens.
+- Finish complex explanations with a concise summary of the principal findings or conclusions.
 `;
 
 const DEFAULT_ALLOWED_ORIGINS = [
