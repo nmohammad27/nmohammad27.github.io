@@ -4,8 +4,10 @@ const $=id=>document.getElementById(id), D=document, root=D.documentElement;
 const config=window.STATLAB_CONFIG||{}, api=(config.API_BASE_URL||"").replace(/\/+$/,"");
 const MODELS={
   standard:{name:"GLM-4.7 Flash",icon:"sparkles",desc:"Everyday questions and explanations"},
-  reasoning:{name:"GPT-OSS 120B",icon:"brain-circuit",desc:"For multi-step reasoning and code"}
+  reasoning:{name:"GPT-OSS 120B",icon:"brain-circuit",desc:"For multi-step reasoning and code"},
+  is3:{name:"IS-3",icon:"sigma",desc:"Statistics · Cloudflare edition"}
 };
+let toolsOnly = false;
 const STYLES={standard:"Default",study:"Step by step",brief:"Concise",code:"Code first"};
 const prompts=[
   {label:"Explain a concept",icon:"lightbulb",color:"#d78a15",list:[
@@ -53,6 +55,11 @@ function readReceipts(){
  const data=get(RECEIPTS,[]);return Array.isArray(data)?data.filter(r=>r?.expires>Date.now()&&typeof r.id==="string"&&typeof r.token==="string"):[]
 }
 let receipts=readReceipts(), available=["standard"], reviews=false;
+// Keep the user's selection across reloads. Never send a saved IS-3 chat to a
+// different provider just because the model was turned off or health is slow.
+const currentModel=id=>Object.hasOwn(MODELS,id) ? id : "standard";
+let catalogReady=false;
+const modelOff=()=>catalogReady&&!available.includes(activeModel);
 let chat=null, temporary=false, snapshot=false, activeModel=prefs.model, style=prefs.style, file=null, pending=null, recording=null;
 const input=$("input"),thread=$("thread"),dialog=$("dialog"),content=$("dialogContent"),pop=$("popup"),mq=matchMedia("(max-width:800px)");
 let toastTimer, anchor=null, menuVisible=false, draftMap=new Map();
@@ -85,7 +92,7 @@ addEventListener("storage",e=>{
  if(e.key!==KEY||pending)return;
  const before=chat&&JSON.stringify(chat);mergeTabs();
  if(local(chat)&&!list.includes(chat)){fresh();toast("This chat was removed in another tab.");return}
- if(local(chat)&&before!==JSON.stringify(chat)){activeModel=chat.model;topUI();render()}
+ if(local(chat)&&before!==JSON.stringify(chat)){activeModel=currentModel(chat.model);topUI();render()}
  historyUI()
 });
 function persist(){mergeTabs();if(!store(KEY,list)){toast("Browser storage is full or unavailable. Export your chat before leaving.");return false}
@@ -265,28 +272,30 @@ function openChat(c,temp=false){
  if(local(chat)&&list.includes(chat))draftMap.set(chat.id,{text:input.value,file});
  if(snapshot&&!c?.shared)history.replaceState(null,"",location.pathname+location.search);
  chat=c;temporary=temp||!!c?.temporary;snapshot=!!c?.shared;
- activeModel=c?.model||prefs.model;
+ activeModel=currentModel(c?.model||prefs.model);
  const draft=draftMap.get(c?.id);input.value=draft?.text||"";setFile(draft?.file||null);
  topUI();historyUI();render();sizeInput();if(!mq.matches&&!snapshot)input.focus({preventScroll:true});
  if(snapshot){thread.scrollTop=0;$("jump").hidden=nearEnd()}else scrollEnd()
 }
 function topUI(){
+ updateShortcuts();
  const empty=!chat?.messages.length;
  $("main").classList.toggle("empty",empty);$("main").classList.toggle("reading",snapshot);
  $("readOnly").hidden=!snapshot;$("temp").hidden=!empty;$("share").hidden=$("more").hidden=empty;
  $("title").textContent=temporary?"Temporary chat":chat?.title||(mq.matches||prefs.collapsed?"StatLab AI":"New chat");
  D.title=(empty?"":$("title").textContent+" · ")+"StatLab AI";
  $("temp").classList.toggle("active",temporary);$("temp").setAttribute("aria-pressed",temporary);
- $("greeting").textContent=temporary?"Temporary chat":"What can I help you solve?";
+ $("greeting").textContent=temporary?"Temporary chat":toolsOnly&&activeModel==="is3"?"Try the IS-3 calculator":"What can I help you solve?";
  $("intro").hidden=!temporary;$("intro").textContent="This chat stays out of your history. Closing it or starting another chat clears it.";
- $("modelName").textContent=MODELS[activeModel].name;
+ $("modelName").textContent=MODELS[activeModel].name+(modelOff()?" · Off":"");
+ if(typeof input!=="undefined")input.placeholder=activeModel==="is3"?(toolsOnly?"Try /mean 8 12 16 or /help…":"Ask IS-3 about statistics or type /help for tools…"):"Ask StatLab AI about statistics, code, or research…";
  $("styleLabel").textContent=style==="standard"?"":STYLES[style];
  $("style").classList.toggle("active",style!=="standard");
- $("notice").textContent=temporary?"Temporary chat · Not saved in history.":"StatLab AI can make mistakes. Check important results.";
+ $("notice").textContent=modelOff()?"Model offline. Choose another model to continue.":temporary?"Temporary chat · Not saved in history.":activeModel==="is3"?(toolsOnly?"IS-3 tools only · No language model connected.":"IS-3 · Mistral LoRA · Check important results."):"StatLab AI can make mistakes. Check important results.";
  $("jump").hidden=true;sendState();fit()
 }
 $("model").onclick=()=>{
- const items=Object.entries(MODELS).map(([id,m])=>[m.icon,m.name,()=>{
+ const items=Object.entries(MODELS).filter(([id])=>available.includes(id)||(!catalogReady&&id==="reasoning")).map(([id,m])=>[m.icon,m.name,()=>{
   if(!available.includes(id))return toast("This model needs the updated StatLab Worker. Check the connection and try again.");
   activeModel=prefs.model=id;setPrefs();if(chat){chat.model=id;if(local(chat))save()}topUI()
  },activeModel===id,available.includes(id)?m.desc:"Unavailable on the connected server"]);
@@ -299,8 +308,21 @@ $("titleButton").onclick=()=>chat?chatMenu($("titleButton"),chat):menu($("titleB
  ["square-pen","New chat",fresh],["message-circle-dashed","Temporary chat",()=>{$("temp").click()},temporary],["settings","Settings",settings]],{left:true});
 $("share").onclick=()=>sharing(chat);$("more").onclick=()=>chatMenu($("more"),chat);
 $("search").onclick=()=>searchChats();$("archives").onclick=()=>searchChats(true);$("library").onclick=()=>promptDialog();
-for(const x of prompts){
- const b=button(x.label,()=>promptDialog(x),"chip",x.icon);b.style.setProperty("--color",x.color);$("shortcuts").append(b)
+function updateShortcuts(){
+ const box=$("shortcuts"), mode=toolsOnly&&activeModel==="is3"?"tools":"chat";
+ if(box.dataset.mode===mode)return;
+ box.dataset.mode=mode;
+ box.replaceChildren();
+ const commands=[["Summary","/summary 2 4 6"],["95% interval","/ci 1.8 1.1"],["Fit a line","/ols 1 3 2 5 3 7"],["All tools","/help"]];
+ prompts.forEach((x,index)=>{
+   const [name,example]=commands[index];
+   const b=button(mode==="tools"?name:x.label,()=>{
+     if(mode!=="tools")return promptDialog(x);
+     if(input.value.trim())return toast("Clear the draft to insert the example.");
+     input.value=example; sizeInput(); input.focus();
+   },"chip",x.icon);
+   b.style.setProperty("--color",x.color);box.append(b);
+ });
 }
 function scrollEnd(){thread.scrollTop=thread.scrollHeight;$("jump").hidden=true}
 function nearEnd(){return thread.scrollHeight-thread.clientHeight-thread.scrollTop<80}
@@ -413,7 +435,8 @@ function showMessage(c,m,i){
  const row=el("article","message "+m.role),user=m.role==="user",body=el("div","body"),tools=el("div","action-line");
  if(!user){
   const bar=el("div","bar"),logo=el("img");logo.src="assets/mark.svg";logo.alt="";
-  bar.append(logo,"StatLab AI",el("small","",MODELS[m.model]?.name||""));row.append(bar)
+  const source=m.model==="is3"?({"is3-tools":" · Tools","is3-r3":" · R3 model","is3-cf-lora":" · Mistral LoRA"})[m.source]||"":"";
+  bar.append(logo,"StatLab AI",el("small","",(MODELS[m.model]?.name||"")+source));row.append(bar)
  }
  row.append(body);
  if(pending?.m===m){
@@ -532,6 +555,14 @@ async function send(){
  input.value="";setFile(null);topUI();render();sizeInput();scrollEnd();
  try{
   const ans=await fetch(api+"/api/chat",{method:"POST",signal:state.controller.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  if(m.model==="is3"&&ans.ok){
+    const route=ans.headers.get("X-StatLab-Route");
+    if(!["is3-cf-lora","is3-tools"].includes(route)){
+      await ans.body?.cancel();
+      throw Error("Could not verify the IS-3 route. Update the StatLab Worker and refresh.");
+    }
+    m.source=route;
+  }
   await stream(ans,state);
   finish(state,m.content?"":"No answer was returned. Try again or change models.")
  }catch(e){finish(state,e instanceof TypeError?"Could not reach StatLab AI. Check your connection and try again.":e.message)}
@@ -551,9 +582,9 @@ async function copy(value){
 function download(name,value){
  const a=el("a");a.href=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-function clean(messages){return messages.filter(m=>m.content).map(m=>({role:m.role,content:m.content,...(m.role==="assistant"&&Object.hasOwn(MODELS,m.model)?{model:m.model}:{})}))}
+function clean(messages){return messages.filter(m=>m.content).map(m=>({role:m.role,content:m.content,...(m.role==="assistant"&&Object.hasOwn(MODELS,m.model)?{model:m.model,...(m.model==="is3"&&["is3-tools","is3-r3","is3-cf-lora"].includes(m.source)?{source:m.source}:{})}:{})}))}
 function transcript(c){
- return "# "+c.title+"\n\n"+clean(c.messages).map(m=>"## "+(m.role==="user"?"You":"StatLab AI"+(m.model?" · "+MODELS[m.model].name:""))+"\n\n"+m.content).join("\n\n")
+ return "# "+c.title+"\n\n"+clean(c.messages).map(m=>"## "+(m.role==="user"?"You":"StatLab AI"+(m.model?" · "+MODELS[m.model].name+(m.source==="is3-tools"?" · Tools":m.source==="is3-r3"?" · R3 model":m.source==="is3-cf-lora"?" · Mistral LoRA":""):""))+"\n\n"+m.content).join("\n\n")
 }
 function shareURL(c){
  if(!/^https?:$/.test(location.protocol))return "";
@@ -618,7 +649,7 @@ function review(c,msgs,rating){
 function privacy(){
  const w=modal("Privacy and data",true);
  w.append(el("h3","","Chat history"),para("Saved chats live in this browser profile. Other people using the same profile can see them. Temporary chats skip history. Clearing site data removes local history and review withdrawal receipts."),
- el("h3","","How answers work"),para("The StatLab API and Cloudflare Workers AI process your message, attached text and recent chat context to answer. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
+ el("h3","","How answers work"),para("Your message, attached text and recent context go to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
  el("h3","","Usage and feedback"),para("When enabled, usage counts include temporary requests and are grouped by date and model. Only snapshots you explicitly send for review go to the owner inbox. Deleting a local chat leaves submitted snapshots intact. Withdrawals remove the inbox copy. People may already have read or copied it."),
  el("h3","","Shared links"),para("A shared link contains the chat itself. It can appear in browser history and be forwarded. Anyone with it can read the snapshot."));
  if(receipts.length){
@@ -659,7 +690,14 @@ window.visualViewport?.addEventListener("resize",fit);window.visualViewport?.add
 appearance();drawCurve();readLink();
 if(oldVersion){if(list.length)persist();else oldVersion=false}
 fetch(api+"/health",{cache:"no-store"}).then(r=>r.json()).then(data=>{
- if(Array.isArray(data.models)&&data.models.includes("standard"))available=data.models;
+ if(Array.isArray(data.models)&&data.models.some(id=>Object.hasOwn(MODELS,id))){
+   available=Object.keys(MODELS).filter(id=>data.models.includes(id));
+   toolsOnly=data.is3Mode==="tools";
+   MODELS.is3.desc=toolsOnly?"Calculators only · Try /help":"Statistics & ML · Mistral LoRA";
+   catalogReady=true;
+   if(available.length===1&&available[0]==="is3")prefs.model=activeModel="is3";
+   closeMenu();topUI();
+ }
  reviews=data.reviews===true;
  if(reviews&&local(chat)&&!pending){const stick=nearEnd();render();if(stick)scrollEnd()}
 }).catch(()=>{});
