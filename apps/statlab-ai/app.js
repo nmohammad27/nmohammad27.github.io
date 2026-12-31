@@ -3,8 +3,8 @@
 const $=id=>document.getElementById(id), D=document, root=D.documentElement;
 const config=window.STATLAB_CONFIG||{}, api=(config.API_BASE_URL||"").replace(/\/+$/,"");
 const MODELS={
-  standard:{name:"GLM-4.7 Flash",icon:"sparkles",desc:"Everyday questions and explanations"},
-  reasoning:{name:"GPT-OSS 120B",icon:"brain-circuit",desc:"For multi-step reasoning and code"}
+  standard:{name:"IS-1 Flash",icon:"sparkles",desc:"Everyday questions and explanations"},
+  reasoning:{name:"IS-2 Reasoning",icon:"brain-circuit",desc:"For multi-step reasoning and code"}
 };
 const STYLES={standard:"Default",study:"Step by step",brief:"Concise",code:"Code first"};
 const prompts=[
