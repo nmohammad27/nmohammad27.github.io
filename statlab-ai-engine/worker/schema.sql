@@ -18,3 +18,6 @@ CREATE TABLE IF NOT EXISTS reviews (
 CREATE INDEX IF NOT EXISTS reviews_expiry ON reviews(expires);
 CREATE INDEX IF NOT EXISTS reviews_recent ON reviews(created DESC);
 
+
+-- Coarse website totals only.
+CREATE TABLE IF NOT EXISTS page_daily (day TEXT NOT NULL, page TEXT NOT NULL, screen TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,page,screen));

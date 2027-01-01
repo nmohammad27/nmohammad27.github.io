@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>From a bus pass to TMLE | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta
+      name="description"
+      content="Work through seven causal inference problems with interactive plots, logistic targeting and repeated sampling."
+    />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/images/mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/teaching/causal-inference/tmle/" />
+    <meta property="og:title" content="From a bus pass to TMLE" />
+    <meta
+      property="og:description"
+      content="Work through seven causal inference problems with interactive plots, logistic targeting and repeated sampling."
+    />
+    <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
+    <script>
+      try {
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../../../assets/css/style.css?v=nm27a" />
+    <script src="../../../data/content.js?v=nm27a" defer></script>
+    <script src="../../../assets/js/site.js?v=nm27a" defer></script>
+    <link rel="stylesheet" href="../../../apps/statlab-ai/assets/katex.css">
+    <link rel="stylesheet" href="lab.css">
+    <script defer src="../../../apps/statlab-ai/assets/katex.js"></script>
+    <script type="module" src="reader.js"></script>
+    <script defer src="../../../assets/js/visits.js" data-label="tmle"></script>
+  </head>
+  <body id="top" data-page="tmle" data-root="../../../">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="../../../index.html"
+          ><img src="../../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="../../../index.html">Home</a>
+          <a href="../../../research.html">Research</a>
+          <a href="../../../publications.html">Publications</a>
+          <a href="../../../projects.html">Projects</a>
+          <a href="../../../apps/">Software</a>
+          <a href="../../../teaching.html">Teaching</a>
+          <a href="../../../notes.html">Notes</a>
+          <a href="../../../lab.html" aria-current="page">Lab</a>
+        </nav>
+        <div class="tools">
+          <a href="../../../cv.html" class="cv" data-cv aria-label="Open academic CV"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <a class="lab-kicker" href="../../../research.html#tmle">← Causal inference · Research</a>
+      <h1>From a bus pass to TMLE</h1>
+      <p>Seven problems about decisions, missing outcomes and targeted maximum likelihood estimation. The stories are fictional. The simulation results come from my R experiments. One percentage point is written as 1 pp.</p>
+      <nav id="chapters" aria-label="Choose a problem"></nav>
+      <noscript>These plots require JavaScript. Read the <a href="../../../research.html#tmle">research introduction</a> or the <a href="https://tlverse.org/tlverse-handbook/tmle3.html">TMLE chapter</a>.</noscript>
+      <section id="case" aria-labelledby="question">
+        <div>
+          <span id="number" class="lab-kicker"></span>
+          <h2 id="question" tabindex="-1"></h2>
+          <p id="story"></p>
+          <p id="task"></p>
+          <div class="control-title"><strong>Try it yourself</strong><button id="reset-lab">Reset</button></div>
+          <div id="inputs"></div>
+        </div>
+        <div class="reading">
+          <div id="chart"></div>
+          <div id="stats" role="status" aria-atomic="true"></div>
+          <p id="interpret"></p>
+          <div id="detail"></div>
+        </div>
+      </section>
+      <section id="derivation">
+        <div><span class="lab-kicker">From story to equation</span><h2>How the numbers work</h2></div>
+        <div>
+          <div id="math"></div>
+          <details id="reveal"><summary id="check"></summary><p id="answer"></p></details>
+          <div class="stat-links"><a id="ask" href="../../../apps/statlab-ai/">Discuss this problem in StatLab AI ↗</a><a href="../../../lab.html#adjust">Two-group warm-up →</a></div>
+        </div>
+      </section>
+      <nav class="lesson-nav" aria-label="Continue learning"><a id="back">← Previous</a><a id="next"></a></nav>
+      <p class="source">Methods and further reading · <a href="https://tlverse.org/tlverse-handbook/tmle3.html">The TMLE Framework</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9225669/">Positivity and model specification</a> · <a href="https://github.com/nmohammad27/nmohammad27.github.io/tree/main/teaching/causal-inference/tmle">Code and simulation notes</a></p>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>

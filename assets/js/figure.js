@@ -122,24 +122,4 @@
   motion.onchange=()=>{playing=!motion.matches;sync()};
   draw();sync();
 
-  // Illustrations, not measured data.
-  const graphic=(id,markup)=>{
-    $(id).innerHTML='<svg aria-hidden="true" viewBox="0 0 360 130" fill="none" stroke="currentColor" stroke-width="1">'+markup+'</svg>';
-  };
-  let edges="",nodes="";
-  const layers=[3,5,7,5,3].map((count,i)=>Array.from({length:count},(_,j)=>[60+i*60,65+(j-(count-1)/2)*17]));
-  layers.forEach((layer,i)=>layer.forEach(([x,y],k)=>{
-    nodes+='<circle cx="'+x+'" cy="'+y+'" r="3.7" fill="var(--soft)"/><circle cx="'+x+'" cy="'+y+'" r="1" fill="currentColor"/>';
-    if(i)layers[i-1].forEach(([a,b],j)=>edges+='<path opacity="'+((j+k)%4===0 ? .67 : .22)+'" d="M'+a+' '+b+'L'+x+' '+y+'"/>');
-  }));
-  graphic("#neural",edges+nodes);
-  graphic("#causal",'<path stroke-width="1.6" d="M158 39 101 79m8-16-9 17 20-4m82-37 57 40m-8-16 9 17-20-4M105 95h149m-12-7 13 7-13 7"/>'+
-    [[80,95,"A"],[180,29,"W"],[280,95,"Y"]].map(([x,y,v])=>'<circle r="21" cx="'+x+'" cy="'+y+'" fill="var(--soft)"/><circle r="26" cx="'+x+'" cy="'+y+'" stroke-dasharray="2 4" opacity=".6"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="currentColor" stroke="none">'+v+'</text>').join(""));
-  let trace="",trend="";
-  for(let i=0;i<158;i++){
-    const x=20+i*2, y=(i<60?97-i*.12:i<110?59+(i-60)*.28:41-(i-110)*.17);
-    trace+=(i?"L":"M")+x+" "+(y+13*Math.sin(i*.45)+9*Math.cos(i*2.3)+6*Math.sin(i*4.9));
-    trend+=(i?"L":"M")+x+" "+y;
-  }
-  graphic("#series",'<path d="M140 12v108M240 12v108" stroke-dasharray="4 4" opacity=".7"/><path d="'+trace+'" opacity=".75"/><path d="'+trend+'" stroke-width="2.6"/>');
 })();

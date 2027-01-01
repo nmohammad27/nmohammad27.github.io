@@ -147,6 +147,13 @@ const publications = [
 // root. Put each file in its matching teaching/ subfolder; see README.md for examples.
 const materials = [
   {
+    id: "tmle-bus", type: "Advanced Statistical Concept",
+    context: "Causal inference · TMLE",
+    title: "From a bus pass to TMLE",
+    description: "Seven interactive problems on confounding, inverse probability weighting, the efficient influence function, logistic targeting, double robustness, misspecification, bias and overlap.",
+    url: "teaching/causal-inference/tmle/", action: "Start the story",
+  },
+  {
     id: "causal-adjustment", type: "Advanced Statistical Concept",
     context: "Causal inference · Standardization",
     title: "Can a better treatment look worse?",

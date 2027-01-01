@@ -1,0 +1,10 @@
+.story-chart{margin:16px 0;padding:16px 18px;background:var(--quiet);border:1px solid var(--line);border-radius:14px;font-size:13px}
+.story-chart figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:610;margin-bottom:12px}
+.story-chart select{padding:6px 9px;border-radius:7px;border:1px solid var(--line);max-width:100%;background:var(--paper);color:var(--fg);font:inherit;cursor:pointer}
+.story-chart>div>div{display:grid;align-items:center;grid-template-columns:28% 1fr 21%;gap:10px;margin:8px 0;font-variant-numeric:tabular-nums}
+.story-chart strong{text-align:right}
+.story-chart>div>div>div{height:13px;border-radius:3px;position:relative;background:var(--line)}
+.story-chart b{position:absolute;background:var(--blue);height:100%;border-radius:3px}
+.story-chart b.negative{background:#c77538}
+.story-chart>div>div>div::after{content:"";position:absolute;top:-3px;bottom:-3px;left:var(--zero);border-left:1px solid var(--muted)}
+.story-link{display:inline-block;font-size:14px;font-weight:550;margin-top:8px}

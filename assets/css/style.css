@@ -1759,3 +1759,18 @@ h2,h3,summary strong {letter-spacing:-.036em;font-weight:630}
  .prob-row {font-size:13px;grid-template-columns:107px 1fr 48px;gap:6px}
  .rankings table {font-size:12px}
 }
+
+/* Selected work. Motion and navigation are separate keyboard targets. */
+.feature { --counter:#ffba80; display:flex; flex-direction:column }
+[data-theme=light] .feature { --counter:#b23463 }
+.feature-copy { display:block; flex:1; color:var(--text) }
+.feature-copy:hover { text-decoration:none }
+.feature-copy:hover h3,.feature-copy:focus-visible h3 { color:var(--accent) }
+.feature-copy:focus-visible { outline-offset:-4px }
+.work-controls { display:flex; align-items:center; gap:5px; padding:8px 14px; border-bottom:1px solid var(--line); color:var(--accent) }
+.work-controls span { margin-right:auto; color:var(--text); font:520 12px/1.4 var(--ui) }
+.work-controls button { display:grid; place-items:center; width:32px; height:32px; flex:none; border:1px solid var(--line); border-radius:50%; color:inherit; padding:0 }
+.work-controls button:hover { background:var(--tint); border-color:var(--accent) }
+.work-controls button span { margin:0; color:inherit }
+.work-controls svg { width:15px; height:15px }
+@media (pointer:coarse) { .work-controls button { width:38px; height:38px } }

@@ -10,7 +10,7 @@ export const db=new DatabaseSync(":memory:");
 db.exec(readFileSync(new URL("./schema.sql",import.meta.url),"utf8"));
 const DB={prepare(sql){
   const query=db.prepare(sql);
-  return { bind(...args){
+  return { async run(){return query.run()}, bind(...args){
     return {async run(){return query.run(...args)},async first(){return query.get(...args)},async all(){return {results:query.all(...args)}}}
   }};
 }};
@@ -56,6 +56,23 @@ if(import.meta.main){
  assert.equal((await req(admin)).status,401);
  assert.equal((await req(admin,null,"0".repeat(64))).status,401);
  assert.equal((await req(admin,null,key)).headers.get("access-control-allow-origin"),null);
+ const view=(body,site=origin,headers={})=>worker.fetch(new Request(server+"/api/view",{method:"POST",headers:{Origin:site,...headers},body}),env);
+ db.exec("DROP TABLE page_daily");
+ assert.equal((await view("home|Small","https://untrusted.example")).status,403);
+ assert.equal((await view("home|Small|extra")).status,400);
+ assert.equal((await view("identity@example.com|Large")).status,400);
+ assert.equal((await view("tmle|Small",origin,{"Sec-GPC":"1"})).status,204);
+ assert.equal((await view("tmle|Small")).status,204);
+ assert.equal((await view("tmle|Small")).status,204);
+ assert.equal((await view("home|Large")).status,204);
+ const traffic=(await inbox()).traffic;
+ assert.equal(traffic.length,2);
+ assert.equal(traffic.find(d=>d.page==="tmle").views,2);
+ assert.deepEqual(Object.keys(traffic[0]),["day","page","screen","views"]);
+ db.exec("UPDATE page_daily SET day='2020-01-01'");
+ await worker.scheduled({},env);
+ assert.equal(db.prepare("SELECT count(*) AS n FROM page_daily").get().n,0);
+ console.log("Passed traffic grouping, schema creation, origin checks, GPC, privacy and cleanup.");
  assert.equal((await inbox()).usage.length,2);assert.doesNotMatch(JSON.stringify(await inbox()),/Unique question/);
  const review={messages,model:"standard",rating:1,note:"Example"};
  assert.equal((await req("/api/review",review)).status,400);assert.equal(rowCount(),0);

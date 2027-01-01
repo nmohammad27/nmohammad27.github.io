@@ -420,7 +420,7 @@ function adaptWorkersAIStream(source, requireDone=false) {
 }
 
 
-const IS3_RULES="You are IS-3, a statistical assistant for StatLab AI by Nur Mohammad. You use a Mistral model adapted for statistics. Answer in the user's language. Start with a direct answer. Give assumptions, units and uncertainty when relevant. Distinguish prediction from causation. Protect the final test set. Ask for missing data. Never invent results, references or software output.";
+const IS3_RULES="You are IS-3, a statistical assistant for StatLab AI by Nur Mohammad. You use a Mistral model adapted for statistics. Answer in the user's language. Give assumptions, units and uncertainty when relevant. Distinguish prediction from causation. Protect the final test set. Ask for missing data. Never invent results, references or software output.";
 // Deterministic tools from the IS-3 R3 release.
 function quickStat(q) {
   q=q.trim().replace(/[০-৯]/g,x=>String(x.charCodeAt(0)-2534)).replace(/−/g,"-");
@@ -612,9 +612,10 @@ function is3Prompt(messages) {
 }
 
 const MODELS = { is3: "IS-3", standard: MODEL_ID, reasoning: "@cf/openai/gpt-oss-120b" };
+const STORY_GUIDE = "For teaching questions, start with a short concrete story and a decision. Ask for a prediction. Work a tiny numerical example, show it visually, connect each quantity to a symbol, derive the formula with assumptions, and return to the decision with one check. For numerical comparisons use a Markdown table with labels in column one and plain numbers in other columns, units in headers. Mark simulated examples. Never claim TMLE always reduces error. Follow the learner’s language and any explicit format request.";
 const STYLES = {
-  standard: "",
-  study: "Explain step by step. Include a worked example and a way to check the answer.",
+  standard: STORY_GUIDE,
+  study: STORY_GUIDE + " Explain step by step. Include a worked example and a way to check the answer.",
   brief: "Be concise. Lead with the result and give essential assumptions and caveats.",
   code: "For programming and calculation questions lead with reproducible, commented code, followed by a short interpretation."
 };
@@ -646,9 +647,47 @@ async function recordRequest(db, model){
   await db.prepare("INSERT INTO usage_daily(day,model,requests) VALUES(?,?,1) ON CONFLICT(day,model) DO UPDATE SET requests=requests+1")
           .bind(day(),model).run();
 }
+// Only public page slugs and coarse screen classes can become dimensions.
+// Never log request bodies, URLs, referrers, IP addresses or client identifiers here.
+const pages = new Set("apps paod statlab-ai cv home lab bias-and-confidence-intervals simpsons-paradox coaching-centre-heterogeneous-model coaching-centre-staffing notes projects publications research bayesian-problem-solving unbiasedness-consistency uniform-distribution-mle tmle exam-preparation-puzzle shower-queue bayesian-method likelihood-function-mle mean-median-robustness mouse-in-a-maze p-value-story random-sample-method-of-moments teaching".split(" "));
+const screens = new Set(["Small","Medium","Large"]);
+const pageSchema = "CREATE TABLE IF NOT EXISTS page_daily (day TEXT NOT NULL, page TEXT NOT NULL, screen TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,page,screen))";
+async function withPages(db,run){
+  try { return await run(); }
+  catch(error){
+    if(!/no such table: (?:main\.)?page_daily/i.test(String(error)))throw error;
+    await db.prepare(pageSchema).run();
+    return run();
+  }
+}
+async function countView(request,env,origin,cors){
+  const reply=status=>new Response(null,{status,headers:{...cors,"Cache-Control":"no-store"}});
+  if(origin!=="https://nmohammad27.github.io")return reply(403);
+  if(!ready(env))return reply(503);
+  if(request.headers.get("DNT")==="1" || request.headers.get("Sec-GPC")==="1")return reply(204);
+  if(!request.headers.get("Content-Type")?.startsWith("text/plain"))return reply(415);
+  const text=await readBounded(request,96);
+  if(!text)return reply(400);
+  const parts=text.split("|");
+  const [page,screen]=parts;
+  if(parts.length!==2 || !pages.has(page) || !screens.has(screen))return reply(400);
+  if(await limited(env.CHAT_LIMIT,request,"website-view"))return reply(429);
+  await withPages(env.DB,()=>env.DB.prepare(
+    "INSERT INTO page_daily(day,page,screen,views) VALUES(?,?,?,1) ON CONFLICT(day,page,screen) DO UPDATE SET views=views+1"
+  ).bind(day(),page,screen).run());
+  return reply(204);
+}
+async function pageTotals(db,from){
+  const records=await withPages(db,()=>db.prepare(
+    "SELECT day,page,screen,views FROM page_daily WHERE day >= ? ORDER BY day DESC"
+  ).bind(from).all());
+  return records.results;
+}
+
 async function cleanup(env){
   if(!env.DB) return;
   await env.DB.prepare("DELETE FROM reviews WHERE expires <= ?").bind(Date.now()).run();
+  await withPages(env.DB,()=>env.DB.prepare("DELETE FROM page_daily WHERE day < ?").bind(day(Date.now()-29*DAY)).run());
   await env.DB.prepare("DELETE FROM usage_daily WHERE day < ?").bind(day(Date.now()-89*DAY)).run();
 }
 async function feedback(request, env, route, cors){
@@ -716,7 +755,8 @@ async function owner(request,env,url){
     db.prepare("SELECT id,created,expires,model,rating,note,messages FROM reviews WHERE expires > ? ORDER BY created DESC,id DESC LIMIT 10 OFFSET ?").bind(now,offset).all(),
     db.prepare("SELECT count(*) AS n FROM reviews WHERE expires > ?").bind(now).first()
   ]);
-  return result({usage:usage.results,inbox:inbox.results.map(r=>({...r,messages:JSON.parse(r.messages)})),count:count.n,today:day(now)});
+  const traffic=await pageTotals(db,day(now-29*DAY)).catch(()=>null);
+  return result({traffic,usage:usage.results,inbox:inbox.results.map(r=>({...r,messages:JSON.parse(r.messages)})),count:count.n,today:day(now)});
 }
 
 
@@ -756,13 +796,17 @@ export default {
       return jsonResponse({
         revision: is3Enabled(env) ? "IS-3 CF1" : null,
         is3Mode: is3Mode(env),
-        status: "ok",
+        status: "ok", storyTeaching:true, pageCounts:ready(env),
         service: "StatLab AI API",
         provider: "Cloudflare Workers AI",
         model: MODEL_ID, models: is3Enabled(env) ? ["standard","reasoning","is3"] : ["standard","reasoning"], reviews: ready(env), metrics: !!env.DB
       }, 200, corsHeaders);
     }
 
+    if(request.method === "POST" && url.pathname==="/api/view"){
+      try{return await countView(request,env,origin,corsHeaders)}
+      catch{return new Response(null,{status:503,headers:corsHeaders})}
+    }
     if (request.method === "POST" && ["/api/review","/api/withdraw"].includes(url.pathname)) {
       try { return await feedback(request,env,url.pathname,corsHeaders); }
       catch { return jsonResponse({error:"The inbox is unavailable. Please try again later."},503,corsHeaders); }
@@ -998,7 +1042,7 @@ button:hover{background:#edf1fd}button:disabled{opacity:.4;cursor:default}form b
 #status,.delete{color:#ad283c}#status{text-align:center;margin:14px 0}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.tile{margin:0;font-size:13px;color:#51617d}.tile b{font-size:29px;color:#18223b;display:block;font-weight:620}
 table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:8px;border-bottom:1px solid #eff1f6}th{font-weight:550;color:#586886}th:first-child,td:first-child{text-align:left}
-#days{overflow:auto;max-height:260px}progress{accent-color:#4368e9;width:min(100px,12vw);margin-right:14px;height:9px}
+#traffic{overflow:auto}#traffic .grid{margin-bottom:18px}#traffic td:first-child{overflow-wrap:anywhere;max-width:46vw}#traffic summary{font-weight:600}#days{overflow:auto;max-height:260px}progress{accent-color:#4368e9;width:min(100px,12vw);margin-right:14px;height:9px}
 details{border-top:1px solid #e6e9f3;padding:14px 0}summary{cursor:pointer;font-weight:550;overflow-wrap:anywhere}
 details small{display:block;margin:3px 0 4px 18px}pre{font:14px/1.6 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;border-radius:10px;padding:14px;max-height:45vh;overflow:auto}
 #pages{margin-top:14px}#pages span{font-size:13px}
@@ -1010,7 +1054,10 @@ details small{display:block;margin:3px 0 4px 18px}pre{font:14px/1.6 system-ui;wh
 <label>Owner key<input type="password" autocomplete="off" id="key" required minlength="64" maxlength="64"></label><button>Open dashboard</button></form>
 <div id="status" role="status"></div>
 <div hidden id="board">
-<h1>Usage overview</h1><p>Requests that started a reply stream, including retries and temporary chats. Dates use UTC.</p>
+<h1>Website traffic</h1>
+<p>Page loads on the academic website over the last 30 UTC days. Repeat loads count again. Screen sizes are grouped by browser width. No names or contact details are recorded in these counts.</p>
+<section id="traffic"></section>
+<h2>StatLab AI usage</h2><p>Requests that started a reply stream, including retries and temporary chats. Dates use UTC.</p>
 <div class="grid" id="summary"></div>
 <section><h2>Requests by model</h2><p>Days with activity in the last 30 days.</p><div id="days"></div></section>
 <section><h2>Review inbox</h2><p>Visitors chose to send these snapshots. They expire after 30 days. Treat messages as unverified and private.</p>
@@ -1024,13 +1071,46 @@ const model=id=>id==="is3"?"IS-3":id==="reasoning"?"GPT-OSS 120B":"GLM-4.7 Flash
 let key="",offset=0,session=0,lock;
 function exit(){
  session++;key="";offset=0;clearTimeout(lock);$("login").hidden=false;$("board").hidden=$("nav").hidden=true;
- $("key").value="";$("status").textContent="";for(const id of ["summary","days","inbox"])$(id).replaceChildren()
+ $("key").value="";$("status").textContent="";for(const id of ["summary","days","inbox","traffic"])$(id).replaceChildren()
 }
 function resetTimer(){clearTimeout(lock);if(key)lock=setTimeout(exit,900000)}
 async function api(url,method="GET"){
  const res=await fetch("/owner/"+url,{method,cache:"no-store",headers:{Authorization:"Bearer "+key}});
  const obj=await res.json();if(!res.ok)throw Error(obj.error||"Request failed.");return obj
 }
+function showTraffic(rows,today){
+  const panel=$("traffic");
+  panel.replaceChildren();
+  if(!rows){panel.append(el("p","Page counts are temporarily unavailable."));return}
+  if(!rows.length){panel.append(el("p","No website views recorded in the last 30 days."));return}
+  const daily=new Map(), pages=new Map(), screens=new Map();
+  const add=(map,k,n)=>map.set(k,(map.get(k)||0)+n);
+  let week=0,total=0;
+  for(const r of rows){
+    add(daily,r.day,r.views);add(pages,r.page,r.views);add(screens,r.screen,r.views);
+    total+=r.views;
+    if(Date.parse(today)-Date.parse(r.day)<7*86400000)week+=r.views;
+  }
+  const grid=el("div");grid.className="grid";
+  for(const [label,value] of [["Today",daily.get(today)||0],["Last 7 days",week],["Last 30 days",total],["Pages viewed",pages.size]]){
+    const tile=el("div",label);tile.className="tile";tile.append(el("b",value.toLocaleString()));grid.append(tile);
+  }
+  panel.append(grid);
+  function ranked(label,map,sort=true){
+    const list=el("details"),summary=el("summary",label), table=el("table");
+    const entries=[...map],peak=Math.max(...map.values());
+    if(sort)entries.sort((a,b)=>b[1]-a[1]);
+    for(const [key,n] of entries){
+      const tr=el("tr"), td=el("td"), bar=el("progress");
+      bar.max=peak;bar.value=n;bar.setAttribute("aria-label",key);
+      td.append(bar,n.toLocaleString());tr.append(el("td",key),td);table.append(tr);
+    }
+    list.open=label==="Popular pages";list.append(summary,table);panel.append(list);
+  }
+  ranked("Popular pages",pages);ranked("Screen widths",screens);
+  ranked("Daily page views",daily,false);
+}
+
 async function load(){
  const here=++session;$("status").textContent="Loading…";
  try{
@@ -1038,6 +1118,7 @@ async function load(){
   if(offset&&offset>=data.count){offset=Math.max(0,offset-10);return load()}
   $("status").textContent="";$("board").hidden=$("nav").hidden=false;$("login").hidden=true;
   resetTimer();
+  showTraffic(data.traffic,data.today);
   const days=new Map();let sum=0,week=0;
   for(const row of data.usage){
     if(!days.has(row.day))days.set(row.day,{is3:0,standard:0,reasoning:0,total:0});

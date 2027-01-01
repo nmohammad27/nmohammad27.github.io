@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
     <script src="data/content.js?v=nm27a" defer></script>
     <script src="assets/js/site.js?v=nm27a" defer></script>
+    <script defer src="assets/js/visits.js" data-label="research"></script>
   </head>
   <body id="top" data-page="research">
     <a href="#main" class="skip">Skip to content</a>
@@ -66,9 +67,11 @@
         <div class="side">M.S. thesis<span>In progress</span></div>
         <div>
           <h2>Causal inference using targeted maximum likelihood estimation</h2>
-          <p>Imagine estimating how average outcomes would change if everyone received a treatment compared with no one receiving it. Each person’s data reveal only one of those outcomes. My thesis studies targeted maximum likelihood estimation (TMLE) for questions like this.</p>
+          <p>A school gives bus passes to students who live nearby more often than to those who live far away. Pass holders miss fewer exams. How much of that difference comes from the pass, and how much comes from where students live? We see each student under only one policy.</p>
           <p>Machine learning can estimate the probability of receiving treatment and the mean outcome given treatment and baseline covariates. TMLE uses the first estimate to update the second for the effect of interest. I study how that update works and what makes the resulting uncertainty estimates reliable.</p>
           <p>For an observational contrast to identify a causal effect, we need a well-defined intervention, consistency, conditional exchangeability and positivity. <a href="lab.html#adjust">Try a two-group example</a> to see how treatment assignment changes a crude comparison.</p>
+          <div class="lab-link" style="margin:24px 0"><div><small>Seven interactive problems</small><h2>From a bus pass to TMLE</h2><p>Follow one school register from confounding to a targeted estimate. Compare bias and error across 20,000 simulations per setting.</p>
+          <div class="actions"><a href="teaching/causal-inference/tmle/">Start the story →</a><a href="teaching/causal-inference/tmle/#target">Targeting step</a><a href="teaching/causal-inference/tmle/#samples">Bias vs. sample size</a></div></div></div>
           <p class="advisor">
             Supervisor &nbsp;
             <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en">Dr. A. H. M. Mahbub-ul Latif</a>

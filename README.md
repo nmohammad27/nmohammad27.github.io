@@ -185,3 +185,10 @@ related: ["Read the full explanation", "notes/articles/my-new-article.html"]
 ## Current interactive feature
 
 The Teaching page now features **Mouse in a Maze**. Visitors can step through random door choices, see how time accumulates when the mouse loops back, and run a many-mouse simulation. The linked lesson explains the first-step expectation equation and why the expected escape time is 15 minutes.
+
+## Interactive teaching tools
+
+- [TMLE lessons and numerical checks](teaching/causal-inference/tmle/README.md) describe the data, seven experiments and how to add another problem.
+- The home plot lives in `assets/js/figure.js`. The three independently animated illustrations and their controls live in `assets/js/work.js`. The neural network and time series are illustrative.
+- [StatLab AI](apps/statlab-ai/) uses `teaching.js` to prepare editable drafts and draw charts from numeric Markdown tables. The default Story first mode applies to learning questions. Keep the teaching preference aligned with the Worker when editing it.
+- [Website statistics](statlab-ai-engine/worker/README.md) explains the separate Worker deployment. The public site includes [privacy controls](privacy.html) and sends page counts only after the Worker announces support.

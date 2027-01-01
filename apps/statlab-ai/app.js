@@ -7,10 +7,11 @@ const MODELS={
   reasoning:{name:"IS-2 Reasoning",icon:"brain-circuit",desc:"For multi-step reasoning and code"},
   is3:{name:"IS-3 Beta",icon:"sigma",desc:"Statistics · Cloudflare edition"}
 };
-let toolsOnly = false;
-const STYLES={standard:"Default",study:"Step by step",brief:"Concise",code:"Code first"};
+let toolsOnly = false, nativeStories = false;
+const STYLES={standard:"Story first",study:"Step by step",brief:"Concise",code:"Code first"};
 const prompts=[
   {label:"Explain a concept",icon:"lightbulb",color:"#d78a15",list:[
+    StatTeaching.questions.compare,
     "Explain a p-value with a simple example, then show a common misinterpretation.",
     "Can a biased estimator be consistent? Give a counterexample and a short proof.",
     "Explain the intuition behind the efficient influence function and derive it for a population mean."]},
@@ -289,8 +290,8 @@ function topUI(){
  $("intro").hidden=!temporary;$("intro").textContent="This chat stays out of your history. Closing it or starting another chat clears it.";
  $("modelName").textContent=MODELS[activeModel].name+(modelOff()?" · Off":"");
  if(typeof input!=="undefined")input.placeholder=activeModel==="is3"?(toolsOnly?"Try /mean 8 12 16 or /help…":"Ask IS-3 about statistics or type /help for tools…"):"Ask StatLab AI about statistics, code, or research…";
- $("styleLabel").textContent=style==="standard"?"":STYLES[style];
- $("style").classList.toggle("active",style!=="standard");
+ $("styleLabel").textContent=STYLES[style];
+ $("style").classList.add("active");
  $("notice").textContent=modelOff()?"Model offline. Choose another model to continue.":temporary?"Temporary chat · Not saved in history.":activeModel==="is3"?(toolsOnly?"IS-3 tools only · No language model connected.":"IS-3 · Mistral LoRA · Check important results."):"StatLab AI can make mistakes. Check important results.";
  $("jump").hidden=true;sendState();fit()
 }
@@ -444,7 +445,10 @@ function showMessage(c,m,i){
   if(m.content)renderPreview(pending);
   return row
  }
- if(user)body.textContent=m.content;else if(m.content)rich(body,m.content);
+ if(user)body.textContent=m.content;else if(m.content){
+   rich(body,m.content);
+   if(!m.issue)StatTeaching.enhance(body,c.messages[i-1]?.content||"");
+ }
  if(m.issue)row.append(el("div","issue",m.issue));
  if(m.content)tools.append(ib("copy","Copy message",()=>copy(m.content)));
  if(!c.shared&&user)tools.append(ib("pencil","Edit in a new chat",()=>ask("Edit in a new chat",m.content,"Send",v=>branch(c,i,v),true)));
@@ -549,6 +553,7 @@ async function send(){
  chat.model=activeModel;chat.updatedAt=Date.now();draftMap.delete(chat.id);
  chat.messages.push({role:"user",content:text});
  const payload={messages:context(chat.messages),model:activeModel,style};
+ StatTeaching.request(payload.messages,style,nativeStories);
  if(local(chat)){if(!list.includes(chat))list.push(chat);save()}
  const m={role:"assistant",model:activeModel,content:""};
  const state=pending={chat,m,controller:new AbortController(),formulas:new Map()};chat.messages.push(m);
@@ -648,7 +653,7 @@ function review(c,msgs,rating){
 }
 function privacy(){
  const w=modal("Privacy and data",true);
- w.append(el("h3","","Chat history"),para("Saved chats live in this browser profile. Other people using the same profile can see them. Temporary chats skip history. Clearing site data removes local history and review withdrawal receipts."),
+ w.append(el("h3","","Learning and statistics"),para("Story first asks for an example, a visual comparison, then the mathematics. Charts use the numbers in the response. Check them before relying on them."),para("For anonymous page counts, see the academic website’s Privacy page."),el("h3","","Chat history"),para("Saved chats live in this browser profile. Other people using the same profile can see them. Temporary chats skip history. Clearing site data removes local history and review withdrawal receipts."),
  el("h3","","How answers work"),para("Your message, attached text and recent context go to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
  el("h3","","Usage and feedback"),para("When enabled, usage counts include temporary requests and are grouped by date and model. Only snapshots you explicitly send for review go to the owner inbox. Deleting a local chat leaves submitted snapshots intact. Withdrawals remove the inbox copy. People may already have read or copied it."),
  el("h3","","Shared links"),para("A shared link contains the chat itself. It can appear in browser history and be forwarded. Anyone with it can read the snapshot."));
@@ -688,11 +693,16 @@ D.addEventListener("keydown",e=>{
 addEventListener("resize",()=>{closeMenu();sizeInput()});
 window.visualViewport?.addEventListener("resize",fit);window.visualViewport?.addEventListener("scroll",fit);
 appearance();drawCurve();readLink();
+const lesson=new URLSearchParams(location.search).get("lesson");
+if(!snapshot && Object.hasOwn(StatTeaching.questions,lesson)){
+ style="standard";input.value=StatTeaching.questions[lesson];topUI();sizeInput();
+ history.replaceState(null,"",location.pathname);
+}
 if(oldVersion){if(list.length)persist();else oldVersion=false}
 fetch(api+"/health",{cache:"no-store"}).then(r=>r.json()).then(data=>{
  if(Array.isArray(data.models)&&data.models.some(id=>Object.hasOwn(MODELS,id))){
    available=Object.keys(MODELS).filter(id=>data.models.includes(id));
-   toolsOnly=data.is3Mode==="tools";
+   toolsOnly=data.is3Mode==="tools";nativeStories=data.storyTeaching===true;
    MODELS.is3.desc=toolsOnly?"Calculators only · Try /help":"Statistics & ML · Mistral LoRA";
    catalogReady=true;
    if(available.length===1&&available[0]==="is3")prefs.model=activeModel="is3";

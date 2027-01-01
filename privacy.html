@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Privacy and visitor statistics | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta
+      name="description"
+      content="How the website counts page loads and how to opt out in this browser."
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/privacy.html" />
+    <meta property="og:title" content="Privacy and visitor statistics" />
+    <meta
+      property="og:description"
+      content="How the website counts page loads and how to opt out in this browser."
+    />
+    <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
+    <script>
+      try {
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
+  </head>
+  <body id="top" data-page="privacy" data-root="">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="index.html"
+          ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
+        </nav>
+        <div class="tools">
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <div class="intro">
+        <h1>Privacy and visitor statistics</h1>
+        <p>I use aggregate counts to learn which lessons students open and which screen sizes to design for. This page does not send a page count.</p>
+      </div>
+      <section class="entry"><div class="side">Website visits</div><div>
+        <h2>What gets counted?</h2>
+        <p>When counting is enabled, the browser sends a fixed page label and a screen width group to my Cloudflare Worker. The groups are small (under 640 pixels), medium (640–1023) and large (1024 or more). The private dashboard shows totals by UTC day for the last 30 days. Reloading a page counts again.</p>
+        <p>The counter uses no tracking cookies, fingerprint or visitor ID. It does not store names, email addresses, IP addresses, exact screen sizes, chat content, referring pages, query strings or shared links. GitHub Pages and Cloudflare process normal network requests separately. Cloudflare may use the requesting IP to limit repeated requests.</p>
+        <p>You can contact me voluntarily via <a href="mailto:nmohammad@isrt.ac.bd">email</a>. This reveals your sender address to me separately from page counts.</p>
+      </div></section>
+      <section class="entry"><div class="side">Your choice</div><div>
+        <h2>Page counts in this browser</h2>
+        <p>The counter skips browsers that signal Global Privacy Control or Do Not Track. You can also turn counts off here. The choice is saved locally until you clear this site's data or change it below.</p>
+        <p id="choice" role="status">With JavaScript disabled, no views are recorded by this counter.</p>
+        <div class="actions"><button id="opt" hidden></button></div>
+      </div></section>
+      <section class="entry"><div class="side">Learning tools</div><div>
+        <h2>StatLab AI and the TMLE lab</h2>
+        <p>TMLE calculations run locally. Opening a question in StatLab fills in a draft. You decide whether to send it. See Privacy in <a href="apps/statlab-ai/">StatLab AI</a> for details about chat history, model requests and optional reviews. AI request counts are separate from website views.</p>
+      </div></section>
+      <script>
+        (() => {
+          const button=document.getElementById("opt"), status=document.getElementById("choice");
+          function update(toggle){
+            try{
+              if(navigator.doNotTrack==="1" || navigator.globalPrivacyControl){
+                status.textContent="Your browser’s privacy signal turns page counts off.";return;
+              }
+              if(toggle){
+                if(localStorage.getItem("nm-no-count")==="yes")localStorage.removeItem("nm-no-count");
+                else localStorage.setItem("nm-no-count","yes");
+              }
+              const off=localStorage.getItem("nm-no-count")==="yes";
+              status.textContent=off?"Your visits are excluded on this browser.":"This browser allows aggregate page counts.";
+              button.hidden=false;
+              button.textContent=off?"Allow page counts":"Turn off page counts";
+            }catch{status.textContent="Local storage is unavailable. The counter skips this browser.";button.hidden=true}
+          }
+          button.onclick=()=>update(true);
+          update(false);
+        })();
+      </script>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>
