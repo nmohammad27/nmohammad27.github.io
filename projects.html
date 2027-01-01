@@ -7,24 +7,26 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Undergraduate statistics projects at the University of Dhaka. Air quality modeling, R-Fest reporting and Course 101 fieldwork."
+      content="I build statistical software, analyze environmental data and teach with reproducible examples. These projects range from my current work on language models to my first field studies."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/projects.html" />
     <meta property="og:title" content="Projects | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Undergraduate statistics projects at the University of Dhaka. Air quality modeling, R-Fest reporting and Course 101 fieldwork."
+      content="I build statistical software, analyze environmental data and teach with reproducible examples. These projects range from my current work on language models to my first field studies."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
   </head>
   <body id="top" data-page="projects">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,13 +36,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html">Research</a
-          ><a href="publications.html">Publications</a
-          ><a href="projects.html" aria-current="page">Projects</a><a href="teaching.html">Teaching</a
-          ><a href="notes.html">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html" aria-current="page">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -53,10 +59,14 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro">
-        <h1>Academic projects</h1>
-        <p>Selected projects from my undergraduate studies at the University of Dhaka.</p>
+      <div class="intro"><h1>Projects</h1>
+        <p>I build statistical software, analyze environmental data and teach with reproducible examples. These projects range from my current work on language models to my first field studies.</p>
       </div>
+      <section class="entry" id="llm"><div class="side">AI development<span>StatLab AI</span></div><div><h2>Teaching statistics with a language model</h2>
+        <p>I built StatLab AI to bring explanations, code and calculations into one conversation. For IS-3 Beta, I fine-tuned a Mistral 7B adapter with LoRA. The Worker routes supported commands to a calculator and streams answers to open questions from Workers AI.</p>
+        <div class="actions"><a href="apps/statlab-ai/">Try StatLab AI ↗</a><a href="apps/#statlab">Model details →</a><a href="lab.html#tokens">Explore token sampling →</a></div></div></section>
+      <section class="entry" id="paod"><div class="side">R development<span>Air quality</span></div><div><h2>PAOD for air pollution monitoring</h2><p>I built a browser interface for screening station readings. A flagged observation is a reason to investigate. The original measurement stays available for review.</p><div class="actions"><a href="apps/paod/">Open PAOD ↗</a><a href="apps/#paod">R source →</a></div></div></section>
+      <section class="entry" id="competitive"><div class="side">Algorithms<span>Codeforces</span></div><div><h2>Competitive programming</h2><p>I compete on Codeforces as <strong>nurm22r</strong>. I use contest problems to practice turning a mathematical idea into an algorithm that fits a time and memory budget.</p><div class="actions"><a href="https://codeforces.com/profile/nurm22r">Codeforces profile ↗</a><a href="https://codeforces.com/submissions/nurm22r">Submissions ↗</a></div></div></section>
       <section class="entry" id="beast">
         <div class="side">B.S. project<span>2026</span></div>
         <div>
@@ -87,7 +97,7 @@
           </p>
           <div class="actions">
             <a href="teaching/seminar-conference-talks/r-fest.pdf">Summary &amp; selected slides · PDF <i data-icon="upRight"></i></a
-            ><a href="notes.html#percentages">Reading percentages <i data-icon="arrow"></i></a>
+            ><a href="notes.html#relative-vs-absolute-measurement">Absolute and relative change <i data-icon="arrow"></i></a>
           </div>
         </div>
       </section>
@@ -107,7 +117,7 @@
           </p>
           <div class="actions">
             <a href="teaching/statistical-concepts/slides/course-101.pdf">Summary &amp; selected slides · PDF <i data-icon="upRight"></i></a
-            ><a href="notes.html#icc">Understanding ICC <i data-icon="arrow"></i></a>
+            ><a href="notes.html#intraclass">Understanding ICC <i data-icon="arrow"></i></a>
           </div>
         </div>
       </section>

@@ -7,18 +7,20 @@
   <meta name="author" content="Nur Mohammad" />
   <meta name="description" content="A story-led probability and decision theory lesson. Use a binomial model and interactive plots to find how many teachers a coaching centre should call." />
   <link rel="icon" type="image/svg+xml" href="../../assets/images/mark.svg" />
-  <link rel="canonical" href="https://nmohammad27.github.io/notes/articles/coaching-centre-staffing.html" />
+  <link rel="canonical" href="https://nmohammad27.github.io/notes/problem/coaching-centre-staffing.html" />
   <meta property="og:title" content="How Many Teachers Should a Coaching Centre Call?" />
   <meta property="og:description" content="An interactive probability model for staffing decisions under uncertain attendance." />
   <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
   <script>
     try {
-      if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
     } catch {}
   </script>
-  <link rel="stylesheet" href="../../assets/css/style.css" />
-  <script src="../../data/content.js" defer></script>
-  <script src="../../assets/js/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" />
+  <script src="../../data/content.js?v=nm27a" defer></script>
+  <script src="../../assets/js/site.js?v=nm27a" defer></script>
   <style>
     .staff-hero { padding: 25px 0 30px; border-bottom: 1px solid var(--line); }
     .staff-hero h1 { max-width: 940px; font-size: clamp(40px, 5vw, 62px); }
@@ -112,10 +114,15 @@
     <div class="inner bar">
       <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
       <nav id="nav" aria-label="Main navigation">
-        <a href="../../index.html">About</a><a href="../../research.html">Research</a>
-        <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
-        <a href="../../teaching.html">Teaching</a><a href="../../notes.html" aria-current="page">Notes</a>
-      </nav>
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/">Software</a>
+          <a href="../../teaching.html">Teaching</a>
+          <a href="../../notes.html" aria-current="page">Notes</a>
+          <a href="../../lab.html">Lab</a>
+        </nav>
       <div class="tools">
         <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
         <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
@@ -461,6 +468,7 @@
       <small>In the original example, that balance is achieved by calling six teachers.</small>
     </div>
 
+    <p class="end-link"><a class="text-link" href="coaching-centre-heterogeneous-model.html">Next experiment · What if attendance differs by teacher? →</a></p>
     <p class="end-link"><a class="text-link" href="../../notes.html">← Back to all statistics notes</a></p>
   </main>
 

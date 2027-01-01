@@ -20,6 +20,13 @@ const profile = {
 // for the official notice. An optional reportUrl adds a separate event report.
 const news = [
   {
+    date: "2027-01-01",
+    text: "I added IS-3 Beta, a Mistral 7B model adapted with LoRA, to",
+    link: "StatLab AI",
+    url: "apps/statlab-ai/",
+    after: ".",
+  },
+  {
     date: "2026-12-11",
     text: "I presented a poster on changes in Dhaka’s air pollution at",
     link: "ICPS 2026",
@@ -139,6 +146,41 @@ const publications = [
 // Concept, ML Concept, Worksheet, or Programming. URLs are relative to the repository
 // root. Put each file in its matching teaching/ subfolder; see README.md for examples.
 const materials = [
+  {
+    id: "causal-adjustment", type: "Advanced Statistical Concept",
+    context: "Causal inference · Standardization",
+    title: "Can a better treatment look worse?",
+    description: "Change the share of severe cases among treated patients. Compare the crude difference in recovery with the difference after standardizing both groups to the same population.",
+    url: "lab.html#adjust", action: "Run experiment",
+  },
+  {
+    id: "ridge-regression", type: "ML Concept",
+    context: "Machine learning · Regularization",
+    title: "What does a ridge penalty do?",
+    description: "Fit a curve to 24 noisy observations. Vary the penalty and resample the noise to see why the fit with the lowest training error can miss the underlying signal.",
+    url: "lab.html#ridge", action: "Fit a curve",
+  },
+  {
+    id: "token-temperature", type: "ML Concept",
+    context: "Language models · Softmax",
+    title: "How does temperature change the next word?",
+    description: "Start with five fixed token scores. Adjust the temperature to reshape the probability distribution, then sample the end of a sentence.",
+    url: "lab.html#tokens", action: "Sample a token",
+  },
+  {
+    id: "walking-worksheet", type: "Worksheet",
+    context: "Descriptive statistics · Robustness",
+    title: "Seven walks to class",
+    description: "Predict how the mean and median respond to a single changed observation. Work through four samples and check your reasoning with the answer key.",
+    url: "teaching/worksheets/mean-median.pdf", action: "Open PDF",
+  },
+  {
+    id: "walking-r", type: "Programming",
+    context: "Base R · Descriptive statistics",
+    title: "Walking times in R",
+    description: "Reproduce the worksheet calculations, then graph how the mean and median change as the longest walk increases from 30 to 300 minutes.",
+    url: "teaching/programming/walking-times.R", action: "Download R script", download: true,
+  },
   {
     id: "mouse-in-a-maze",
     type: "Statistical Concept",
@@ -320,6 +362,18 @@ const materials = [
 // Keep these IDs stable: existing Notes bookmarks use them as URL fragments.
 const notes = [
   {
+    id: "intraclass",
+    topic: "Sampling and estimation",
+    title: "How similar are two students in the same class?",
+    paragraphs: [
+      "Suppose we draw two students from one randomly chosen class. Shared teachers and learning conditions may make their scores more alike than scores from different classes. The intraclass correlation coefficient (ICC) quantifies that resemblance.",
+      "Write a score as Yᵢⱼ = μ + Uⱼ + εᵢⱼ. Here μ is the population mean, Uⱼ is a random shift shared by class j and εᵢⱼ is the individual deviation of student i in that class. Assume independent, mean-zero class shifts and independent, mean-zero individual deviations, with the two sets also independent of each other.",
+      "If the class variance is τ² and the individual variance is σ², each score has variance τ² + σ². Two different students in one class share only Uⱼ, so their covariance equals τ². Their correlation is ICC = τ² / (τ² + σ²).",
+      "For τ² = 16 and σ² = 64, the ICC is 0.20. Under this model, 20% of the variance lies between classes. With 10 students per class, the variance of the overall mean is 1 + 9 × 0.20 = 2.8 times the variance for the same number of independent students. Sampling more classes can improve precision."
+    ],
+    related: ["View the course slides on ICC", "teaching/statistical-concepts/slides/course-101.pdf"],
+  },
+  {
     id: "coaching-centre-staffing",
     topic: "Problems",
     title: "How Many Teachers Should a Coaching Centre Call?",
@@ -350,7 +404,7 @@ const notes = [
     topic: "Statistical inference",
     title: "What does a p-value actually tell us?",
     paragraphs: [
-      "Imagine a fair coin. If you toss it 20 times and observe 15 heads, you may wonder whether that result is unusual. The p-value asks: if the coin really were fair, how often would we obtain a result at least this extreme? For a one-sided test, we count results in the direction specified by the alternative; for a two-sided test, unusually high or unusually low results can both count.",
+      "You observe 15 heads in 20 independent tosses. Under the fair-coin hypothesis the head count X follows a binomial distribution with n = 20 and p = 0.5. If you specified an excess of heads in advance, the one-sided p-value is P(X ≥ 15) ≈ 0.0207. For a two-sided test based on distance from 10, include X ≤ 5 as well. By symmetry the p-value doubles to about 0.0414.",
       "More generally, a p-value is the probability—assuming the null hypothesis and the statistical model are correct—of observing a test statistic as extreme as, or more extreme than, the one calculated from our sample. It measures how surprising the data would be under the null model; it does not measure the probability that the null hypothesis is true.",
       "A p-value of 0.03 does not mean there is a 3% probability that the null hypothesis is true, or a 97% probability that the research hypothesis is true. It also does not tell us how large or important an effect is. It says that data this extreme would be relatively unusual under the stated null model and test procedure.",
       "A small p-value can be evidence against the null hypothesis, but it is not proof. Check the study design, model assumptions, sample size and whether many hypotheses were tested. Interpret the p-value alongside the estimated effect and its confidence interval. Statistical significance and practical importance are different questions."
@@ -361,7 +415,7 @@ const notes = [
     topic: "Statistical inference",
     title: "What does a 95% confidence interval really mean?",
     paragraphs: [
-      "Suppose a random sample of students gives an average study time of 4.2 hours per day, with a 95% confidence interval from 3.8 to 4.6 hours. The interval gives us a range of estimates that are reasonably compatible with the sample and the method used. It also reminds us that a sample average is not known with perfect precision.",
+      "Suppose a random sample of students gives an average study time of 4.2 hours per day, with a 95% confidence interval from 3.8 to 4.6 hours. The interval gives us a range of estimates that are reasonably compatible with the sample and the method used. The observed sample mean is known. The uncertainty concerns the population mean we are trying to estimate.",
       "The formal frequentist meaning is about the method, not the one interval after it has been calculated. Imagine repeating the same sampling process many times and building a 95% confidence interval each time. If the assumptions are satisfied, about 95% of those intervals would contain the fixed population mean. The population mean does not change from sample to sample; the interval does.",
       "A wider interval usually means less precision, while a narrower interval means more precision. The width depends on sample size, variability, the chosen confidence level and the sampling design. Larger samples often produce narrower intervals, provided the data collection process remains appropriate.",
       "A confidence interval does not automatically fix biased sampling or poor measurement. A very narrow interval from an unrepresentative sample can still give a misleading answer. Always ask how the sample was collected and what population the interval is intended to describe."
@@ -374,7 +428,7 @@ const notes = [
     paragraphs: [
       "Imagine recording the exam marks of 100 students. The standard deviation describes how spread out the individual students' marks are around their sample mean. It answers: how different are the observations from one another?",
       "The standard error describes something different: how much an estimate, such as the sample mean, would vary from sample to sample if we repeatedly collected new random samples in the same way. It answers: how precisely have we estimated the population mean?",
-      "For a simple random sample of independent observations, the standard error of the sample mean is SE(mean) = s / √n, where s is the sample standard deviation and n is the sample size. If the sample size becomes four times larger, the standard error is roughly cut in half, even if the spread of individual marks stays about the same.",
+      "For n independent observations from the same population with finite standard deviation σ, the sample mean has standard error σ / √n. Variances add under independence, and dividing the sum by n divides its variance by n². When σ is unknown, we estimate this standard error with s / √n, where s is the sample standard deviation. If the sample size becomes four times larger, the standard error is roughly cut in half, even if the spread of individual marks stays about the same.",
       "Use standard deviation to describe variation among observations. Use standard error to describe the sampling precision of an estimate. The simple formula assumes independent observations; clustered samples, complex surveys and other designs require an appropriate standard-error calculation."
     ],
   },
@@ -384,7 +438,7 @@ const notes = [
     title: "Why does correlation not prove causation?",
     paragraphs: [
       "Imagine that ice-cream sales and the number of swimming-related accidents both increase during the summer. The two variables are positively associated: when one is high, the other also tends to be high. But it would be unreasonable to conclude that buying ice cream causes swimming accidents.",
-      "A third variable—hot weather—can help explain the pattern. Hot weather encourages people to buy ice cream and also encourages more people to swim. This third variable is called a confounder when it is related to both the exposure and the outcome and distorts their apparent relationship.",
+      "A third variable—hot weather—can help explain the pattern. Hot weather encourages people to buy ice cream and also encourages more people to swim. In this explanation, weather is a common cause. It creates a path from sales back through weather to accidents. To choose adjustment variables we need to understand the causal relationships. Adjusting for a shared consequence of two variables can introduce bias.",
       "There are other possibilities too. The direction may run the other way (reverse causation), or the association may be coincidental. A correlation coefficient summarises the strength and direction of an association; by itself, it does not tell us which explanation is correct.",
       "To investigate causation, we need a design and assumptions that support a causal interpretation. Random assignment can help balance confounders in an experiment. In observational studies, researchers need a clear causal question, relevant subject-matter knowledge and suitable methods to address confounding. Simply adding more variables to a model does not automatically prove causation."
     ],
@@ -407,7 +461,7 @@ const notes = [
     title: "Simpson's Paradox: When the overall story reverses",
     paragraphs: [
       "A conclusion based on one piece of information may change when we examine the groups hidden inside an overall result. The two photographs in this lesson offer an everyday analogy: the same arrangement appears to have two pillars from one viewpoint and three from another.",
-      "The photographs are not themselves Simpson's Paradox. The formal paradox occurs when a comparison seen within separate subgroups changes direction or disappears after those groups are combined. This can happen because the subgroups contribute different numbers of observations to the overall totals.",
+      "The photographs are not themselves Simpson's Paradox. The formal paradox occurs when a comparison seen within separate subgroups changes direction or disappears after those groups are combined. Each overall rate is a weighted average. A reversal can occur when subgroup proportions differ across the groups being compared and the underlying rates differ across subgroups. For example, one treatment may be given much more often to severe cases.",
       "Before making a confident claim, examine the subgroup results, their denominators and the way the groups are weighted. Ask yourself: what might be hidden behind the overall number?"
     ],
     related: ["Explore the full interactive lesson", "notes/articles/simpsons-paradox.html"],
@@ -428,7 +482,7 @@ const notes = [
   
       "To make a fairer comparison, we should consider deaths relative to population size, such as the number of deaths per 100,000 people. However, even crude mortality rates may not be sufficient when populations have different age structures. In that situation, age-standardized mortality rates help us compare countries as if they had the same reference age distribution. This allows us to separate differences related to population age composition from differences in mortality across age groups. Other factors, such as income, healthcare access and disease patterns, may still matter.",
   
-      "This idea also explains why statisticians sometimes prefer the Coefficient of Variation (CV) over Standard Deviation (SD) when comparing variability across datasets with different means or measurement scales. Standard Deviation measures absolute dispersion in the original units, whereas the Coefficient of Variation measures dispersion relative to the mean. For example, Dataset A has a mean of 50 and an SD of 5, giving a CV of 10%. Dataset B has a mean of 200 and an SD of 10, giving a CV of 5%. Although Dataset B has a larger SD, Dataset A has greater variability relative to its mean.",
+      "This idea also explains why statisticians sometimes prefer the Coefficient of Variation (CV) over Standard Deviation (SD) when comparing variability across datasets with different means or measurement scales. Standard Deviation measures absolute dispersion in the original units, whereas the Coefficient of Variation measures dispersion relative to the mean. For example, Dataset A has a mean of 50 and an SD of 5, giving a CV of 10%. Dataset B has a mean of 200 and an SD of 10, giving a CV of 5%. Although Dataset B has a larger SD, Dataset A has greater variability relative to its mean. Use the CV on a ratio scale with a meaningful zero and a positive mean well away from zero. A near-zero mean makes the ratio unstable, and changing the origin of a scale can change the comparison.",
   
       "The key lesson is that absolute and relative measurements answer different questions. Absolute measurement tells us how much something changes or varies in its original units. Relative measurement tells us how large that change or variation is compared with a reference value or denominator. Relative measurement is not always superior: the appropriate choice depends on the research question, the scale of measurement and the comparison being made. Before comparing two numbers, always ask: Are their starting points, denominators and underlying conditions comparable?"
     ],
@@ -445,4 +499,30 @@ const notes = [
       "notes/articles/bias-and-confidence-intervals.html"
     ],
   },
+];
+
+// Add a record for each public model or package. Use site-root-relative paths
+// or full HTTPS URLs for direct Hugging Face, CRAN, PyPI and source links.
+const releases = [
+  {
+    id: "statlab", kind: "Language model", version: "IS-3 Beta",
+    title: "StatLab AI",
+    text: "Ask a statistical question or try /mean 8 12 16. I adapted Mistral 7B Instruct v0.2 with LoRA for IS-3 Beta. Supported commands run in the calculator. Open questions go to Cloudflare Workers AI. Check generated code and derivations before using them.",
+    stack: ["LoRA", "Mistral 7B", "Workers AI"],
+    links: [["Open StatLab AI", "apps/statlab-ai/"], ["Worker source", "https://github.com/nmohammad27/nmohammad27.github.io/tree/main/statlab-ai-engine/worker"]]
+  },
+  {
+    id: "paod", kind: "R package", version: "0.2.0.9000 · Development",
+    title: "PAOD",
+    text: "Screen hourly air quality observations for unusual readings using the method of Wu et al. (2018). Upload station files or a single table and add station coordinates to inspect coverage and flags. The analysis runs locally in your browser with webR.",
+    stack: ["R", "webR", "Air quality"],
+    links: [["Launch PAOD", "apps/paod/"], ["Browse R source", "https://github.com/nmohammad27/nmohammad27.github.io/tree/main/apps/paod/r"]]
+  },
+  {
+    id: "experiments", kind: "Teaching software", version: "Interactive",
+    title: "Statistical lab",
+    text: "Explore treatment selection, ridge regression and next-token probabilities. Each experiment uses a small synthetic example with adjustable parameters.",
+    stack: ["JavaScript", "SVG"],
+    links: [["Open the lab", "lab.html"], ["Source code", "https://github.com/nmohammad27/nmohammad27.github.io/blob/main/assets/js/lab.js"]]
+  }
 ];

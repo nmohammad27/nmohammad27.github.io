@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interactive lab | Nur Mohammad</title>
+    <meta name="author" content="Nur Mohammad" />
+    <meta
+      name="description"
+      content="Explore confounding, ridge regression and language model temperature with adjustable statistical experiments."
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
+    <link rel="canonical" href="https://nmohammad27.github.io/lab.html" />
+    <meta property="og:title" content="Interactive lab" />
+    <meta
+      property="og:description"
+      content="Explore confounding, ridge regression and language model temperature with adjustable statistical experiments."
+    />
+    <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
+    <script>
+      try {
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
+    <script src="assets/js/lab.js" defer></script>
+  </head>
+  <body id="top" data-page="lab" data-root="">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="index.html"
+          ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html" aria-current="page">Lab</a>
+        </nav>
+        <div class="tools">
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+
+      <div class="intro"><h1>Interactive lab</h1><p>Change one assumption at a time. All three experiments use synthetic data and run in your browser.</p></div>
+      <div class="experiments" aria-label="Experiments"><a href="#adjust">01 &nbsp; Causal inference</a><a href="#ridge">02 &nbsp; Machine learning</a><a href="#tokens">03 &nbsp; Language models</a></div>
+      <section class="experiment" id="adjust">
+        <div>
+          <small class="lab-kicker">01 / Standardization</small>
+          <h2>Can a better treatment look worse?</h2>
+          <p>Suppose recovery rates for treatment and control are 90% and 80% in mild cases, and 50% and 40% in severe cases. Treatment has a 10 percentage point advantage in each group.</p>
+          <p>Change the share of severe cases among treated patients. The control group stays at 25% severe. Standardization gives both groups the same mix of cases.</p>
+          <p class="theory">For severe fraction s, the treated rate is 0.90(1 − s) + 0.50s. With a common 50% severe mix, the difference is 70% − 60% = 10 points. A causal interpretation needs consistency, exchangeability within severity groups and positivity.</p>
+          <a class="text-link" href="notes/articles/simpsons-paradox.html">Read about Simpson’s paradox →</a>
+        </div>
+        <div class="instrument">
+          <label for="severity">Severe cases in treatment <output id="severe"></output></label>
+          <input id="severity" type="range" value="75" min="5" max="95" step="1">
+          <div id="rates"></div><p class="measurement" id="effect" aria-live="polite"></p>
+          <button class="plain" id="balance">Match the control group</button>
+        </div>
+      </section>
+      <section class="experiment" id="ridge">
+        <div>
+          <small class="lab-kicker">02 / Ridge regression</small>
+          <h2>How closely should a curve follow noisy data?</h2>
+          <p>Fit a periodic curve to 24 equally spaced observations. The dashed curve is the known signal. The solid curve fits a constant and ten sine and cosine pairs. Move the slider to shrink the oscillations.</p>
+          <p class="theory">Minimize the sum of squared residuals plus λ times the sum of squared nonconstant coefficients. Here the sine and cosine columns are orthogonal with squared length 12, so each slope is its least squares value times 12/(12 + λ). The intercept stays fixed.</p>
+          <p>Signal MSE compares the fit to the noise-free curve on a dense grid. Use independent validation data to tune a model when the underlying signal is unknown.</p>
+          <a class="text-link" href="teaching/programming/optimization-in-r-slides.pdf">Optimization in R · PDF ↗</a>
+        </div>
+        <div class="instrument">
+          <label for="penalty">Ridge penalty λ <output id="lambda"></output></label>
+          <input id="penalty" type="range" min="0" max="40" value="3" step=".5">
+          <svg viewBox="0 0 450 240" role="img" aria-label="Fitted curve, true signal and noisy observations" id="fit"></svg>
+          <div class="legend">● Observed &nbsp; ━ Fitted &nbsp; ┄ Signal</div>
+          <p class="measurement" id="errors" aria-live="polite"></p>
+          <button id="noise" class="plain">Resample the noise</button>
+        </div>
+      </section>
+      <section class="experiment" id="tokens">
+        <div>
+          <small class="lab-kicker">03 / Softmax temperature</small>
+          <h2>Which token comes next?</h2>
+          <p>Complete “The estimated treatment effect is …” with one of five candidate tokens. The raw scores, or logits, are illustrative. They do not come from a live model.</p>
+          <p class="theory">For a score zᵢ and temperature T, the probability is exp(zᵢ/T) divided by the sum of exp(zⱼ/T) over all candidates. A lower T concentrates probability on the highest score. A higher T gives the other tokens more chances.</p>
+          <p>Temperature changes the sampling distribution. It cannot establish whether a claim about the treatment is true.</p>
+          <a class="text-link" href="apps/#statlab">How I built StatLab AI →</a>
+        </div>
+        <div class="instrument">
+          <label for="temperature">Temperature <output id="temp"></output></label>
+          <input id="temperature" type="range" min=".1" max="2" step=".05" value=".8">
+          <div id="prob"></div>
+          <p class="measurement" id="completion" aria-live="polite">Sample a token from these probabilities.</p>
+          <button class="plain" id="sample">Sample next token</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>

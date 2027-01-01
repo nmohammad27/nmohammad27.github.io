@@ -5,6 +5,12 @@ const $$ = (selector, base = document) => Array.from(base.querySelectorAll(selec
 const page = document.body.dataset.page;
 const siteRoot = document.body.dataset.root || "";
 const shapes = {
+  spark: '<path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 4ZM19 2v6m-3-3h6"/>',
+  play: '<path d="M6 4l13 8-13 8z"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+  shuffle: '<path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3"/>',
+  palette: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>',
   codeforces: '<path fill="currentColor" stroke="none" d="M2 9h5v12H2zM9 3h6v18H9zM17 12h5v9h-5z"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   upRight: '<path d="M6 18 18 6M6 6h12v12"/>',
@@ -72,21 +78,42 @@ $$("[data-scholar]").forEach((el) => (el.href = profile.scholar));
 const mode = $(".mode"),
   menu = $(".menu"),
   bar = $(".bar");
-function updateMode() {
-  const dark = document.documentElement.dataset.theme === "dark";
-  mode.replaceChildren(icon(dark ? "sun" : "moon"));
-  mode.title = "Switch to " + (dark ? "light" : "dark") + " mode";
-  mode.setAttribute("aria-label", mode.title);
+const paletteMenu = make("div", "", "palette-menu");
+paletteMenu.hidden = true;
+paletteMenu.id = "palette-menu";
+mode.after(paletteMenu);
+mode.setAttribute("aria-controls", paletteMenu.id);
+mode.setAttribute("aria-expanded", "false");
+function paletteOpen(show) {
+  paletteMenu.hidden = !show;
+  mode.setAttribute("aria-expanded", String(show));
 }
-mode.onclick = () => {
-  const v = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = v;
-  try {
-    localStorage.setItem("nm-theme", v);
-  } catch {}
-  updateMode();
-};
-updateMode();
+function applyPalette(name) {
+  const root = document.documentElement;
+  root.dataset.theme = name === "light" ? "light" : "dark";
+  root.dataset.palette = name;
+  mode.replaceChildren(icon(name === "light" ? "sun" : name === "dusk" ? "palette" : "moon"));
+  mode.title = "Choose color theme";
+  mode.setAttribute("aria-label", mode.title);
+  for (const btn of paletteMenu.children) btn.setAttribute("aria-pressed",btn.dataset.choice === name);
+}
+for (const [id, label] of [["dark","Midnight"],["light","Paper"],["dusk","Dusk"]]) {
+  const btn = make("button",label);
+  btn.dataset.choice = id;
+  btn.onclick = () => {
+    applyPalette(id);
+    try { localStorage.setItem("nm-theme", id); } catch {}
+    paletteOpen(false);
+    mode.focus();
+  };
+  paletteMenu.append(btn);
+}
+applyPalette(document.documentElement.dataset.palette || document.documentElement.dataset.theme || "dark");
+mode.onclick = () => { menuState(false); paletteOpen(paletteMenu.hidden); };
+document.addEventListener("click", e => { if (!mode.contains(e.target) && !paletteMenu.contains(e.target)) paletteOpen(false); });
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && !paletteMenu.hidden) { paletteOpen(false); mode.focus(); }
+});
 function menuState(open) {
   bar.classList.toggle("menu-open", open);
   menu.setAttribute("aria-expanded", String(open));
@@ -122,16 +149,14 @@ function eventDocuments(item, deck, showSlides) {
 // Profile and news
 if ($("#profiles")) {
   for (const [key, label] of Object.entries({
-    email: "Email",
-    scholar: "Google Scholar",
-    orcid: "ORCID",
-    github: "GitHub",
-    codeforces: "Codeforces",
-    linkedin: "LinkedIn",
+    github: "GitHub", codeforces: "Codeforces", scholar: "Google Scholar",
+    linkedin: "LinkedIn", orcid: "ORCID", email: "Email",
   })) {
     if (!profile[key]) continue;
     const a = link(label, key === "email" ? "mailto:" + profile.email : profile[key]);
-    a.prepend(icon(key));
+    a.setAttribute("aria-label",label);
+    a.title=label;
+    a.replaceChildren(icon(key));
     $("#profiles").append(a);
   }
   const fmt = new Intl.DateTimeFormat("en-GB", {
@@ -168,8 +193,7 @@ if ($("#profiles")) {
     toggle.setAttribute("aria-expanded", String(open));
   }
   toggle.onclick = () => newsState(toggle.getAttribute("aria-expanded") !== "true");
-  // Show every event and its documents on arrival. Visitors can still collapse to four.
-  newsState(true);
+  newsState(false);
 }
 
 // Accessible citation panels, downloadable references and copy fallback.
@@ -363,9 +387,8 @@ listing("#articles", notes, note, "topic", [
   "Statistical reasoning",
   "Descriptive statistics",
   "Problems",
-  "Statistical Myth",
 ]);
-listing("#resources", materials, resource, "type", [
+if (page === "teaching") listing("#resources", materials, resource, "type", [
   "Seminar & Conference Talks",
   "Statistical Concept",
   "Advanced Statistical Concept",
@@ -510,3 +533,22 @@ function visitHash() {
 }
 window.addEventListener("hashchange", visitHash);
 if (location.hash) document.fonts.ready.then(visitHash);
+
+if ($("#releases")) {
+  for (const r of releases) {
+    const row = make("article", "", "entry release");
+    row.id = r.id;
+    const meta = make("div", r.kind, "side");
+    meta.append(make("span",r.version));
+    const main = make("div"), tags = make("div","","tech"), actions = make("div","","actions");
+    for (const name of r.stack) tags.append(make("span",name));
+    for (const [label,url] of r.links) {
+      const external = url.startsWith("https://");
+      actions.append(link(label,external ? url : siteRoot + url,external ? "upRight" : "arrow"));
+    }
+    main.append(make("h2",r.title),make("p",r.text),tags,actions);
+    row.append(meta,main);
+    $("#releases").append(row);
+  }
+  visitHash();
+}
