@@ -205,6 +205,7 @@ function buildCorsHeaders(origin, allowedOrigins) {
   const headers = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Expose-Headers": "X-StatLab-Route",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
     "X-Content-Type-Options": "nosniff",
@@ -322,7 +323,7 @@ function makeResponsesEvent(type, fields = {}) {
  * Convert Workers AI's SSE stream into the Responses-style events
  * consumed by apps/statlab-ai/app.js.
  */
-function adaptWorkersAIStream(source) {
+function adaptWorkersAIStream(source, requireDone=false) {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
 
@@ -349,6 +350,11 @@ function adaptWorkersAIStream(source) {
         processBlock(buffer, controller);
       }
 
+      if(requireDone&&!modelFinished&&!failed){
+        controller.enqueue(encoder.encode(makeResponsesEvent("response.failed",{
+          error:{message:"The IS-3 stream ended early. Please try again."}
+        })));
+      }
       controller.enqueue(encoder.encode("data: [DONE]\n\n"));
     }
   });
@@ -413,7 +419,199 @@ function adaptWorkersAIStream(source) {
   return source.pipeThrough(transform);
 }
 
-const MODELS = { standard: MODEL_ID, reasoning: "@cf/openai/gpt-oss-120b" };
+
+const IS3_RULES="You are IS-3, a statistical assistant for StatLab AI by Nur Mohammad. You use a Mistral model adapted for statistics. Answer in the user's language. Start with a direct answer. Give assumptions, units and uncertainty when relevant. Distinguish prediction from causation. Protect the final test set. Ask for missing data. Never invent results, references or software output.";
+// Deterministic tools from the IS-3 R3 release.
+function quickStat(q) {
+  q=q.trim().replace(/[০-৯]/g,x=>String(x.charCodeAt(0)-2534)).replace(/−/g,"-");
+  if(q.length>12000)return null;
+  const head="**IS-3 calculator**\n\n",f=x=>Number.isFinite(x)?String(+x.toPrecision(9)):"undefined";
+  const valid=s=>/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(s)&&Math.abs(+s)<=1e12&&(Math.abs(+s)>=1e-12||/^[-+]?0+(?:\.0*)?(?:e[-+]?\d+)?$/i.test(s));
+  const mean=xs=>{
+    let s=0,c=0;
+    for(const x of xs){const r=s+x;c+=Math.abs(s)>=Math.abs(x)?(s-r)+x:(x-r)+s;s=r}
+    return (s+c)/xs.length
+  };
+  const med=xs=>{const t=xs.slice().sort((a,b)=>a-b);return (t[(t.length-1)>>1]+t[t.length>>1])/2};
+  const [cmd,...parts]=q.split(/\s+/);
+  if(cmd==="/help")return coreStat(q)+"\n\nAdditional commands\n\n/mean values…\n\n/median values…\n\n/variance values… (sample)\n\n/sd values… (sample)\n\n/se sample_SD n\n\n/weight value1 weight1 value2 weight2 …\n\n/split n first_train horizon gap step\n\n/backtest season first_train series…";
+  if(cmd==="/split"){
+    const [n,k,h,g,s]=parts.map(Number);
+    if(parts.length!==5||!parts.every(v=>/^\d{1,8}$/.test(v))||k<1||h<1||s<1||k+g+h>n)return "Check the inputs. Use /split n initial_train horizon gap step. Try /split 36 18 3 0 3.";
+    const cnt=1+Math.floor((n-k-g-h)/s);
+    const sample=Array.from({length:Math.min(cnt,12)},(_,i)=>i);
+    if(cnt>12)sample.push(cnt-1);
+    return head+"**Expanding-window validation** · "+cnt+" folds, 1-based inclusive row numbers. Sort oldest to newest.\n\n| Fold | Train | Validate |\n|---:|:---|:---|\n"+sample.map(i=>{
+      const end=k+i*s;
+      return "| "+(i+1)+" | 1–"+end+" | "+(end+g+1)+"–"+(end+g+h)+" |";
+    }).join("\n")+(cnt>12?"\n\nOnly the first twelve and the final fold are shown.":"")+(s<h?"\n\nValidation windows overlap. Errors across these folds are dependent.":"")+"\n\nRefit preprocessing within each training window. Choose a gap that covers unavailable labels. Preserve a later untouched period for the final evaluation.";
+  }
+  if(cmd==="/backtest"){
+    const [season,first,...x]=parts.map(Number);
+    if(!parts.every(valid)||x.length>1800||!Number.isInteger(season)||!Number.isInteger(first)||season<1||first<season||first>=x.length)
+       return "Check the inputs. Use /backtest season initial_train values… in time order. The training length must cover a season and leave future observations.";
+    const scores=lag=>{
+       const e=x.slice(first).map((y,j)=>y-x[first+j-lag]);
+       return "MAE = "+f(mean(e.map(Math.abs)))+", RMSE = "+f(Math.sqrt(mean(e.map(t=>t*t))));
+    };
+    return head+"**Rolling one-step forecasts** · "+(x.length-first)+" held-out observations, each forecast uses past data only.\n\nLast value · "+scores(1)+"\n\nSeasonal naive (lag "+season+") · "+scores(season)+"\n\nAssumes equally spaced observations available immediately. Compare on the same forecast dates. Reserve a separate final period if choosing a method here.";
+  }
+  if(["/weight","/se","/mean","/median","/variance","/sd"].includes(cmd)){
+    if(!parts.length||!parts.every(valid)||parts.length>2000)return "Check the inputs. See /help.";
+    const v=parts.map(Number),n=v.length,m=mean(v);
+    if(cmd==="/se")return n===2&&v[0]>=0&&Number.isInteger(v[1])&&v[1]>=2?head+"SE of the mean = "+f(v[0]/Math.sqrt(v[1]))+" for independent observations.":"Check the inputs. Use /se sample_SD n with n ≥ 2.";
+    if(cmd==="/weight"){
+      const w=v.filter((_,i)=>i%2===1);
+      if(n%2||w.some(t=>t<0)||!w.some(t=>t>0))return "Check the inputs. Supply value–weight pairs with nonnegative weights and a positive sum.";
+      return head+"Weighted mean = "+f(mean(w.map((t,i)=>t*v[i*2]))/mean(w));
+    }
+    const variance=mean(v.map(x=>(x-m)**2))*n/(n-1);
+    const [name,val]=({"/mean":["Mean",m],"/median":["Median",med(v)],"/variance":["Sample variance",variance],"/sd":["Sample SD",Math.sqrt(variance)]})[cmd];
+    return head+name+" = **"+f(val)+"** (n = "+n+").";
+  }
+  if(cmd.startsWith("/"))return coreStat(q);
+  const normalized=q.toLowerCase().replace(/\s+/g," ").replace(/\b(a number|the number|the answer|the result)\s*(?:only|alone)\s*[,.:]?\s*/g,"").replace(/[?।]$/,"");
+  const numeric=normalized.match(/^(?:(?:please |what is |what's |calculate |find |compute |give |return |report |reply |only |with |the |sample |arithmetic |of |value |a |number |answer |result |just |is |[:.,] )){0,18}(mean|median|average|standard deviation|sd|variance|গড়|মধ্যক)(?: of| for| is|:)?\s*[:=]?\s*\[?([+\-\d.,\s]+(?:\s+and\s+[+\-\d.,\s]+)?)\]?\.?$/);
+  if(numeric){
+     const raw=numeric[2].trim().replace(/\.$/,"").replace(/,?\s+and\s+/," ");
+     if(/\d,\d{3}\b/.test(raw))return "Please separate values with spaces, without thousands separators. Try /summary 1200 1500.";
+     const values=raw.split(/\s*,\s*|\s+/);
+     if(values.length>0&&values.length<=2000&&values.every(valid)){
+       const op={"average":"mean","গড়":"mean","মধ্যক":"median","standard deviation":"sd"}[numeric[1]]||numeric[1];
+       if((op==="sd"||op==="variance")&&!/\bsample\b/.test(normalized))return "Should I use sample or population "+numeric[1]+"? The /"+op+" command uses the sample denominator n − 1.";
+       const r=quickStat("/"+op+" "+values.join(" "));
+       return /[\u0980-\u09ff]/.test(q)?r.replace("Mean =","গড় =").replace("Median =","মধ্যক ="):r;
+     }
+  }
+  const plan=forecastPlan(q);
+  return plan===null?coreStat(q):plan;
+}
+
+function forecastPlan(q) {
+  // Only answer narrow design questions. Do not infer the label from its position.
+  const s=q.toLowerCase().replace(/\s+/g," ");
+  if(s.length>460||/incorrect|wrong|worst|invalid|least|except|avoid|\bnot\b|never|bad|cannot|write|code|python|proof|causal|counterexample|explain why|calculate|randomized trial/.test(s))return null;
+  const match=s.match(/^(.*?)\ba[.):]\s+(.+?)\s+b[.):]\s+(.+)$/);
+  const stem=match?match[1]:s;
+  if(!/\b(forecast\w*|time[- ]series|future (days?|weeks?|months?|years?|observations)|predict\w* next)\b/.test(stem)||
+     !/(validation|validat\w*|evaluat\w*|splitt?\w*|holdout|hold.out|test set|backtest\w*)/.test(stem))return null;
+  const explain="Train on earlier observations and validate on later periods. Move the cutoff forward and repeat at the intended forecast horizon. Fit preprocessing only to the training window and respect reporting delays.";
+  if(match){
+    if(/\b[c-z][.):]\s+/.test(match[3])||/\b(?:both|neither|no|reverse|leak|without)\b/.test(match[2]+" "+match[3]))return null;
+    const kind=x=>{
+       const a=/\b(random\w*|shuffl\w*)\b/.test(x);
+       const b=/\b(chronological\w*|rolling[- ]origin|walk[- ]forward|forward chaining|expanding window|time.ordered)\b|(?:train|fit|learn)[^.]{0,30}(?:earlier|past|oldest|older|prior)[^.]{0,50}(?:later|future|newer|newest|next)/.test(x);
+       return a===b?0:a?-1:1;
+    };
+    const first=kind(match[2]),second=kind(match[3]);
+    if(first*second!==-1)return null;
+    const label=first===1?"A":"B";
+    if(/only (?:the )?letter|letter only/.test(stem))return label;
+    return "**IS-3 · validation guide**\n\n"+label+". "+explain;
+  }
+  if(/\b(or|when|group|multiple|site|new patients|cross.sectional|spatial|which metric|classification)\b/.test(s)||!/(how (?:do|to|can|should)|what (?:split|validation)|which (?:split|validation)|should i (?:use |randomly )?shuffl)/.test(s))return null;
+  return "**IS-3 · validation guide**\n\n"+explain+" Compare with a seasonal baseline on identical dates. Use /split for a fold schedule or /backtest for a one-step comparison.";
+}
+
+
+// IS-3. Deliberately small closed grammar. Never execute visitor-supplied expressions.
+function coreStat(text) {
+  text=text.trim().replace(/[০-৯]/g,x=>String(x.charCodeAt(0)-2534)).replace(/−/g,"-");
+  const natural=/^(?:(?:please |what is |what's |calculate |find |compute |give |return |report |reply |only |with |the |sample |arithmetic )*)(mean|median|average|গড়|মধ্যক)(?: of| is| for|:)?\s+([+\-\d.,\s]+)[?.।]?$/i.exec(text);
+  const f=x=>Number.isFinite(x)?String(+x.toPrecision(9)):"undefined";
+  const head="**IS-3 calculator**\n\n";
+  const num=s=>/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(s)&&Math.abs(+s)<=1e12&&(Math.abs(+s)>=1e-12||/^[-+]?0+(?:\.0*)?(?:e[-+]?\d+)?$/i.test(s));
+  function mean(xs){
+    let s=0,c=0;
+    for(const x of xs){const a=s+x;c+=Math.abs(s)>=Math.abs(x)?(s-a)+x:(x-a)+s;s=a}
+    return (s+c)/xs.length;
+  }
+  const median=v=>{const s=v.slice().sort((a,b)=>a-b);return (s[(s.length-1)>>1]+s[s.length>>1])/2};
+  if(natural){
+    const raw=natural[2].trim().replace(/\.$/,"");
+    if(/\d,\d{3}\b/.test(raw))return "Please separate values with spaces, without thousands separators. Try /summary 1200 1500.";
+    const a=raw.split(/\s*,\s*|\s+/);
+    if(a.length>0&&a.length<=2000&&a.every(num)){
+      const mid=/^(median|মধ্যক)$/i.test(natural[1]),v=a.map(Number);
+      return head+(/[\u0980-\u09ff]/.test(text)?(mid?"মধ্যক":"গড়"):(mid?"Median":"Mean"))+" = **"+f(mid?median(v):mean(v))+"** (n = "+a.length+").";
+    }
+  }
+  const [cmd,...parts]=text.split(/\s+/);
+  const usage={"/ci":"estimate SE","/wilson":"successes total","/summary":"x1 x2 ...",
+    "/metrics":"TP FP FN","/ols":"x1 y1 x2 y2 x3 y3 ...","/rmse":"actual1 predicted1 actual2 predicted2 ...",
+    "/brier":"binary1 probability1 binary2 probability2 ...","/did":"treated_before treated_after control_before control_after"};
+  if(cmd==="/help")return "IS-3 • Statistics calculator\n\n"+Object.entries(usage).map(([k,v])=>k+" "+v).join("\n\n")+"\n\nUse numbers separated by spaces. Example: /ci 1.8 1.1";
+  if(!Object.prototype.hasOwnProperty.call(usage,cmd))return null;
+  const err="Check the inputs. Use "+cmd+" "+usage[cmd]+". "+({
+    "/ci":"SE must be positive.","/wilson":"Use whole counts, 0 ≤ successes ≤ total and total > 0.",
+    "/metrics":"Use nonnegative whole counts.","/brier":"Outcomes must be binary and probabilities in [0, 1].",
+    "/ols":"Use at least three pairs and distinct x values."
+  }[cmd]||"");
+  if(!parts.length || parts.length>2000 || !parts.every(num))return err;
+  const vals=parts.map(Number),[a,b,c,d]=vals,N=vals.length;
+  const sq=x=>x*x,counts=vals.every(x=>x>=0&&Number.isSafeInteger(x));
+  if(cmd==="/ci"){
+    if(N!==2||b<=0)return err;
+    return head+"95% normal interval = estimate ± 1.96 × SE = **["+f(a-1.96*b)+", "+f(a+1.96*b)+"]**. Use an appropriate t critical value when required.";
+  }
+  if(cmd==="/summary"){
+    const m=mean(vals);
+    return head+"n = "+N+", mean = "+f(m)+", median = "+f(median(vals))+", sample SD = "+f(Math.sqrt(mean(vals.map(x=>sq(x-m)))*N/(N-1)))+".";
+  }
+  if(cmd==="/metrics"){
+    if(N!==3||!counts)return err;
+    return head+"Precision = "+f(a/(a+b))+", recall = "+f(a/(a+c))+", F1 = "+f(2*a/(2*a+b+c))+". A zero denominator gives an undefined value.";
+  }
+  if(cmd==="/wilson"){
+    if(N!==2||!counts||a>b||!b)return err;
+    const z=1.95996398454,p=a/b,k=1+sq(z)/b,m=(p+sq(z)/(2*b))/k,h=z*Math.sqrt(p*(1-p)/b+sq(z)/(4*b*b))/k;
+    return head+"Proportion = "+f(p)+", 95% Wilson interval = ["+f(a===0?0:Math.max(0,m-h))+", "+f(a===b?1:Math.min(1,m+h))+"]. Assumes independent Bernoulli trials with a common probability.";
+  }
+  if(cmd==="/did")return N===4?head+"Difference in differences = (treated change) − (control change) = "+f((b-a)-(d-c))+". A causal interpretation needs parallel untreated trends and a defensible study design.":err;
+  if(N%2)return err;
+  const X=vals.filter((_,i)=>i%2===0),Y=vals.filter((_,i)=>i%2===1);
+  if(cmd==="/ols"){
+    if(X.length<3||X.every(x=>x===X[0]))return err;
+    const mx=mean(X),my=mean(Y),sxx=mean(X.map(x=>sq(x-mx))),sxy=mean(X.map((x,i)=>(x-mx)*(Y[i]-my))),beta=sxy/sxx;
+    return head+"OLS with intercept. n = "+X.length+", slope = "+f(beta)+", intercept = "+f(my-beta*mx)+". This describes a fitted association.";
+  }
+  const mse=mean(X.map((x,i)=>sq(x-Y[i])));
+  if(cmd==="/brier")return X.some(x=>x!==0&&x!==1)||Y.some(y=>y<0||y>1)?err:head+"Binary Brier score = "+f(mse)+". Lower is better.";
+  return head+"RMSE = "+f(Math.sqrt(mse))+" in outcome units.";
+}
+
+const IS3_MODEL = "@cf/mistral/mistral-7b-instruct-v0.2-lora";
+function is3Mode(env) {
+  if (env.IS3_MODE === "tools") return "tools";
+  if (env.IS3_MODE === "lora" && typeof env.AI?.run === "function" &&
+      typeof env.IS3_LORA === "string" && /^is3-cf-v[1-9][0-9]{0,5}$/.test(env.IS3_LORA)) return "lora";
+  return "off";
+}
+function is3Enabled(env) { return is3Mode(env) !== "off"; }
+
+// Match the supervised instruction format in training/train.py. Keep complete turns.
+// Literal special tokens in visitor text cannot end an instruction or open a new one.
+function is3Prompt(messages) {
+  const esc=s=>s.replace(/<\/?s>|\[\/?INST\]/gi,t=>t.replace(/</g,"‹").replace(/>/g,"›").replace(/\[/g,"［").replace(/\]/g,"］"));
+  const rules=messages[0].content;
+  const last=messages.length-1;
+  let turns=[{q:esc(messages[last].content),a:""}];
+  function format(){
+    return "<s>"+turns.map(({q,a},i)=>"[INST] "+(i===0?rules+"\n\n":"")+q+" [/INST]"+(a?" "+a+"</s>":"")).join("");
+  }
+  let prompt=format();
+  if(utf8.encode(prompt).length>12500)return null;
+  for(let i=last-1;i>=2;i-=2){
+    if(messages[i].role!=="assistant"||messages[i-1].role!=="user")break;
+    turns.unshift({q:esc(messages[i-1].content),a:esc(messages[i].content)});
+    const candidate=format();
+    if(utf8.encode(candidate).length>12500)break;
+    prompt=candidate;
+  }
+  return prompt;
+}
+
+const MODELS = { is3: "IS-3", standard: MODEL_ID, reasoning: "@cf/openai/gpt-oss-120b" };
 const STYLES = {
   standard: "",
   study: "Explain step by step. Include a worked example and a way to check the answer.",
@@ -556,10 +754,12 @@ export default {
       (url.pathname === "/health" || url.pathname === "/")
     ) {
       return jsonResponse({
+        revision: is3Enabled(env) ? "IS-3 CF1" : null,
+        is3Mode: is3Mode(env),
         status: "ok",
         service: "StatLab AI API",
         provider: "Cloudflare Workers AI",
-        model: MODEL_ID, models: Object.keys(MODELS), reviews: ready(env), metrics: !!env.DB
+        model: MODEL_ID, models: is3Enabled(env) ? ["standard","reasoning","is3"] : ["standard","reasoning"], reviews: ready(env), metrics: !!env.DB
       }, 200, corsHeaders);
     }
 
@@ -573,12 +773,6 @@ export default {
         404,
         corsHeaders
       );
-    }
-
-    if (!env.AI || typeof env.AI.run !== "function") {
-      return jsonResponse({
-        error: 'The Cloudflare Workers AI binding is missing. Add [ai] binding = "AI" to wrangler.toml and deploy the Worker.'
-      }, 503, corsHeaders);
     }
 
     const contentLength = Number(
@@ -636,6 +830,7 @@ export default {
     }
 
     const model = body.model === undefined ? "standard" : body.model;
+    if(model==="is3"&&!is3Enabled(env)) return jsonResponse({error:"IS-3 is disabled. Choose a different model or refresh StatLab."},409,corsHeaders);
     const style = body.style === undefined ? "standard" : body.style;
     if (typeof model !== "string" || !Object.hasOwn(MODELS,model) || typeof style !== "string" || !Object.hasOwn(STYLES,style)) {
       return jsonResponse({error:"Unknown model or response style."},400,corsHeaders);
@@ -687,16 +882,37 @@ export default {
       }, 400, corsHeaders);
     }
 
+    if (model!=="is3" && typeof env.AI?.run !== "function") {
+      return jsonResponse({
+        error: 'The Cloudflare Workers AI binding is missing. Add [ai] binding = "AI" to wrangler.toml and deploy the Worker.'
+      }, 503, corsHeaders);
+    }
+
     const modelMessages = [
       {
         role: "system",
-        content: SYSTEM_INSTRUCTIONS + (STYLES[style] ? "\n\nResponse preference. " + STYLES[style] : "")
+        content: (model==="is3" ? IS3_RULES : SYSTEM_INSTRUCTIONS) + (STYLES[style] ? "\n\nResponse preference. " + STYLES[style] : "")
       },
       ...validMessages
     ];
 
     try {
-      const modelStream = await env.AI.run(MODELS[model], model === "reasoning" ? {
+      // A calculator result is never presented as successful model inference.
+      const tool = model==="is3" ? quickStat(validMessages.at(-1).content) : null;
+      if(model==="is3" && tool===null && is3Mode(env)!=="lora"){
+        return jsonResponse({error:"Tools only. Try /help or /mean 8 12 16. The trained chat model is offline."},422,corsHeaders);
+      }
+      const prompt = model==="is3" && tool===null ? is3Prompt(modelMessages) : null;
+      if(model==="is3" && tool===null && !prompt){
+        return jsonResponse({error:"This question is too long for IS-3. Shorten the message or attachment."},413,corsHeaders);
+      }
+      const modelStream = tool!==null
+        ? new Response("data: "+JSON.stringify({response:tool})+"\n\ndata: [DONE]\n\n").body
+        : model==="is3" ? await env.AI.run(IS3_MODEL,{
+            prompt, raw:true, lora:env.IS3_LORA, stream:true,
+            temperature:0.2, max_tokens:Math.min(1024,maxCompletionTokens)
+          })
+        : await env.AI.run(MODELS[model], model === "reasoning" ? {
         messages: modelMessages, stream: true, max_tokens: maxCompletionTokens
       } : {
         messages: modelMessages,
@@ -723,6 +939,7 @@ export default {
         if(ctx?.waitUntil) ctx.waitUntil(record); else await record;
       }
       const responseHeaders = new Headers(corsHeaders);
+      responseHeaders.set("X-StatLab-Route",model==="is3"?(tool===null?"is3-cf-lora":"is3-tools"):model);
 
       responseHeaders.set(
         "Content-Type",
@@ -740,7 +957,7 @@ export default {
       );
 
       return new Response(
-        adaptWorkersAIStream(modelStream),
+        adaptWorkersAIStream(modelStream,model==="is3"),
         {
           status: 200,
           headers: responseHeaders
@@ -748,6 +965,10 @@ export default {
       );
 
     } catch (error) {
+      if(model==="is3"){
+        const busy=Number(error?.status)===429 || /rate limit|quota|too many requests/i.test(String(error?.message));
+        return jsonResponse({error:busy?"IS-3 usage limit reached. Please try later.":"IS-3 could not respond. Check the Cloudflare adapter and try again."},busy?429:502,corsHeaders);
+      }
       const classified = classifyModelError(error);
 
       return jsonResponse({
@@ -799,7 +1020,7 @@ details small{display:block;margin:3px 0 4px 18px}pre{font:14px/1.6 system-ui;wh
 "use strict";
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
-const model=id=>id==="reasoning"?"GPT-OSS 120B":"GLM-4.7 Flash";
+const model=id=>id==="is3"?"IS-3":id==="reasoning"?"GPT-OSS 120B":"GLM-4.7 Flash";
 let key="",offset=0,session=0,lock;
 function exit(){
  session++;key="";offset=0;clearTimeout(lock);$("login").hidden=false;$("board").hidden=$("nav").hidden=true;
@@ -819,7 +1040,7 @@ async function load(){
   resetTimer();
   const days=new Map();let sum=0,week=0;
   for(const row of data.usage){
-    if(!days.has(row.day))days.set(row.day,{standard:0,reasoning:0,total:0});
+    if(!days.has(row.day))days.set(row.day,{is3:0,standard:0,reasoning:0,total:0});
     const val=days.get(row.day);val[row.model]+=row.requests;val.total+=row.requests;sum+=row.requests;
     if(Date.parse(data.today)-Date.parse(row.day)<7*86400000)week+=row.requests
   }
@@ -828,11 +1049,11 @@ async function load(){
     const tile=el("div",title);tile.className="tile";tile.append(el("b",n));$("summary").append(tile)
   }
   const table=el("table"),head=el("tr"),peak=Math.max(1,...[...days.values()].map(v=>v.total));
-  for(const name of ["Date","GLM-4.7 Flash","GPT-OSS 120B","Total"])head.append(el("th",name));
+  for(const name of ["Date","GLM-4.7 Flash","IS-3","GPT-OSS 120B","Total"])head.append(el("th",name));
   table.append(head);
   for(const [date,val] of days){
     const tr=el("tr"),total=el("td"),bar=el("progress");bar.max=peak;bar.value=val.total;total.append(bar,String(val.total));
-    tr.append(el("td",date),el("td",val.standard),el("td",val.reasoning),total);table.append(tr)
+    tr.append(el("td",date),el("td",val.standard),el("td",val.is3),el("td",val.reasoning),total);table.append(tr)
   }
   $("days").replaceChildren(days.size?table:el("p","No requests yet."));
   $("inbox").replaceChildren();if(!data.count)$("inbox").append(el("p","No reviews yet."));
