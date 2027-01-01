@@ -279,6 +279,7 @@ function openChat(c,temp=false){
  if(snapshot){thread.scrollTop=0;$("jump").hidden=nearEnd()}else scrollEnd()
 }
 function topUI(){
+ if(activeModel==="is3"&&!toolsOnly)window.IS3Guide?.preload();
  updateShortcuts();
  const empty=!chat?.messages.length;
  $("main").classList.toggle("empty",empty);$("main").classList.toggle("reading",snapshot);
@@ -289,7 +290,7 @@ function topUI(){
  $("greeting").textContent=temporary?"Temporary chat":toolsOnly&&activeModel==="is3"?"Try the IS-3 calculator":"What can I help you solve?";
  $("intro").hidden=!temporary;$("intro").textContent="This chat stays out of your history. Closing it or starting another chat clears it.";
  $("modelName").textContent=MODELS[activeModel].name+(modelOff()?" · Off":"");
- if(typeof input!=="undefined")input.placeholder=activeModel==="is3"?(toolsOnly?"Try /mean 8 12 16 or /help…":"Ask IS-3 about statistics or type /help for tools…"):"Ask StatLab AI about statistics, code, or research…";
+ if(typeof input!=="undefined")input.placeholder=activeModel==="is3"?(toolsOnly?"Try /mean 8 12 16 or /help…":"Try “When does one-step beat TMLE?” or /help…"):"Ask StatLab AI about statistics, code, or research…";
  $("styleLabel").textContent=STYLES[style];
  $("style").classList.add("active");
  $("notice").textContent=modelOff()?"Model offline. Choose another model to continue.":temporary?"Temporary chat · Not saved in history.":activeModel==="is3"?(toolsOnly?"IS-3 tools only · No language model connected.":"IS-3 · Mistral LoRA · Check important results."):"StatLab AI can make mistakes. Check important results.";
@@ -310,15 +311,21 @@ $("titleButton").onclick=()=>chat?chatMenu($("titleButton"),chat):menu($("titleB
 $("share").onclick=()=>sharing(chat);$("more").onclick=()=>chatMenu($("more"),chat);
 $("search").onclick=()=>searchChats();$("archives").onclick=()=>searchChats(true);$("library").onclick=()=>promptDialog();
 function updateShortcuts(){
- const box=$("shortcuts"), mode=toolsOnly&&activeModel==="is3"?"tools":"chat";
+ const box=$("shortcuts"), mode=activeModel==="is3"?(toolsOnly?"tools":"lessons"):"chat";
  if(box.dataset.mode===mode)return;
  box.dataset.mode=mode;
  box.replaceChildren();
  const commands=[["Summary","/summary 2 4 6"],["95% interval","/ci 1.8 1.1"],["Fit a line","/ols 1 3 2 5 3 7"],["All tools","/help"]];
+ const lessons=[
+  ["One-step vs. TMLE","In a school with very few breakfast voucher offers, can one-step beat TMLE? Let me predict first. Then compare the errors and derive when this happens."],
+  ["Score orthogonality","Tell me a story about score orthogonality. Can a small error in the weights matter? Derive the slope and give a counterexample."],
+  ["Model validation","Use the bus stop story to explain overfitting. Why can training error fall while tomorrow’s error rises? Show the calculation and give me a prediction to test."],
+  ["About StatLab","Who created StatLab AI? Where can I explore the teaching material?"]
+ ];
  prompts.forEach((x,index)=>{
-   const [name,example]=commands[index];
-   const b=button(mode==="tools"?name:x.label,()=>{
-     if(mode!=="tools")return promptDialog(x);
+   const [name,example]=(mode==="lessons"?lessons:commands)[index];
+   const b=button(mode==="chat"?x.label:name,()=>{
+     if(mode==="chat")return promptDialog(x);
      if(input.value.trim())return toast("Clear the draft to insert the example.");
      input.value=example; sizeInput(); input.focus();
    },"chip",x.icon);
@@ -448,6 +455,8 @@ function showMessage(c,m,i){
  if(user)body.textContent=m.content;else if(m.content){
    rich(body,m.content);
    if(!m.issue)StatTeaching.enhance(body,c.messages[i-1]?.content||"");
+   if(!m.issue&&m.model==="is3"&&m.source==="is3-cf-lora"&&window.IS3Guide)
+     IS3Guide.show(body,c.messages[i-1]?.content||"",rich).catch(()=>{});
  }
  if(m.issue)row.append(el("div","issue",m.issue));
  if(m.content)tools.append(ib("copy","Copy message",()=>copy(m.content)));
@@ -553,12 +562,21 @@ async function send(){
  chat.model=activeModel;chat.updatedAt=Date.now();draftMap.delete(chat.id);
  chat.messages.push({role:"user",content:text});
  const payload={messages:context(chat.messages),model:activeModel,style};
- StatTeaching.request(payload.messages,style,nativeStories);
+ const guideAllowed=activeModel==="is3"&&!toolsOnly&&!file&&window.IS3Guide;
+ if(activeModel!=="is3"||!guideAllowed)StatTeaching.request(payload.messages,style,nativeStories);
  if(local(chat)){if(!list.includes(chat))list.push(chat);save()}
  const m={role:"assistant",model:activeModel,content:""};
  const state=pending={chat,m,controller:new AbortController(),formulas:new Map()};chat.messages.push(m);
  input.value="";setFile(null);topUI();render();sizeInput();scrollEnd();
  try{
+  if(guideAllowed){
+    const copy=payload.messages.map(m=>({...m}));
+    try{
+      const ready=await Promise.race([IS3Guide.prepare(copy,payload.style).then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),1800))]);
+      if(ready)payload.messages=copy;
+    }catch{ /* optional study references never block the conversation */ }
+    if(pending!==state||state.controller.signal.aborted)return;
+  }
   const ans=await fetch(api+"/api/chat",{method:"POST",signal:state.controller.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   if(m.model==="is3"&&ans.ok){
     const route=ans.headers.get("X-StatLab-Route");
@@ -693,6 +711,10 @@ D.addEventListener("keydown",e=>{
 addEventListener("resize",()=>{closeMenu();sizeInput()});
 window.visualViewport?.addEventListener("resize",fit);window.visualViewport?.addEventListener("scroll",fit);
 appearance();drawCurve();readLink();
+// An explicit model link applies to this new chat only. Preserve the saved preference.
+if(!snapshot&&!chat&&new URLSearchParams(location.search).get("model")==="is3"){
+ activeModel="is3";topUI();
+}
 const lesson=new URLSearchParams(location.search).get("lesson");
 if(!snapshot && Object.hasOwn(StatTeaching.questions,lesson)){
  style="standard";input.value=StatTeaching.questions[lesson];topUI();sizeInput();
@@ -714,7 +736,7 @@ fetch(api+"/health",{cache:"no-store"}).then(r=>r.json()).then(data=>{
  if(Array.isArray(data.models)&&data.models.some(id=>Object.hasOwn(MODELS,id))){
    available=Object.keys(MODELS).filter(id=>data.models.includes(id));
    toolsOnly=data.is3Mode==="tools";nativeStories=data.storyTeaching===true;
-   MODELS.is3.desc=toolsOnly?"Calculators only · Try /help":"Statistics & ML · Mistral LoRA";
+   MODELS.is3.desc=toolsOnly?"Calculators only · Try /help":"Statistics, ML & course examples";
    catalogReady=true;
    if(available.length===1&&available[0]==="is3")prefs.model=activeModel="is3";
    closeMenu();topUI();
