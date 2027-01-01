@@ -2,14 +2,20 @@
 
 Personal academic website for research, publications, projects, teaching resources and statistical notes.
 
-The website's existing visual identity is intentionally preserved: Newsreader and Inter typography, the navy/blue colour palette, responsive layout, light/dark themes, navigation and page structure remain in place. The recent update focuses on organizing files and making the Teaching and Notes libraries easier to maintain.
+The site runs directly on GitHub Pages. Preview it with `python3 -m http.server 8080` from the repository root. Shared pages use the Midnight, Paper and Dusk themes. The homepage density plot supports keyboard controls and respects reduced motion.
+
+## Publishing software
+
+Add an entry to the releases array in data/content.js with a unique id, kind, version, title, text, stack and links. Each link is a pair containing a label and a site-relative path or HTTPS URL. Copy the PAOD entry for an R package or the StatLab entry for a model. Use the specific Hugging Face model card, CRAN package or PyPI project URL once published. The catalog at apps/index.html renders these records automatically.
+
+The demonstrations in lab.html use assets/js/lab.js. Add a record to materials with a link to the matching experiment when adding a lesson.
 
 ## Folder map
 
 ```text
 .
 ├── index.html, research.html, publications.html, projects.html
-├── teaching.html, notes.html, cv.html
+├── teaching.html, notes.html, lab.html, apps/index.html, cv.html
 ├── assets/
 │   ├── css/style.css             # Shared site styles and design tokens
 │   ├── js/site.js                # Navigation, filters and interactions
@@ -65,16 +71,17 @@ Do not put a leading `/` in these data URLs. This keeps the links working on Git
 
 ## Teaching: add a new resource
 
-The Teaching page has six permanent categories, shown in this order:
+The Teaching page has seven permanent categories, shown in this order:
 
 1. Seminar & Conference Talks
 2. Statistical Concept
 3. Advanced Statistical Concept
-4. ML Concept
-5. Worksheet
-6. Programming
+4. Puzzle Problem
+5. ML Concept
+6. Worksheet
+7. Programming
 
-The filters are intentionally configured to show all six categories even when a category has no entries yet. This means the ML Concept section is ready for future work.
+The filters are intentionally configured to show all seven categories. The lab experiments also appear here.
 
 ### Add a PDF, worksheet, talk or programming file
 
@@ -119,7 +126,7 @@ For PDFs, omit `download: true` unless you want the browser to download rather t
 
 ### Add a new teaching category
 
-The six categories above are already established. If a genuinely new category is needed later, update the category array passed to `listing("#resources", ...)` in `assets/js/site.js`, then use the exact same label in the new `materials` entries. Add the matching folder under `teaching/`.
+The seven categories above are already established. If a genuinely new category is needed later, update the category array passed to `listing("#resources", ...)` in `assets/js/site.js`, then use the exact same label in the new `materials` entries. Add the matching folder under `teaching/`.
 
 ## Notes: add a statistical explanation or myth
 

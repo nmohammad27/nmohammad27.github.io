@@ -19,12 +19,14 @@
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
     <style>
       /* Only the CV page uses these rules. Fonts, navigation and colours come from style.css. */
       .vita {
@@ -281,9 +283,14 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html">Research</a
-          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
-          ><a href="teaching.html">Teaching</a><a href="notes.html">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
           <a href="cv.html" class="cv" data-cv aria-current="page" aria-label="CV – Curriculum vitae"

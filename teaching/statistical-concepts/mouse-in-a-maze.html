@@ -13,12 +13,14 @@
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="../../assets/css/style.css" />
-    <script src="../../data/content.js" defer></script>
-    <script src="../../assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" />
+    <script src="../../data/content.js?v=nm27a" defer></script>
+    <script src="../../assets/js/site.js?v=nm27a" defer></script>
     <style>
       .maze-lesson-story { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:25px 0 34px; }
       .maze-lesson-story > div { padding:20px; border:1px solid var(--line); border-radius:10px; background:var(--soft); }
@@ -43,9 +45,14 @@
       <div class="inner bar">
         <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
         <nav id="nav" aria-label="Main navigation">
-          <a href="../../index.html">About</a><a href="../../research.html">Research</a>
-          <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
-          <a href="../../teaching.html" aria-current="page">Teaching</a><a href="../../notes.html">Notes</a>
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/">Software</a>
+          <a href="../../teaching.html" aria-current="page">Teaching</a>
+          <a href="../../notes.html">Notes</a>
+          <a href="../../lab.html">Lab</a>
         </nav>
         <div class="tools">
           <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>

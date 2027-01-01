@@ -7,24 +7,26 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Journal publications and conference presentations by Nur Mohammad, with links, summaries and downloadable BibTeX citations."
+      content="Read my journal article, explore the related conference poster or copy a BibTeX citation. See my Google Scholar profile for updates."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/publications.html" />
     <meta property="og:title" content="Publications | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Journal publications and conference presentations by Nur Mohammad, with links, summaries and downloadable BibTeX citations."
+      content="Read my journal article, explore the related conference poster or copy a BibTeX citation. See my Google Scholar profile for updates."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
   </head>
   <body id="top" data-page="publications">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,13 +36,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html">Research</a
-          ><a href="publications.html" aria-current="page">Publications</a
-          ><a href="projects.html">Projects</a><a href="teaching.html">Teaching</a
-          ><a href="notes.html">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html" aria-current="page">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -53,12 +59,8 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro">
-        <h1>Publications and Presentations</h1>
-        <p>
-          A collection of my journal articles and conference presentations. For citation information and updates,
-          please visit my <a data-scholar href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ&amp;hl=en">Google Scholar profile</a>.
-        </p>
+      <div class="intro"><h1>Publications &amp; presentations</h1>
+        <p>Read my journal article, explore the related conference poster or copy a BibTeX citation. See my <a data-scholar href="https://scholar.google.com/citations?user=YdhVNH8AAAAJ">Google Scholar profile</a> for updates.</p>
       </div>
       <div class="filterbar">
         <div id="filters" aria-label="Show by type" role="group"></div>

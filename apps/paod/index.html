@@ -9,13 +9,15 @@
     <link rel="icon" type="image/svg+xml" href="../../assets/images/mark.svg" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" />
     <link rel="stylesheet" href="app.css" />
-    <script src="../../data/content.js" defer></script>
-    <script src="../../assets/js/site.js" defer></script>
+    <script src="../../data/content.js?v=nm27a" defer></script>
+    <script src="../../assets/js/site.js?v=nm27a" defer></script>
     <script type="module" src="app.js"></script>
   </head>
   <body id="top" data-page="apps" data-root="../../">
@@ -23,9 +25,18 @@
     <header class="topbar">
       <div class="inner bar">
         <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
-        <nav id="nav" aria-label="Main navigation"><a href="../../index.html">About</a><a href="../../research.html">Research</a><a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a><a href="../../apps/index.html" aria-current="page">Apps</a><a href="../../teaching.html">Teaching</a><a href="../../notes.html">Notes</a></nav>
+        <nav id="nav" aria-label="Main navigation">
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/" aria-current="page">Software</a>
+          <a href="../../teaching.html">Teaching</a>
+          <a href="../../notes.html">Notes</a>
+          <a href="../../lab.html">Lab</a>
+        </nav>
         <div class="tools">
-          <a href="../../cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)">CV <i data-icon="upRight"></i></a>
+          <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>
           <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false"><i data-icon="menu"></i></button>
         </div>

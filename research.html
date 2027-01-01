@@ -7,24 +7,26 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Current M.S. research on TMLE and undergraduate work on Bayesian change points in air quality across Greater Dhaka."
+      content="How can we estimate the effect of an intervention when treatment is not randomized? My thesis brings statistical learning to this question. I also study changes over time in environmental data."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/research.html" />
     <meta property="og:title" content="Research | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Current M.S. research on TMLE and undergraduate work on Bayesian change points in air quality across Greater Dhaka."
+      content="How can we estimate the effect of an intervention when treatment is not randomized? My thesis brings statistical learning to this question. I also study changes over time in environmental data."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
   </head>
   <body id="top" data-page="research">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,12 +36,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html" aria-current="page">Research</a
-          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
-          ><a href="teaching.html">Teaching</a><a href="notes.html">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html" aria-current="page">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -52,29 +59,16 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro">
-        <h1>Research</h1>
-        <p>
-          My research interests lie at the intersection of causal inference, statistical learning, and Bayesian modeling.
-          I am particularly interested in integrating machine learning with statistical inference to address complex research questions.
-          My broader interests include computational statistics, time series analysis, and applications of statistical methods to environmental data.
-        </p>
+      <div class="intro"><h1>Research</h1>
+        <p>How can we estimate the effect of an intervention when treatment is not randomized? My thesis brings statistical learning to this question. I also study changes over time in environmental data.</p>
       </div>
       <section class="entry" id="tmle">
         <div class="side">M.S. thesis<span>In progress</span></div>
         <div>
           <h2>Causal inference using targeted maximum likelihood estimation</h2>
-          <p>
-            My master's research focuses on Targeted Maximum Likelihood Estimation (TMLE), 
-            a semiparametric estimation framework that integrates statistical learning with causal inference.
-            A central motivation of my research is to understand how flexible, 
-            data-adaptive methods can be employed to estimate causal effects while supporting valid statistical inference.
-          </p>
-          <p>
-            I am particularly interested in the theoretical foundations and computational implementation of TMLE, 
-            including its targeting procedure and the role of machine learning in estimating treatment assignment probabilities 
-            and conditional outcome expectations.
-          </p>
+          <p>Imagine estimating how average outcomes would change if everyone received a treatment compared with no one receiving it. Each person’s data reveal only one of those outcomes. My thesis studies targeted maximum likelihood estimation (TMLE) for questions like this.</p>
+          <p>Machine learning can estimate the probability of receiving treatment and the mean outcome given treatment and baseline covariates. TMLE uses the first estimate to update the second for the effect of interest. I study how that update works and what makes the resulting uncertainty estimates reliable.</p>
+          <p>For an observational contrast to identify a causal effect, we need a well-defined intervention, consistency, conditional exchangeability and positivity. <a href="lab.html#adjust">Try a two-group example</a> to see how treatment assignment changes a crude comparison.</p>
           <p class="advisor">
             Supervisor &nbsp;
             <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en">Dr. A. H. M. Mahbub-ul Latif</a>

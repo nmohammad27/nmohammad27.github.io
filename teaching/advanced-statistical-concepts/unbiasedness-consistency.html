@@ -13,16 +13,18 @@
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
       window.MathJax = {
         tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] },
         options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
       };
     </script>
-    <link rel="stylesheet" href="../../assets/css/style.css" />
-    <script src="../../data/content.js" defer></script>
-    <script src="../../assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" />
+    <script src="../../data/content.js?v=nm27a" defer></script>
+    <script src="../../assets/js/site.js?v=nm27a" defer></script>
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   
     <style>
@@ -95,9 +97,14 @@
       <div class="inner bar">
         <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
         <nav id="nav" aria-label="Main navigation">
-          <a href="../../index.html">About</a><a href="../../research.html">Research</a>
-          <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
-          <a href="../../teaching.html" aria-current="page">Teaching</a><a href="../../notes.html">Notes</a>
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/">Software</a>
+          <a href="../../teaching.html" aria-current="page">Teaching</a>
+          <a href="../../notes.html">Notes</a>
+          <a href="../../lab.html">Lab</a>
         </nav>
         <div class="tools">
           <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
@@ -406,7 +413,7 @@
             <h2>12. Common misunderstandings</h2>
             <ol>
               <li><strong>“Unbiased means every estimate equals the parameter.”</strong> No. It means the estimator's expectation equals the parameter.</li>
-              <li><strong>“Unbiased automatically means consistent.”</strong> No. \(X_1\) is unbiased for \(\mu\), but its variability does not shrink with \(n\).</li>
+              <li><strong>“Unbiased automatically means consistent.”</strong> Consider independent observations from a nondegenerate distribution with finite mean \(\mu\). The estimator \(T_n=X_1\) is unbiased for every sample size. For some \(\varepsilon>0\), however, \(P(|T_n-\mu|>\varepsilon)\) stays strictly positive and constant as \(n\) grows. Ignoring every new observation prevents convergence in probability.</li>
               <li><strong>“A smaller variance changes the target.”</strong> No. Variance measures spread; expectation describes the centre.</li>
               <li><strong>“The unbiased sample variance divides by \(n\).”</strong> The usual unbiased sample variance divides by \(n-1\).</li>
               <li><strong>“Standard error and variance are the same.”</strong> No. For the sample mean, variance is \(\sigma^2/n\), and standard error is \(\sigma/\sqrt n\).</li>

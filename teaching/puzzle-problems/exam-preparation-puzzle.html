@@ -13,7 +13,9 @@
   <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
   <script>
     try {
-      if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+      const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
     } catch {}
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"], ["$", "$"]], displayMath: [["\\[", "\\]"], ["$$", "$$"]] },
@@ -21,9 +23,9 @@
     };
   </script>
   <!-- The first path is used by the organized website bundle. The fallback supports the older flat repository layout. -->
-  <link rel="stylesheet" href="../../assets/css/style.css" onerror="this.onerror=null;this.href='../../style.css';" />
-  <script src="../../data/content.js" defer onerror="this.onerror=null;this.src='../../content.js';"></script>
-  <script src="../../assets/js/site.js" defer onerror="this.onerror=null;this.src='../../js/site.js';"></script>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" onerror="this.onerror=null;this.href='../../style.css';" />
+  <script src="../../data/content.js?v=nm27a" defer onerror="this.onerror=null;this.src='../../content.js';"></script>
+  <script src="../../assets/js/site.js?v=nm27a" defer onerror="this.onerror=null;this.src='../../js/site.js';"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <style>
     .exam-story { margin:20px 0 24px; padding:22px 24px; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:10px; background:var(--soft); }
@@ -111,10 +113,15 @@
     <div class="inner bar">
       <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='../../images/mark.svg';}else{this.onerror=null;this.src='../../mark.svg';}" width="35" height="35" alt="" />Nur Mohammad</a>
       <nav id="nav" aria-label="Main navigation">
-        <a href="../../index.html">About</a><a href="../../research.html">Research</a>
-        <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
-        <a href="../../teaching.html" aria-current="page">Teaching</a><a href="../../notes.html">Notes</a>
-      </nav>
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/">Software</a>
+          <a href="../../teaching.html" aria-current="page">Teaching</a>
+          <a href="../../notes.html">Notes</a>
+          <a href="../../lab.html">Lab</a>
+        </nav>
       <div class="tools">
         <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>
         <button class="mode" aria-label="Switch to dark mode" title="Switch theme"><i data-icon="moon"></i></button>

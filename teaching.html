@@ -7,24 +7,26 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Seminar and conference talks, interactive statistical concepts, advanced statistics, machine-learning concepts, worksheets and programming resources."
+      content="Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/teaching.html" />
     <meta property="og:title" content="Teaching | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Seminar and conference talks, interactive statistical concepts, advanced statistics, machine-learning concepts, worksheets and programming resources."
+      content="Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
   </head>
   <body id="top" data-page="teaching">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,12 +36,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html">Research</a
-          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
-          ><a href="teaching.html" aria-current="page">Teaching</a><a href="notes.html">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html" aria-current="page">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -52,14 +59,8 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro">
-        <h1>Teaching</h1>
-        <p>
-          A collection of educational materials covering statistical concepts, advanced statistical methods,
-          machine learning, and programming. Through seminar presentations, worked examples, interactive puzzles,
-          and practical exercises, these resources aim to make complex ideas accessible through intuitive explanations 
-          and mathematical reasoning.
-        </p>
+      <div class="intro"><h1>Teaching</h1>
+        <p>Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka.</p>
       </div>
       <section id="materials" class="library">
         <h2>Teaching materials</h2>

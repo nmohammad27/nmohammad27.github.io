@@ -13,10 +13,12 @@
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="../../assets/css/style.css" />
+    <link rel="stylesheet" href="../../assets/css/style.css?v=nm27a" />
     <script>
       window.MathJax = {
         tex: {
@@ -31,8 +33,8 @@
       };
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-    <script src="../../data/content.js" defer></script>
-    <script src="../../assets/js/site.js" defer></script>
+    <script src="../../data/content.js?v=nm27a" defer></script>
+    <script src="../../assets/js/site.js?v=nm27a" defer></script>
     <style>
       .bc-hero { padding: 25px 0 30px; border-bottom: 1px solid var(--line); }
       .bc-hero h1 { max-width: 930px; font-size: clamp(40px, 5vw, 61px); }
@@ -129,9 +131,14 @@
       <div class="inner bar">
         <a class="brand" href="../../index.html"><img src="../../assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a>
         <nav id="nav" aria-label="Main navigation">
-          <a href="../../index.html">About</a><a href="../../research.html">Research</a>
-          <a href="../../publications.html">Publications</a><a href="../../projects.html">Projects</a>
-          <a href="../../teaching.html">Teaching</a><a href="../../notes.html" aria-current="page">Notes</a>
+          <a href="../../index.html">Home</a>
+          <a href="../../research.html">Research</a>
+          <a href="../../publications.html">Publications</a>
+          <a href="../../projects.html">Projects</a>
+          <a href="../../apps/">Software</a>
+          <a href="../../teaching.html">Teaching</a>
+          <a href="../../notes.html" aria-current="page">Notes</a>
+          <a href="../../lab.html">Lab</a>
         </nav>
         <div class="tools">
           <a href="../../cv.html" class="cv" data-cv aria-label="Open academic CV">CV <i data-icon="upRight"></i></a>

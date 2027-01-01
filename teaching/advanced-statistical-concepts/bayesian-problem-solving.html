@@ -74,6 +74,15 @@ summary{cursor:pointer;font-weight:850;color:var(--green)}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:18px}.sidebar{position:static}.toc{display:flex;flex-wrap:wrap;gap:3px 8px}.toc-title{width:100%;margin-bottom:3px}.toc a{padding:6px 8px}}
 @media(max-width:620px){.topbar-inner{padding:10px 14px}.breadcrumb{padding:0 16px}.layout{padding:14px 14px 50px}.hero{padding:28px 22px;border-radius:19px}.hero p{font-size:16px}.card{padding:18px;border-radius:15px}.two-col,.metrics{grid-template-columns:1fr}.controls{align-items:flex-start;flex-direction:column}.bar-row{grid-template-columns:90px 1fr 52px;gap:7px}.footer{padding-left:16px;padding-right:16px}}
 @media print{.topbar,.sidebar,.theme-btn,.controls{display:none!important}body{background:#fff;color:#111}.layout{display:block;padding:0}.hero,.card,.warning,.takeaway,.story{box-shadow:none;break-inside:avoid}section{break-inside:avoid}}
+
+/* Keep long mathematics scrollable within its card on small screens. */
+.layout > *, .step-body, .two-col > *, .mini, .metrics > *, .card, .controls > * {min-width:0}
+main {overflow-wrap:anywhere}
+.formula, mjx-container[display="true"], .table-wrap {max-width:100%;overflow-x:auto}
+@media (max-width:620px) {
+  .topbar-inner {flex-wrap:wrap}
+  .card table {font-size:13px}
+}
 </style>
 </head>
 <body data-root="../../">

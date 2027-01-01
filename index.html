@@ -3,28 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Nur Mohammad | Applied Statistics and Data Science</title>
+    <title>Nur Mohammad | Statistics, Machine Learning &amp; AI</title>
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Nur Mohammad, M.S. student and student tutor at the University of Dhaka. Research on causal inference, Bayesian modeling and time series, with statistics teaching materials."
+      content="Nur Mohammad studies causal inference at the University of Dhaka, builds language model applications and develops interactive statistics lessons."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/" />
-    <meta property="og:title" content="Nur Mohammad | Applied Statistics and Data Science" />
+    <meta property="og:title" content="Nur Mohammad | Statistics, Machine Learning &amp; AI" />
     <meta
       property="og:description"
-      content="Nur Mohammad, M.S. student and student tutor at the University of Dhaka. Research on causal inference, Bayesian modeling and time series, with statistics teaching materials."
+      content="Nur Mohammad studies causal inference at the University of Dhaka, builds language model applications and develops interactive statistics lessons."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
+    <script defer src="assets/js/figure.js"></script>
   </head>
   <body id="top" data-page="index">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,14 +37,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html" aria-current="page">About</a><a href="research.html">Research</a>
-          <a href="publications.html">Publications</a><a href="projects.html">Projects</a>
-          <a href="/apps/statlab-ai/">StatLab AI</a>
-          <a href="apps/">Apps</a>
-          <a href="teaching.html">Teaching</a><a href="notes.html">Notes</a>
+          <a href="index.html" aria-current="page">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -54,44 +60,54 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <!-- Edit your introduction and photo here. Update profile links and news in content.js. -->
-      <section class="hero" id="about">
-        <div class="bio">
-          <h1>Nur Mohammad</h1>
-          <p class="role">
-            M.S. student &amp; student tutor <span>·</span>
-            <span class="school">University of Dhaka</span>
-          </p>
-          <p>
-            I am currently pursuing an M.S. in Applied Statistics and Data Science at the
-            <a href="https://www.du.ac.bd/body/ISR">Institute of Applied Statistics and Data Science (IASDS)</a>,
-            University of Dhaka. My research interests lie in causal inference, statistical learning, Bayesian modeling, and time series analysis. My master’s thesis, supervised by
-            <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en">Dr. A. H. M. Mahbub-ul Latif</a>, focuses on targeted maximum likelihood estimation (TMLE) for causal inference.
-          </p>
-          <p>
-            My undergraduate research, supervised by <a href="https://scholar.google.com/citations?user=j0Mg6DkAAAAJ&hl=en">Dr. Md. Israt Rayhan</a>, investigated abrupt regime shifts in air pollution across Greater Dhaka using Bayesian change-point analysis. 
-            Employing the Bayesian Estimator of Abrupt Change, Seasonality, and Trend (BEAST), 
-            we examined six major air pollutants across five monitoring stations over a 12-year period. 
-            This work led to my first-author publication in
-            <a href="publications.html#air-pollution"><em>Environmental Pollution</em></a>.
-          </p>
-          <p>
-            Alongside my research, I serve as a student tutor at IASDS, providing academic support to first- and second-year undergraduate students. 
-            I also develop <a href="https://nmohammad27.github.io/teaching.html"><em>teaching materials</em></a> to make statistical concepts and computational methods more accessible.
-          </p>
-          <div class="socials" id="profiles" aria-label="Contact and academic profiles"></div>
-        </div>
-        <div class="photo">
-          <div>
-            <img
-              src="assets/images/portrait.webp"
-              alt="Nur Mohammad at the University of Dhaka"
-              width="640"
-              height="640"
-              fetchpriority="high"
-            />
+      <section class="opening" id="about" aria-labelledby="my-name">
+        <div class="hello">
+          <div class="identity">
+            <a class="headshot" href="cv.html" aria-label="Nur Mohammad’s curriculum vitae"><img src="assets/images/portrait.webp" width="640" height="640" fetchpriority="high" alt="Nur Mohammad"></a>
+            <div><b>University of Dhaka</b><span>M.S. in Applied Statistics and Data Science</span></div>
           </div>
+          <h1 id="my-name">Nur Mohammad<span>.</span></h1>
+          <p class="specialty">Statistics <em>∕</em> Machine Learning <em>∕</em> AI</p>
+          <p class="pitch">My research focuses on estimating causal effects with machine learning. I fine-tune language models for statistics education and compete on <a data-profile-link="codeforces" href="https://codeforces.com/profile/nurm22r">Codeforces</a>.</p>
+          <div class="cta"><a class="primary" href="apps/statlab-ai/"><i data-icon="spark"></i>Try StatLab AI</a><a href="research.html">Explore research<i data-icon="arrow"></i></a></div>
+          <div class="contacts" id="profiles" aria-label="Contact and profiles"></div>
         </div>
+        <figure class="surface" aria-label="Interactive probability density">
+          <canvas width="1100" height="750" id="density" tabindex="0" aria-label="A mixture of three bivariate Gaussian densities. Drag horizontally or use arrow keys to rotate.">Three Gaussian components form a continuous density.</canvas>
+          <figcaption>
+            <div class="fig-name"><span>Fig. 01</span> Gaussian mixture</div>
+            <div class="draw-tools">
+              <button id="rotate" title="Rotate density" aria-label="Rotate density" aria-pressed="false"><i data-icon="play"></i></button>
+              <button id="shuffle" title="Resample component means" aria-label="Resample component means"><i data-icon="shuffle"></i></button>
+              <button id="explain" title="How the figure works" aria-label="How the figure works" aria-expanded="false" aria-controls="fig-info"><i data-icon="info"></i></button>
+            </div>
+          </figcaption>
+          <div id="fig-info" hidden>Each peak comes from a group with its own center and spread. The height is the weighted sum of three normal densities. Drag to rotate, or shuffle the centers to see peaks merge. <label>Spread <input type="range" min="65" max="150" value="100" id="spread"></label></div>
+        </figure>
+      </section>
+      <section class="showcase" aria-labelledby="work-title">
+        <div class="work-heading"><h2 id="work-title">Selected work</h2><a href="projects.html" class="text-link">All projects <i data-icon="arrow"></i></a></div>
+        <div class="triptych">
+          <a class="feature" href="apps/#statlab">
+            <div class="art" id="neural"></div>
+            <div class="feature-copy"><small>LLM development</small><h3>StatLab AI <i data-icon="upRight"></i></h3><p>A statistics assistant that pairs a Mistral LoRA adapter with a calculator for reproducible answers.</p></div>
+          </a>
+          <a class="feature" href="research.html#tmle">
+            <div class="art" id="causal"></div>
+            <div class="feature-copy"><small>Causal inference</small><h3>Targeted learning <i data-icon="upRight"></i></h3><p>My master’s thesis explores how TMLE uses predictions to estimate treatment effects.</p></div>
+          </a>
+          <a class="feature" href="research.html#air-quality">
+            <div class="art" id="series"></div>
+            <div class="feature-copy"><small>Bayesian time series</small><h3>Dhaka’s air pollution <i data-icon="upRight"></i></h3><p>Separating abrupt shifts from seasonal patterns in 146 months of air quality data.</p></div>
+          </a>
+        </div>
+      </section>
+      <section class="lab-link"><div><small>Interactive lab</small><h2>When does a comparison reverse?</h2><p>Change who receives treatment, tune a regression model or sample the next token in three browser experiments.</p></div><a class="text-link" href="lab.html">Open the lab <i data-icon="arrow"></i></a></section>
+      <section class="main-section about-more" id="background">
+        <div class="section-title"><h2>Research &amp; teaching</h2><a class="text-link" href="cv.html">View CV <i data-icon="arrow"></i></a></div>
+        <p>I’m a student tutor and M.S. student at the <a href="https://www.du.ac.bd/body/ISR">Institute of Applied Statistics and Data Science</a>, University of Dhaka. I study targeted maximum likelihood estimation with <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en">Dr. A. H. M. Mahbub-ul Latif</a>.</p>
+        <p>For my undergraduate project with <a href="https://scholar.google.com/citations?user=j0Mg6DkAAAAJ&amp;hl=en">Dr. Md. Israt Rayhan</a>, I used Bayesian change-point analysis to study six pollutants across five monitoring stations in Greater Dhaka. The work led to my first paper in <a href="publications.html#air-pollution"><em>Environmental Pollution</em></a>.</p>
+        <p>I tutor first- and second-year students twice a week. My <a href="teaching.html">teaching materials</a> and <a href="notes.html">notes</a> pair derivations with simulations, worked problems and R code.</p>
       </section>
       <section class="main-section updates" id="news">
         <div class="section-title">
@@ -128,23 +144,6 @@
             <p>University of Dhaka · Ranked first in class with a CGPA of 3.98/4.00</p>
           </div>
         </div>
-      </section>
-      <section class="main-section">
-        <div class="section-title">
-          <h2>Teaching and Academic Resources</h2>
-          <a class="text-link" href="teaching.html">Explore teaching materials<i data-icon="arrow"></i></a>
-        </div>
-        <p class="home-teach">
-          As a student tutor at IASDS, I conduct twice-weekly tutoring sessions for first- and second-year undergraduate students, 
-          emphasizing conceptual understanding, analytical reasoning, and statistical problem-solving.
-        </p>
-        <p class="home-teach">
-          My <a href="teaching.html">teaching materials</a> and
-          <a href="notes.html">statistical notes</a> include lecture
-          slides, interactive demonstrations, worked examples, and
-          computational exercises in R that connect statistical theory
-          with practical applications.
-        </p>
       </section>
     </main>
     <footer>

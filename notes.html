@@ -7,24 +7,26 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Story-led statistics notes on inference, estimation, descriptive statistics, statistical reasoning and common statistical myths."
+      content="What does a confidence interval cover? When can an overall trend reverse? Open a question for a worked example, then follow the links to experiment with the assumptions."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/notes.html" />
     <meta property="og:title" content="Notes | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Story-led statistics notes on inference, estimation, descriptive statistics, statistical reasoning and common statistical myths."
+      content="What does a confidence interval cover? When can an overall trend reverse? Open a question for a worked example, then follow the links to experiment with the assumptions."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
       try {
-        if (localStorage.getItem("nm-theme") === "dark") document.documentElement.dataset.theme = "dark";
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="data/content.js" defer></script>
-    <script src="assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
+    <script src="data/content.js?v=nm27a" defer></script>
+    <script src="assets/js/site.js?v=nm27a" defer></script>
   </head>
   <body id="top" data-page="notes">
     <a href="#main" class="skip">Skip to content</a>
@@ -34,12 +36,17 @@
           ><img src="assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
         >
         <nav id="nav" aria-label="Main navigation">
-          <a href="index.html">About</a><a href="research.html">Research</a
-          ><a href="publications.html">Publications</a><a href="projects.html">Projects</a
-          ><a href="teaching.html">Teaching</a><a href="notes.html" aria-current="page">Notes</a>
+          <a href="index.html">Home</a>
+          <a href="research.html">Research</a>
+          <a href="publications.html">Publications</a>
+          <a href="projects.html">Projects</a>
+          <a href="apps/">Software</a>
+          <a href="teaching.html">Teaching</a>
+          <a href="notes.html" aria-current="page">Notes</a>
+          <a href="lab.html">Lab</a>
         </nav>
         <div class="tools">
-          <a href="cv/nur-mohammad-cv.pdf" class="cv" data-cv aria-label="Open academic CV (PDF)"
+          <a href="cv.html" class="cv" data-cv aria-label="Open academic CV"
             >CV <i data-icon="upRight"></i
           ></a>
           <button class="mode" aria-label="Switch to dark mode" title="Switch theme">
@@ -52,12 +59,8 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro">
-        <h1>Statistics notes</h1>
-        <p>
-          Short, story-led explanations of questions that come up in applied statistics, including common statistical myths. Open a note to read it or
-          share its link.
-        </p>
+      <div class="intro"><h1>Statistics notes</h1>
+        <p>What does a confidence interval cover? When can an overall trend reverse? Open a question for a worked example, then follow the links to experiment with the assumptions.</p>
       </div>
       <div class="filterbar">
         <div id="filters" aria-label="Show by type" role="group"></div>
