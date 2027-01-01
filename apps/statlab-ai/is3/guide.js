@@ -84,19 +84,30 @@ window.IS3Guide=(()=>{
    return {name:l.label,desc:l.title,lesson:l,href:home+row.url,course:true,
      context:(info?'This course and StatLab AI were designed by Nur Mohammad. Lesson URL '+home+row.url+' ':'')+'Course example only. Keep the actual question and its inputs separate. '+l.title+' '+l.story+'\n'+l.math+'\nCheck: '+l.check+' '+l.answer};
  }
+ const teaching="For a teaching question, give a worked explanation in the student's language. Start with a concrete problem and ask what they predict. Use small numbers or a comparison table. Define the symbols, show how the equation follows, and check the result. Change one assumption and explain what fails. End by answering the original question. Use only the steps relevant to the request.";
+ const concise=q=>/\b(?:brief(?:ly)?|short answer|just (?:give |tell me )?(?:the )?(?:answer|result|number|formula)|one (?:sentence|line|word)|\d+ (?:words?|sentences?)|(?:answer|number|formula|letter) only|no explanation)\b|সংক্ষেপে|শুধু উত্তর/i.test(q);
+ function shouldTeach(q,style,course){
+   if(!['standard','study'].includes(style)||concise(q))return false;
+   if(course)return true;
+   const topic=/\b(?:statistics?|statistical|regression|correlation|causa\w*|p[- ]?values?|hypothesis|sample|sampling|effect|mean|median|variance|standard error|test|bias|estimat\w*|likelihood|gradient|learning|probabilit\w*|distribution|bayes\w*|neural|overfit\w*|validation|predict\w*|model\w*|sql|bootstrap|random forest|attention|clustering|classification|data science|auc|roc|analy[sz]\w*|covariance|risk|odds|forecast\w*|ml|svm|pca|sensitivity|specificity|confiden\w*|precision|recall|loss|sampling)\b|পরিসংখ্যান|সম্ভাবনা|রিগ্রেশন|পক্ষপাত|মেশিন লার্নিং|ভ্যারিয়েন্স/i;
+   const explain=/\b(?:why|explain|derive|interpret|understand|difference|intuition|teach|walk me|how (?:can|do|does|is|should)|what (?:is|are|does)|compare|proof|prove|example|demonstrate)\b|কেন|কীভাবে|বোঝা|বুঝি|উদাহরণ|ব্যাখ্যা/i;
+   if(/(?:forecast|time.series|predict\w* next).*(?:validat|splitt?|holdout|test set|backtest)|(?:validat|splitt?|holdout|test set|backtest).*(?:forecast|time.series|predict\w* next)/i.test(q)&&!/\b(?:explain|derive|proof|counterexample)\b/i.test(q))return false;
+   return topic.test(q)&&(explain.test(q)||style==='study');
+ }
  async function prepare(messages,style){
    const m=messages.at(-1),q=m.content;
    if(q.trimStart().startsWith('/')||q.includes('[File ·'))return;
    const ref=await lookup(q);
-   // Leave plain arithmetic and unrelated questions unchanged, including Worker calculator requests.
-   if(!ref||ref.method||q.includes('Lesson context')||/^(?:please |compute |calculate |find |what is |the |sample )*(?:mean|median|average|variance|sd|standard deviation|গড়|মধ্যক)\s+(?:of |for )?[\d[.+-]/i.test(q))return;
-   const hint=ref.context.slice(0,2800);
-   const teach=ref.course&&['standard','study'].includes(style)?
-     'Teach through a short story. Invite a prediction, show a small numerical contrast, connect it to the equation and check the assumptions. Respect explicit format requests. ':'';
-   const content='[StatLab reference]\n'+hint+'\n'+teach+'Reply in the language of the student.\n\n[Student question]\n'+q;
+   // Never wrap a calculator input, a file or a fully drafted lesson twice.
+   if(q.includes('Lesson context')||/(?:\b(?:mean|median|average|variance|sd|standard deviation)\b|গড়|মধ্যক)\s*(?:of|is|for|:)?\s*[:=]?\s*\[?[-+−.\d০-৯][\s,+−.\d০-৯\]-]*(?:and\s+[-+−.\d০-৯]+)?[?.।]?$/i.test(q.trim()))return;
+   const detailed=shouldTeach(q,style,ref?.course);
+   if(!ref?.context&&!detailed)return;
+   const hint=ref?.context?'[StatLab reference]\n'+ref.context.slice(0,2800)+'\n':'';
+   const instruction=detailed?teaching:'Answer in the language of the student. Respect the requested format.';
+   const content=hint+instruction+'\n\n[Student question]\n'+q;
    if(new TextEncoder().encode(content).length<9700 && messages.reduce((s,v)=>s+v.content.length,0)-q.length+content.length<29500)m.content=content;
  }
- async function show(body,question,renderMarkdown){
+ async function show(body,question,renderMarkdown,style='standard',short=false){
    const ref=await lookup(question);
    if(!ref||!body.isConnected)return;
    const block=document.createElement('aside');
@@ -120,18 +131,41 @@ window.IS3Guide=(()=>{
      add('summary','Make a prediction',exercise);
      add('p',l.story,exercise);add('p',l.task,exercise);
      add('p',l.check,exercise);
+     const expand=short&&shouldTeach(question,style,true)&&!/[ঀ-৿]/.test(question)&&!/\d/.test(question);
+     if(expand){
+       exercise.open=true;
+       // Only the public lesson's own defaults enter this calculation.
+       const state=Object.fromEntries(l.controls.map(c=>[c.id,c.value]));
+       const result=l.render(state);
+       add('small','Illustrative result · lesson defaults',exercise);
+       const stats=add('dl','',exercise);
+       const values=DOMPurify.sanitize(result.stats,{ALLOWED_TAGS:['div','span','strong'],ALLOWED_ATTR:[],RETURN_DOM_FRAGMENT:true});
+       for(const row of values.querySelectorAll('div')){
+         const label=row.querySelector('span'),value=row.querySelector('strong');
+         if(label&&value){add('dt',label.textContent,stats);add('dd',value.textContent,stats)}
+       }
+       const plain=DOMPurify.sanitize(result.explanation,{ALLOWED_TAGS:[],RETURN_DOM_FRAGMENT:true});
+       add('p',plain.textContent,exercise);
+     }
      const reveal=add('details','',exercise);
      add('summary','Check the reasoning and derivation',reveal);
      const math=add('div','',reveal);
      reveal.addEventListener('toggle',()=>{
-       if(reveal.open&&!math.hasChildNodes())renderMarkdown(math,l.math+'\\n\\n'+l.answer);
+       if(reveal.open&&!math.hasChildNodes())renderMarkdown(math,l.math+'\n\n'+l.answer);
      });
+     if(expand)reveal.open=true;
    }
    if(ref.href){
      const a=document.createElement('a');a.textContent=ref.course?'Open interactive lesson ↗':'Visit source ↗';
      a.href=ref.href;a.target='_blank';a.rel='noopener noreferrer';block.append(a);
    }
+   const pane=body.closest('#thread');
+   const atEnd=pane&&pane.scrollHeight-pane.scrollTop-pane.clientHeight<65;
    body.querySelector('.story-link')?.remove();body.append(block);
+   if(atEnd&&block.querySelector('details[open]')){
+     const article=body.closest('article');
+     if(article)pane.scrollTop+=Math.min(0,article.getBoundingClientRect().top-pane.getBoundingClientRect().top-12);
+   }
  }
  return {prepare,show,lookup,method,preload:catalog};
 })();

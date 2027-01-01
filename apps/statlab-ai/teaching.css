@@ -16,3 +16,6 @@
 .body .is3-reference details[open]>details {margin-top:9px;border-top:1px solid var(--line);padding-top:6px}
 .body .is3-reference .katex-display {overflow:auto;padding-block:4px}
 .body .is3-reference details p {margin-block:9px}
+.body .is3-reference dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem 1rem;margin:.4rem 0 .7rem;padding:.6rem .8rem;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.body .is3-reference dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.body .is3-reference small{color:var(--muted);font-weight:600}

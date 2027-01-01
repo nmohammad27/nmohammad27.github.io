@@ -5,7 +5,7 @@ const config=window.STATLAB_CONFIG||{}, api=(config.API_BASE_URL||"").replace(/\
 const MODELS={
   standard:{name:"IS-1 Flash",icon:"sparkles",desc:"Everyday questions and explanations"},
   reasoning:{name:"IS-2 Reasoning",icon:"brain-circuit",desc:"For multi-step reasoning and code"},
-  is3:{name:"IS-3 Beta",icon:"sigma",desc:"Statistics · Cloudflare edition"}
+  is3:{name:"IS-3",icon:"sigma",desc:"Statistics · Cloudflare edition"}
 };
 let toolsOnly = false, nativeStories = false;
 const STYLES={standard:"Story first",study:"Step by step",brief:"Concise",code:"Code first"};
@@ -456,7 +456,7 @@ function showMessage(c,m,i){
    rich(body,m.content);
    if(!m.issue)StatTeaching.enhance(body,c.messages[i-1]?.content||"");
    if(!m.issue&&m.model==="is3"&&m.source==="is3-cf-lora"&&window.IS3Guide)
-     IS3Guide.show(body,c.messages[i-1]?.content||"",rich).catch(()=>{});
+     IS3Guide.show(body,c.messages[i-1]?.content||"",rich,m.responseStyle,m===c.messages.at(-1)&&m.content.trim().split(/\s+/).length<85).catch(()=>{});
  }
  if(m.issue)row.append(el("div","issue",m.issue));
  if(m.content)tools.append(ib("copy","Copy message",()=>copy(m.content)));
@@ -566,6 +566,7 @@ async function send(){
  if(activeModel!=="is3"||!guideAllowed)StatTeaching.request(payload.messages,style,nativeStories);
  if(local(chat)){if(!list.includes(chat))list.push(chat);save()}
  const m={role:"assistant",model:activeModel,content:""};
+ if(activeModel==="is3")m.responseStyle=style;
  const state=pending={chat,m,controller:new AbortController(),formulas:new Map()};chat.messages.push(m);
  input.value="";setFile(null);topUI();render();sizeInput();scrollEnd();
  try{
