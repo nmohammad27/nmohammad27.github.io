@@ -381,22 +381,7 @@ listing(
   paper,
   "kind",
 );
-listing("#articles", notes, note, "topic", [
-  "Statistical inference",
-  "Sampling and estimation",
-  "Statistical reasoning",
-  "Descriptive statistics",
-  "Problems",
-]);
-if (page === "teaching") listing("#resources", materials, resource, "type", [
-  "Seminar & Conference Talks",
-  "Statistical Concept",
-  "Advanced Statistical Concept",
-  "Puzzle Problem",
-  "ML Concept",
-  "Worksheet",
-  "Programming",
-]);
+// Teaching, Notes and Lab use the shared subject directory in teaching/course/.
 
 // Interactive Mouse in a Maze demonstration.
 const mazeNext = $("#maze-next");
@@ -525,6 +510,7 @@ function visitHash() {
       return;
     }
   }
+  if ($("#directory") || $("#course-reader")) return;
   const target = document.getElementById(key);
   if (!target) return;
   if (target.hidden && $("#reset") && target.matches("article,details")) $("#reset").click();

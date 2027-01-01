@@ -141,16 +141,14 @@ const publications = [
   },
 ];
 
-// Teaching resources appear on teaching.html. Use one of the six category names
-// shown there: Seminar & Conference Talks, Statistical Concept, Advanced Statistical
-// Concept, ML Concept, Worksheet, or Programming. URLs are relative to the repository
-// root. Put each file in its matching teaching/ subfolder; see README.md for examples.
+// Use repository-relative URLs. Assign each ID to its section in teaching/course/map.js.
+// The same records also provide links from news and events. See teaching/README.md.
 const materials = [
   {
     id: "tmle-bus", type: "Advanced Statistical Concept",
     context: "Causal inference · TMLE",
     title: "From a bus pass to TMLE",
-    description: "Seven interactive problems on confounding, inverse probability weighting, the efficient influence function, logistic targeting, double robustness, misspecification, bias and overlap.",
+    description: "A sequence of interactive problems on confounding, inverse probability weighting, the efficient influence function, logistic targeting, double robustness, misspecification, bias and overlap.",
     url: "teaching/causal-inference/tmle/", action: "Start the story",
   },
   {

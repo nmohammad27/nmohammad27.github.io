@@ -7,14 +7,14 @@
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka."
+      content="Choose a subject, then open a section or follow the lessons in order. Explore causal inference, machine learning, basic statistics and advanced statistics."
     />
     <link rel="icon" type="image/svg+xml" href="assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/teaching.html" />
     <meta property="og:title" content="Teaching | Nur Mohammad" />
     <meta
       property="og:description"
-      content="Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka."
+      content="Choose a subject, then open a section or follow the lessons in order. Explore causal inference, machine learning, basic statistics and advanced statistics."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
@@ -25,9 +25,11 @@
       } catch {}
     </script>
     <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
-    <script src="data/content.js?v=nm27b" defer></script>
-    <script src="assets/js/site.js?v=nm27a" defer></script>
+    <script src="data/content.js?v=courses" defer></script>
+    <script src="assets/js/site.js?v=courses" defer></script>
     <script defer src="assets/js/visits.js" data-label="teaching"></script>
+    <link rel="stylesheet" href="teaching/course/directory.css" />
+    <script type="module" src="teaching/course/directory.js"></script>
   </head>
   <body id="top" data-page="teaching">
     <a href="#main" class="skip">Skip to content</a>
@@ -60,30 +62,24 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <div class="intro"><h1>Teaching</h1>
-        <p>Start with a puzzle, work through a derivation or change a model in the interactive lab. I use these materials in my work as a student tutor at the University of Dhaka.</p>
-      </div>
-      <section id="materials" class="library">
-        <h2>Teaching materials</h2>
-        <div class="filterbar">
-          <div id="filters" aria-label="Show by type" role="group"></div>
-          <label class="search"
-            ><i data-icon="search"></i
-            ><input
-              type="search"
-              id="search"
-              placeholder="Search materials"
-              aria-label="Search materials"
-          /></label>
+      <div id="directory">
+        <div class="course-head">
+          <div><h1>Teaching</h1><p>Choose a subject, then open a section or follow the lessons in order.</p></div>
+          <label class="find-course"><i data-icon="search"></i><input type="search" id="course-search" placeholder="Search all subjects" aria-label="Search all subjects"></label>
         </div>
-        <div class="visually-hidden" id="results" role="status"></div>
-        <p class="empty" hidden>
-          <span id="empty-message">No matches.</span>
-          <button id="reset" class="plain">Show all materials</button>
-        </p>
-        <div id="resources"></div>
-      </section>
-      <section id="mouse-maze" class="maze-demo" aria-labelledby="maze-title">
+        <div class="course-layout" id="materials">
+          <aside class="course-rail">
+            <span class="course-small">Subjects</span>
+            <nav id="subjects" aria-label="Subjects"></nav>
+            <div id="resume" hidden></div>
+          </aside>
+          <div><span id="match-count" role="status"></span><div id="syllabus"></div>
+            <noscript>Enable JavaScript for the course directory. <a href="notes/articles/simpsons-paradox.html">Read about Simpson’s paradox</a> or <a href="teaching/statistical-concepts/mean-median-robustness.html">compare the mean and median</a>.</noscript>
+          </div>
+        </div>
+      </div>
+      <div data-exercise="mouse-maze" hidden><a class="catalog-back" href="#chance">← Back to probability</a>
+<section id="mouse-maze" class="maze-demo" aria-labelledby="maze-title">
         <div class="maze-copy">
           <span class="eyebrow">Interactive probability puzzle</span>
           <h2 id="maze-title">Can a mouse escape the maze?</h2>
@@ -179,6 +175,7 @@
           <p class="maze-sim-note" id="maze-sim-note">Run the experiment to see how the sample average behaves.</p>
         </div>
       </section>
+    </div>
     </main>
     <footer>
       <div class="inner">

@@ -24,9 +24,9 @@
         document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="assets/css/style.css?v=nm27a" />
-    <script src="data/content.js?v=nm27a" defer></script>
-    <script src="assets/js/site.js?v=nm27a" defer></script>
+    <link rel="stylesheet" href="assets/css/style.css?v=courses" />
+    <script src="data/content.js?v=courses" defer></script>
+    <script src="assets/js/site.js?v=courses" defer></script>
     <script defer src="assets/js/visits.js" data-label="research"></script>
   </head>
   <body id="top" data-page="research">
@@ -70,8 +70,18 @@
           <p>A school gives bus passes to students who live nearby more often than to those who live far away. Pass holders miss fewer exams. How much of that difference comes from the pass, and how much comes from where students live? We see each student under only one policy.</p>
           <p>Machine learning can estimate the probability of receiving treatment and the mean outcome given treatment and baseline covariates. TMLE uses the first estimate to update the second for the effect of interest. I study how that update works and what makes the resulting uncertainty estimates reliable.</p>
           <p>For an observational contrast to identify a causal effect, we need a well-defined intervention, consistency, conditional exchangeability and positivity. <a href="lab.html#adjust">Try a two-group example</a> to see how treatment assignment changes a crude comparison.</p>
-          <div class="lab-link" style="margin:24px 0"><div><small>Seven interactive problems</small><h2>From a bus pass to TMLE</h2><p>Follow one school register from confounding to a targeted estimate. Compare bias and error across 20,000 simulations per setting.</p>
-          <div class="actions"><a href="teaching/causal-inference/tmle/">Start the story →</a><a href="teaching/causal-inference/tmle/#target">Targeting step</a><a href="teaching/causal-inference/tmle/#samples">Bias vs. sample size</a></div></div></div>
+          <div class="lab-link courses-home" style="margin:24px 0"><div>
+            <small>Interactive course</small><h2>From a bus pass to TMLE</h2>
+            <p>What does one student contribute to a population estimate? Follow the influence function, fit a targeted update and discover when one-step has lower error.</p>
+            <div class="actions">
+              <a href="teaching.html#tmle">TMLE course outline</a>
+              <a href="teaching/causal-inference/tmle/#influence">Influence functions</a>
+              <a href="teaching/causal-inference/tmle/#target">Targeting step</a>
+              <a href="teaching/causal-inference/tmle/#exact">One-step vs. TMLE</a>
+              <a href="teaching/causal-inference/tmle/#samples">Bias vs. sample size</a>
+              <a href="teaching.html#dml">Continue to DML →</a>
+            </div>
+          </div></div>
           <p class="advisor">
             Supervisor &nbsp;
             <a href="https://scholar.google.com/citations?user=DHfCDZcAAAAJ&amp;hl=en">Dr. A. H. M. Mahbub-ul Latif</a>

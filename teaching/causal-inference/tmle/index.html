@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>From a bus pass to TMLE | Nur Mohammad</title>
+    <title>Targeted learning and TMLE | Nur Mohammad</title>
     <meta name="author" content="Nur Mohammad" />
     <meta
       name="description"
-      content="Work through seven causal inference problems with interactive plots, logistic targeting and repeated sampling."
+      content="Study influence functions, score orthogonality, logistic targeting and the finite-sample behavior of TMLE and one-step estimators."
     />
     <link rel="icon" type="image/svg+xml" href="../../../assets/images/mark.svg" />
     <link rel="canonical" href="https://nmohammad27.github.io/teaching/causal-inference/tmle/" />
-    <meta property="og:title" content="From a bus pass to TMLE" />
+    <meta property="og:title" content="Targeted learning and TMLE" />
     <meta
       property="og:description"
-      content="Work through seven causal inference problems with interactive plots, logistic targeting and repeated sampling."
+      content="Study influence functions, score orthogonality, logistic targeting and the finite-sample behavior of TMLE and one-step estimators."
     />
     <meta property="og:image" content="https://nmohammad27.github.io/assets/images/portrait.webp" />
     <script>
@@ -24,16 +24,16 @@
         document.documentElement.dataset.palette = palette;
       } catch {}
     </script>
-    <link rel="stylesheet" href="../../../assets/css/style.css?v=nm27a" />
-    <script src="../../../data/content.js?v=nm27a" defer></script>
-    <script src="../../../assets/js/site.js?v=nm27a" defer></script>
+    <link rel="stylesheet" href="../../../assets/css/style.css?v=courses" />
+    <script src="../../../data/content.js?v=courses" defer></script>
+    <script src="../../../assets/js/site.js?v=courses" defer></script>
     <link rel="stylesheet" href="../../../apps/statlab-ai/assets/katex.css">
-    <link rel="stylesheet" href="lab.css">
+    <link rel="stylesheet" href="../../../teaching/course/reader.css">
     <script defer src="../../../apps/statlab-ai/assets/katex.js"></script>
-    <script type="module" src="reader.js"></script>
+    <script type="module" src="../../../teaching/course/reader.js"></script>
     <script defer src="../../../assets/js/visits.js" data-label="tmle"></script>
   </head>
-  <body id="top" data-page="tmle" data-root="../../../">
+  <body id="top" data-page="course" data-start="compare" data-root="../../../">
     <a href="#main" class="skip">Skip to content</a>
     <header class="topbar">
       <div class="inner bar">
@@ -46,9 +46,9 @@
           <a href="../../../publications.html">Publications</a>
           <a href="../../../projects.html">Projects</a>
           <a href="../../../apps/">Software</a>
-          <a href="../../../teaching.html">Teaching</a>
+          <a href="../../../teaching.html" aria-current="page">Teaching</a>
           <a href="../../../notes.html">Notes</a>
-          <a href="../../../lab.html" aria-current="page">Lab</a>
+          <a href="../../../lab.html">Lab</a>
         </nav>
         <div class="tools">
           <a href="../../../cv.html" class="cv" data-cv aria-label="Open academic CV"
@@ -64,15 +64,18 @@
       </div>
     </header>
     <main class="inner" id="main">
-      <a class="lab-kicker" href="../../../research.html#tmle">← Causal inference · Research</a>
-      <h1>From a bus pass to TMLE</h1>
-      <p>Seven problems about decisions, missing outcomes and targeted maximum likelihood estimation. The stories are fictional. The simulation results come from my R experiments. One percentage point is written as 1 pp.</p>
-      <nav id="chapters" aria-label="Choose a problem"></nav>
-      <noscript>These plots require JavaScript. Read the <a href="../../../research.html#tmle">research introduction</a> or the <a href="https://tlverse.org/tlverse-handbook/tmle3.html">TMLE chapter</a>.</noscript>
+      <div id="course-reader">
+        <div class="reader-tools">
+          <div class="trail"><a href="../../../teaching.html">Teaching</a> / <a id="unit-link" href="../../../teaching.html#causal">Targeted learning and TMLE</a></div>
+          <select id="chapters" aria-label="Jump to a lesson"></select>
+        </div>
+        <div class="route" aria-hidden="true"><div id="progress"></div></div>
+      </div>
+      <noscript>Enable JavaScript for these interactive lessons. <a href="../../../teaching.html">Return to Teaching</a>.</noscript>
       <section id="case" aria-labelledby="question">
         <div>
           <span id="number" class="lab-kicker"></span>
-          <h2 id="question" tabindex="-1"></h2>
+          <h1 id="question" tabindex="-1"></h1>
           <p id="story"></p>
           <p id="task"></p>
           <div class="control-title"><strong>Try it yourself</strong><button id="reset-lab">Reset</button></div>
@@ -89,12 +92,14 @@
         <div><span class="lab-kicker">From story to equation</span><h2>How the numbers work</h2></div>
         <div>
           <div id="math"></div>
+          <div class="lab-kicker test-label">Check your thinking · Open for the solution</div>
           <details id="reveal"><summary id="check"></summary><p id="answer"></p></details>
-          <div class="stat-links"><a id="ask" href="../../../apps/statlab-ai/">Discuss this problem in StatLab AI ↗</a><a href="../../../lab.html#adjust">Two-group warm-up →</a></div>
+          <div class="stat-links"><a id="ask" href="../../../apps/statlab-ai/">Discuss this problem in StatLab AI ↗</a><a id="memo">Study note →</a></div>
         </div>
       </section>
       <nav class="lesson-nav" aria-label="Continue learning"><a id="back">← Previous</a><a id="next"></a></nav>
-      <p class="source">Methods and further reading · <a href="https://tlverse.org/tlverse-handbook/tmle3.html">The TMLE Framework</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9225669/">Positivity and model specification</a> · <a href="https://github.com/nmohammad27/nmohammad27.github.io/tree/main/teaching/causal-inference/tmle">Code and simulation notes</a></p>
+      <p class="source" id="sources"></p>
+      <p class="source">Teaching examples use fictional scenarios and synthetic data. Differences in percentages are measured in percentage points (pp).</p>
     </main>
     <footer>
       <div class="inner">

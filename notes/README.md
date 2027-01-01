@@ -1,8 +1,5 @@
-# Statistical Notes
+# Notes
 
-- `articles/` contains full-length HTML explanations.
-- `images/` contains images used by those articles.
-- Short note summaries and category labels are managed in `data/content.js`.
+The Notes directory uses the four subjects and sections in [the course map](../teaching/course/map.js). Each interactive lesson contributes its own study question, context and answer. Edit the lesson itself to update that note.
 
-Use the exact topic `Statistical Myth` for a note about a common statistical
-misconception. The Notes page already includes that filter.
+For a separate note, add a record with a stable ID, topic, title and paragraphs to `notes` in `data/content.js` and reference its ID in the relevant section's `notes` list. The optional `related` pair links to a longer explanation. Place full articles under `articles/`, worked problems under `problem/` and illustrations under `images/`. Preserve existing IDs and check `notes.html#your-id` from a local server.

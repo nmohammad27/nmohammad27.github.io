@@ -1774,3 +1774,8 @@ h2,h3,summary strong {letter-spacing:-.036em;font-weight:630}
 .work-controls button span { margin:0; color:inherit }
 .work-controls svg { width:15px; height:15px }
 @media (pointer:coarse) { .work-controls button { width:38px; height:38px } }
+
+/* Course links on the home and research pages */
+.courses-home > div {min-width:0}
+.courses-home .actions a {margin:0;max-width:100%}
+.courses-home h2 {max-width:34ch;line-height:1.2}

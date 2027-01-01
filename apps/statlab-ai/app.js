@@ -697,6 +697,17 @@ const lesson=new URLSearchParams(location.search).get("lesson");
 if(!snapshot && Object.hasOwn(StatTeaching.questions,lesson)){
  style="standard";input.value=StatTeaching.questions[lesson];topUI();sizeInput();
  history.replaceState(null,"",location.pathname);
+}else if(lesson && !snapshot && !input.value){
+ // Only local course records may draft a question. Sending still requires a user action.
+ const originalURL=location.href;
+ import("../../teaching/course/map.js").then(({findLesson})=>{
+  const row=findLesson(lesson);
+  if(!row||input.value||pending||snapshot||chat||location.href!==originalURL)return;
+  const l=row.lesson;
+  style="standard";
+  input.value=[l.label+" — "+l.title,l.story,l.task,"Work through the following question using the lesson's assumptions. Explain the reasoning visually, derive the formula and check the numbers.",l.check,"Lesson context",l.math].join("\n\n");
+  topUI();sizeInput();history.replaceState(null,"",location.pathname);
+ }).catch(()=>toast("The lesson could not load. You can still type a question."));
 }
 if(oldVersion){if(list.length)persist();else oldVersion=false}
 fetch(api+"/health",{cache:"no-store"}).then(r=>r.json()).then(data=>{

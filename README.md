@@ -43,6 +43,8 @@ The demonstrations in lab.html use assets/js/lab.js. Add a record to materials w
 │   ├── academic-service/
 │   └── workshops/
 ├── teaching/
+│   ├── course/                   # Shared course map, reader and tests
+│   ├── causal-inference/         # Foundations, TMLE and DML
 │   ├── seminar-conference-talks/
 │   ├── statistical-concepts/
 │   │   └── slides/               # Companion decks and concept slide PDFs
@@ -63,7 +65,7 @@ See [`MIGRATION.md`](MIGRATION.md) for the exact old-to-new file mapping.
 
 ## The main rule: content data vs. files
 
-- **`data/content.js`** controls what appears in the Teaching and Notes lists, plus profile links, news and publications.
+- **`teaching/course/map.js`** orders the course, notes and lab. **`data/content.js`** holds resources, standalone notes, profile links, news and publications.
 - **The folders under `teaching/`, `notes/`, `research/` and `cv/` hold the actual files.**
 - **`assets/` holds shared code, fonts and images.** Edit `assets/css/style.css` only when changing the design; edit `assets/js/site.js` for site-wide behaviour.
 
@@ -75,80 +77,9 @@ url: "teaching/statistical-concepts/my-new-lesson.html"
 
 Do not put a leading `/` in these data URLs. This keeps the links working on GitHub Pages and local previews.
 
-## Teaching: add a new resource
+## Teaching, Notes and Lab
 
-The Teaching page has seven permanent categories, shown in this order:
-
-1. Seminar & Conference Talks
-2. Statistical Concept
-3. Advanced Statistical Concept
-4. Puzzle Problem
-5. ML Concept
-6. Worksheet
-7. Programming
-
-The filters are intentionally configured to show all seven categories. The lab experiments also appear here.
-
-### Add a PDF, worksheet, talk or programming file
-
-1. Upload the file to the matching folder:
-   - Talk or conference presentation → `teaching/seminar-conference-talks/`
-   - Worksheet → `teaching/worksheets/`
-   - R/Python/programming material → `teaching/programming/`
-   - Companion slides for a lesson → that lesson category's `slides/` folder
-2. Add an object to the `materials` array in `data/content.js`.
-3. Set `type` to the exact category label above.
-4. Give the entry a unique `id`, title, short description, root-relative `url` and action label.
-5. Commit the file and `data/content.js` together.
-
-Example:
-
-```js
-{
-  id: "new-r-lab",
-  type: "Programming",
-  context: "R · Simulation",
-  title: "A New R Simulation Lab",
-  description: "A short explanation of what students will learn and practise.",
-  url: "teaching/programming/new-r-lab.R",
-  action: "Download R script",
-  download: true,
-},
-```
-
-For PDFs, omit `download: true` unless you want the browser to download rather than open the file.
-
-### Add a full interactive statistical lesson
-
-1. Create the HTML file in `teaching/statistical-concepts/` or `teaching/advanced-statistical-concepts/`. Put an ML lesson in `teaching/ml-concepts/`.
-2. Use one of the existing lesson pages as a template. The shared stylesheet, scripts and logo are two levels above the lesson, so use paths such as:
-   - `../../assets/css/style.css`
-   - `../../data/content.js`
-   - `../../assets/js/site.js`
-   - `../../assets/images/mark.svg`
-3. Set the body to include `data-root="../../"` so the shared navigation and CV links work.
-4. Add the lesson to `materials` in `data/content.js` with the matching category `type`.
-5. If it has a companion PDF, place that PDF in the category's `slides/` folder and link it from the lesson.
-
-### Add a new teaching category
-
-The seven categories above are already established. If a genuinely new category is needed later, update the category array passed to `listing("#resources", ...)` in `assets/js/site.js`, then use the exact same label in the new `materials` entries. Add the matching folder under `teaching/`.
-
-## Adding a statistical explanation or problem to Notes
-
-The Notes page groups entries into five categories.
-
-- Statistical inference
-- Sampling and estimation
-- Statistical reasoning
-- Descriptive statistics
-- Problems
-
-To add a short note, add an object to the `notes` array in `data/content.js`. Each note needs a unique `id`, `topic`, `title` and `paragraphs` array. For a worked problem, use the following topic.
-
-```js
-topic: "Problems"
-```
+Read the [course maintenance guide](teaching/README.md) to add a lesson or assign a resource to its subject and section. Each interactive lesson supplies a worked problem, a note and an experiment. For a separate resource, create a `materials` record in `data/content.js` and put the ID in the appropriate group's `extras`. For a separate note use `notes` in both files.
 
 Keep existing note IDs unchanged: IDs are used in page links and bookmarks.
 
@@ -184,11 +115,11 @@ related: ["Read the full explanation", "notes/articles/my-new-article.html"]
 
 ## Current interactive feature
 
-The Teaching page now features **Mouse in a Maze**. Visitors can step through random door choices, see how time accumulates when the mouse loops back, and run a many-mouse simulation. The linked lesson explains the first-step expectation equation and why the expected escape time is 15 minutes.
+The [Mouse in a Maze experiment](teaching.html#mouse-maze) is in Basic statistics under Probability and decisions. Visitors can step through random door choices, see how time accumulates when the mouse loops back, and run a many-mouse simulation. The linked lesson explains the first-step expectation equation and why the expected escape time is 15 minutes.
 
 ## Interactive teaching tools
 
-- [TMLE lessons and numerical checks](teaching/causal-inference/tmle/README.md) describe the data, seven experiments and how to add another problem.
+- [TMLE lessons and numerical checks](teaching/causal-inference/tmle/README.md) describe the data, interactive experiments and how to add another problem.
 - The home plot lives in `assets/js/figure.js`. The three independently animated illustrations and their controls live in `assets/js/work.js`. The neural network and time series are illustrative.
 - [StatLab AI](apps/statlab-ai/) uses `teaching.js` to prepare editable drafts and draw charts from numeric Markdown tables. The default Story first mode applies to learning questions. Keep the teaching preference aligned with the Worker when editing it.
 - [Website statistics](statlab-ai-engine/worker/README.md) explains the separate Worker deployment. The public site includes [privacy controls](privacy.html) and sends page counts only after the Worker announces support.

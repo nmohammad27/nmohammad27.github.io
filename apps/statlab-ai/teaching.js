@@ -62,7 +62,11 @@ window.StatTeaching = (() => {
   }
   function enhance(body,question) {
     for(const table of Array.from(body.querySelectorAll('table')).slice(0,2))plot(table);
-    const topic=/overlap|positivity|influence function/i.test(question)?'overlap':
+    const topic=/orthogonal/i.test(question)?'orthogonality':
+      /one.step.*(?:beat|win|mse)|finite.sample risk/i.test(question)?'exact':
+      /efficient influence|\bEIF\b/i.test(question)?'eif':
+      /influence (?:function|curve)/i.test(question)?'influence':
+      /overlap|positivity/i.test(question)?'overlap':
       /sample size|rmse|misspecif/i.test(question)?'samples':/double robust/i.test(question)?'robustness':
       /propensit.*halv|halv.*propensit|risk curve/i.test(question)?'curve':
       /tmle|targeted maximum likelihood|clever covariate/i.test(question)?'target':
