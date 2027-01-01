@@ -4,6 +4,12 @@ Personal academic website for research, publications, projects, teaching resourc
 
 The site runs directly on GitHub Pages. Preview it with `python3 -m http.server 8080` from the repository root. Shared pages use the Midnight, Paper and Dusk themes. The homepage density plot supports keyboard controls and respects reduced motion.
 
+## GitHub Pages
+
+When adding or removing a public HTML page, update [sitemap.xml](sitemap.xml). Use the full HTTPS address and the directory URL for each index page. Omit redirects and the error page. [robots.txt](robots.txt) points to this sitemap.
+
+The [custom 404 page](404.html) lists moved documents and handles old browser bookmarks. Use paths starting with `/` on this page because GitHub Pages can serve it at any directory depth. See [MIGRATION.md](MIGRATION.md) for the original addresses.
+
 ## Publishing software
 
 Add an entry to the releases array in data/content.js with a unique id, kind, version, title, text, stack and links. Each link is a pair containing a label and a site-relative path or HTTPS URL. Copy the PAOD entry for an R package or the StatLab entry for a model. Use the specific Hugging Face model card, CRAN package or PyPI project URL once published. The catalog at apps/index.html renders these records automatically.
@@ -128,20 +134,20 @@ For PDFs, omit `download: true` unless you want the browser to download rather t
 
 The seven categories above are already established. If a genuinely new category is needed later, update the category array passed to `listing("#resources", ...)` in `assets/js/site.js`, then use the exact same label in the new `materials` entries. Add the matching folder under `teaching/`.
 
-## Notes: add a statistical explanation or myth
+## Adding a statistical explanation or problem to Notes
 
-The Notes page keeps its current categories and now also has **Statistical Myth**:
+The Notes page groups entries into five categories.
 
 - Statistical inference
 - Sampling and estimation
 - Statistical reasoning
 - Descriptive statistics
-- Statistical Myth
+- Problems
 
-To add a short note, add an object to the `notes` array in `data/content.js`. Each note needs a unique `id`, `topic`, `title` and `paragraphs` array. To place a note in the myth category, set:
+To add a short note, add an object to the `notes` array in `data/content.js`. Each note needs a unique `id`, `topic`, `title` and `paragraphs` array. For a worked problem, use the following topic.
 
 ```js
-topic: "Statistical Myth"
+topic: "Problems"
 ```
 
 Keep existing note IDs unchanged: IDs are used in page links and bookmarks.

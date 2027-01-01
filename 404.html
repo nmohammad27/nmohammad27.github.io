@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found | Nur Mohammad</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/mark.svg" />
+    <script>
+      try {
+        const palette = localStorage.getItem("nm-theme") || "dark";
+        document.documentElement.dataset.theme = palette === "light" ? "light" : "dark";
+        document.documentElement.dataset.palette = palette;
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/assets/css/style.css?v=nm27a" />
+    <script src="/data/content.js?v=nm27a" defer></script>
+    <script src="/assets/js/site.js?v=nm27a" defer></script>
+    <style>
+      body { --serif: var(--ui); }
+      .opening { padding-block: clamp(42px, 9vh, 110px); }
+      .opening svg.curve { width: 100%; max-width: 490px; justify-self: end; color: var(--blue); }
+      details { border-block: 1px solid var(--line); }
+      summary { display: flex; justify-content: space-between; border: 0; padding: 20px 0; font-weight: 600; color: var(--ink); cursor: pointer; }
+      summary::after {
+        content: "";
+        width: 9px;
+        height: 9px;
+        margin-right: 5px;
+        border: solid var(--blue);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      details[open] summary::after { transform: rotate(225deg); }
+      ul { margin: 0 0 24px; padding: 0; list-style: none; columns: 2 320px; column-gap: 36px; }
+      li { padding: 6px 0; break-inside: avoid; }
+      @media (max-width: 780px) {
+        .opening svg.curve { display: block; width: min(90%, 360px); margin: 28px auto 0; }
+      }
+    </style>
+  </head>
+  <body id="top" data-page="missing" data-root="/">
+    <a href="#main" class="skip">Skip to content</a>
+    <header class="topbar">
+      <div class="inner bar">
+        <a class="brand" href="/"
+          ><img src="/assets/images/mark.svg" width="35" height="35" alt="" />Nur Mohammad</a
+        >
+        <nav id="nav" aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/research.html">Research</a>
+          <a href="/publications.html">Publications</a>
+          <a href="/projects.html">Projects</a>
+          <a href="/apps/">Software</a>
+          <a href="/teaching.html">Teaching</a>
+          <a href="/notes.html">Notes</a>
+          <a href="/lab.html">Lab</a>
+        </nav>
+        <div class="tools">
+          <a href="/cv.html" class="cv" data-cv aria-label="Open academic CV"
+            >CV <i data-icon="upRight"></i
+          ></a>
+          <button class="mode" aria-label="Choose color theme" title="Switch theme">
+            <i data-icon="moon"></i>
+          </button>
+          <button class="menu" aria-controls="nav" aria-label="Toggle navigation" aria-expanded="false">
+            <i data-icon="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="inner" id="main">
+      <div class="opening">
+        <div class="hello">
+          <span class="lab-kicker" id="status">Error 404</span>
+          <h1 id="heading">Page not found<span>.</span></h1>
+          <p class="pitch" id="message">This address may be out of date. Looking for slides, a worksheet or my CV? Check the list of moved files below.</p>
+          <div class="cta">
+            <a class="primary" id="destination" href="/">Back to home</a>
+            <a href="/teaching.html">Browse teaching <i data-icon="arrow"></i></a>
+          </div>
+        </div>
+        <svg class="curve" viewBox="0 0 480 192" aria-hidden="true" fill="none">
+          <path d="M10 157H470M202 16V164" stroke="var(--line)" />
+          <path d="M10 157C148 157 143 23 202 23S256 157 394 157" stroke="currentColor" stroke-width="2.5" />
+          <path d="M430 157V80" stroke="var(--muted)" stroke-dasharray="3 5" />
+          <circle cx="430" cy="157" r="14" fill="currentColor" opacity=".15" />
+          <circle cx="430" cy="157" r="5" fill="currentColor" />
+          <g text-anchor="middle" fill="var(--muted)" style="font: 14px var(--mono)">
+            <text x="89" y="184">−2σ</text><text x="202" y="184">μ</text><text x="315" y="184">+2σ</text>
+            <text x="430" y="68" fill="currentColor">+4.04σ</text>
+          </g>
+        </svg>
+      </div>
+      <details>
+        <summary>Moved documents and code</summary>
+        <ul>
+          <li><a data-from="/pdfs/nur-mohammad-cv.pdf" href="/cv/nur-mohammad-cv.pdf">Curriculum vitae</a></li>
+          <li><a data-from="/pdfs/4th-year-project-report.pdf" href="/research/undergraduate-project/report.pdf">Undergraduate project report</a></li>
+          <li><a data-from="/pdfs/dhaka-air-quality.pdf" href="/teaching/seminar-conference-talks/dhaka-air-quality-project-presentation.pdf">Dhaka air quality presentation</a></li>
+          <li><a data-from="/pdfs/holland-causal-inference.pdf" href="/teaching/seminar-conference-talks/holland-causal-inference.pdf">Causal inference · Holland</a></li>
+          <li><a data-from="/pdfs/r-fest.pdf" href="/teaching/seminar-conference-talks/r-fest.pdf">R-Fest</a></li>
+          <li><a data-from="/pdfs/course-101.pdf" href="/teaching/statistical-concepts/slides/course-101.pdf">Course 101</a></li>
+          <li><a data-from="/pdfs/optimization-in-r.pdf" href="/teaching/programming/optimization-in-r-slides.pdf">Optimization in R</a></li>
+          <li><a data-from="/pdfs/mean-median.pdf" href="/teaching/worksheets/mean-median.pdf">Mean and median worksheet</a></li>
+          <li><a data-from="/pdfs/bayesian-method-slides.pdf" href="/teaching/statistical-concepts/slides/bayesian-method-slides.pdf">Bayesian method</a></li>
+          <li><a data-from="/pdfs/likelihood-function-mle-slides.pdf" href="/teaching/statistical-concepts/slides/likelihood-function-mle-slides.pdf">Likelihood and maximum likelihood estimation</a></li>
+          <li><a data-from="/pdfs/random-sample-and-moments-slides.pdf" href="/teaching/statistical-concepts/slides/random-sample-and-moments-slides.pdf">Random samples and the method of moments</a></li>
+          <li><a data-from="/pdfs/bayesian-problem-solving-slides.pdf" href="/teaching/advanced-statistical-concepts/slides/bayesian-problem-solving-slides.pdf">Bayesian problem solving</a></li>
+          <li><a data-from="/pdfs/unbiasedness-and-consistency-slides.pdf" href="/teaching/advanced-statistical-concepts/slides/unbiasedness-and-consistency-slides.pdf">Unbiasedness and consistency</a></li>
+          <li><a data-from="/pdfs/uniform-distribution-mle-slides.pdf" href="/teaching/advanced-statistical-concepts/slides/uniform-distribution-mle-slides.pdf">Uniform distribution and maximum likelihood</a></li>
+          <li><a data-from="/walking-times.R" href="/teaching/programming/walking-times.R" download>Walking times · R script</a></li>
+        </ul>
+      </details>
+    </main>
+    <script>
+      // Only recover paths listed above. Never redirect from a user-supplied URL.
+      const movedFile = Array.from(document.querySelectorAll("a[data-from]"))
+        .find(link => link.dataset.from === location.pathname);
+      if (movedFile) {
+        const button = document.getElementById("destination");
+        const pageNumber = /^#page=[1-9][0-9]*$/.test(location.hash) ? location.hash : "";
+        document.title = "File moved | Nur Mohammad";
+        document.getElementById("status").textContent = "New address";
+        document.getElementById("heading").textContent = "File moved.";
+        document.getElementById("message").textContent = movedFile.textContent;
+        button.href = movedFile.href + pageNumber;
+        if (movedFile.hasAttribute("download")) {
+          button.textContent = "Download R script";
+          button.download = "";
+        } else {
+          button.textContent = "Open PDF";
+          location.replace(button.href);
+        }
+      }
+    </script>
+    <footer>
+      <div class="inner">
+        <div><b>Nur Mohammad</b><span>University of Dhaka</span></div>
+        <a data-email href="mailto:nmohammad@isrt.ac.bd">nmohammad@isrt.ac.bd</a>
+        <a href="#top">Back to top <i data-icon="up"></i></a>
+      </div>
+    </footer>
+  </body>
+</html>

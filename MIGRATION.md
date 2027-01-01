@@ -28,4 +28,6 @@ The website now keeps resources in folders by purpose. Use this table when movin
 | `notes-concepts/*.html` | `notes/articles/` |
 | `notes-concepts/images/*` | `notes/images/` |
 
-Old concept and Notes HTML URLs have redirect pages to the new lesson locations. The old PDF folder is retained only as a short note; update any external PDF bookmarks to the current paths above.
+Old concept and Notes HTML URLs have redirect pages to the new lesson locations.
+
+Use the current paths above when sharing files. GitHub Pages serves `404.html` at a missing address with HTTP status 404. In a browser with JavaScript, a listed old PDF address opens its current PDF and preserves a `#page=3` bookmark. The old R script address offers a download button. The file list works without JavaScript. When moving another document, add its old path to `data-from` and its current path to `href` in that list.
