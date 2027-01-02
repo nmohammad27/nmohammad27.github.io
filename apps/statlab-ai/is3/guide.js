@@ -19,7 +19,7 @@ window.IS3Guide=(()=>{
   ['scores',/pathwise|score direction|parametric submodel/],
   ['eif',/\beif\b|efficient influence|দক্ষ প্রভাব/],
   ['influence',/influence (?:function|curve)|ইনফ্লুয়েন্স/],
-  ['remainder',/targeting (?:fails|failure)|targeting counterexample|solved score/],
+  ['remainder',/targeting (?:fails|failure)|targeting counterexample|solved score|solv\w* (?:an? |the )?(?:estimating equation|score equation)|both nuisance (?:models|functions|fits).*(?:wrong|incorrect|misspecif)/],
   ['gap',/mse gap|cross term|squared shift/],
   ['noise',/sparse cells|noisy weights/],
   ['enumeration',/two.group enumeration/],

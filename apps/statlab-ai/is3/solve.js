@@ -177,29 +177,30 @@ window.IS3Solve=(()=>{
    if(/(?:treated mean|orthogonality|augmented)/.test(s)&&classify('slope',/orthogonality|score derivative/.test(s))&&/\bslope\b|derivative/.test(s)&&/\b(?:h|fitted chance)\s*(?:=|:|is)?\s*[\d.]/.test(s)){
      const v=fields(s,{g:'g|true chance',h:'h|fitted chance',c:'c|multiplier',u:'u|direction'});
      if(!v||!(v.h>0&&v.h<=1&&v.g>0&&v.g<=1))return need('both probabilities, the multiplier and a direction for one group','Treated mean score derivative. g=.3, h=.3, c=.8, u=2.');
-     const slope=v.u*(1-v.c*v.g/v.h);
-     return emit(slope,'**Directional derivative = '+f(slope)+'.**',
+     const evaluate=c=>[v.u,-v.u*c*v.g/v.h,v.u*(1-c*v.g/v.h)];
+     const slope=evaluate(v.c)[2];
+     return {experiment:{kind:"slope",initial:v.c,evaluate},...emit(slope,'**Directional derivative = '+f(slope)+'.**',
        'A school forecasts attendance under universal offers. Suppose the analyst moves the outcome forecast by t times '+v.u+' while keeping the register and access model fixed. Does the correction cancel that change?',
        'For this group, the expected augmented contribution is q + c g (p−q)/h. Replace q by q+tu. The direct term changes by tu and the correction changes by −ctug/h. Divide their sum by t.',
        '$$u(1-cg/h)='+v.u+'(1-('+v.c+')('+v.g+')/'+v.h+')='+f(slope)+'.$$',
-       (slope===0?'The local slope is zero for this direction. A zero in one direction alone cannot prove full orthogonality.':'A nonzero slope exposes first-order sensitivity here.')+' For multiple groups, average these contributions with the group shares.');
+       (slope===0?'The local slope is zero for this direction. A zero in one direction alone cannot prove full orthogonality.':'A nonzero slope exposes first-order sensitivity here.')+' For multiple groups, average these contributions with the group shares.')};
    }
    if(/(?:mse|mean squared error|expected squared error)/.test(s)&&!/(?:clipp|truncat|stabili|cross.fit|one.step minus|estimated propensity|covariates|risk ratio)/.test(s)&&classify('risk',/one.step.*tmle|tmle.*one.step/.test(s))&&/one.step/.test(s)&&/tmle/.test(s)&&/\b[ngpq]\s*(?:is|:|=)?\s*[\d.]/.test(s)){
      if(point&&!/gap|tmle minus|difference/.test(s))return null;
      const v=fields(s,{n:'n',g:'g',p:'p',q:'q'});
      if(!v||!(v.n>=1&&v.n<=1000&&Number.isInteger(v.n)&&v.g>=.0001&&v.g<1&&prob(v.p)&&prob(v.q)))return need('integer n from 1 to 1,000, known g from .0001 to below 1, and risks p and q between 0 and 1','Compare one-step and TMLE MSE. n=60, g=.1, p=.4, q=.35.');
-     const {n,g,p,q}=v,b=q-p,sigma=p*(1-p),empty=(1-g)**n;
+     const {n,g,p,q}=v,sigma=p*(1-p),empty=(1-g)**n;
      let sum=0,logChoose=0;
      for(let i=1;i<=n;i++){logChoose+=Math.log(n+1-i)-Math.log(i);sum+=Math.exp(logChoose+i*Math.log(g)+(n-i)*Math.log1p(-g))/i}
-     const os=(sigma+(1-g)*b*b)/(n*g),tm=sigma*sum+empty*b*b,d=tm-os;
-     return emit(Math.abs(d)<1e-14?0:d,'**'+(Math.abs(d)<1e-14?'The risks agree to numerical precision':d>0?'Raw one-step has lower MSE':'TMLE has lower MSE')+'.** The gap (TMLE minus one-step) is '+f(Math.abs(d)<1e-14?0:d)+'.',
+     const evaluate=x=>[(sigma+(1-g)*(x-p)**2)/(n*g),sigma*sum+empty*(x-p)**2];
+     const [os,tm]=evaluate(q),d=tm-os;
+     return {experiment:{kind:"risk",initial:q,reference:p,evaluate},...emit(Math.abs(d)<1e-14?0:d,'**'+(Math.abs(d)<1e-14?'The risks agree to numerical precision':d>0?'Raw one-step has lower MSE':'TMLE has lower MSE')+'.** The gap (TMLE minus one-step) is '+f(Math.abs(d)<1e-14?0:d)+'.',
        'Imagine '+n+' students independently offered a voucher with probability '+g+'. Before the draw we expect '+f(n*g)+' offers. But what happens to the observed fraction if only one student is offered a voucher?',
        'Assume no covariates, a fixed external forecast q = '+q+', known assignment probability g and independent binary outcomes of risk p = '+p+' under an offer. Let M count offers and S count successes among them. Raw one-step uses q + (S−Mq)/(ng). The targeted fraction uses S/M when M is positive and keeps q for zero offers.',
        table(['Estimator','MSE'],[['Raw one-step',f(os)],['TMLE',f(tm)]]),
        'With v=p(1−p) and b=q−p, averaging the variance of the weighted residual gives $$R_O=\\frac{v+(1-g)b^2}{ng}.$$ For M drawn from Binomial(n,g), average conditional risks v/M for M>0 and b² for M=0.',
        '$$R_T=v\\sum_{m=1}^n \\frac{P(M=m)}{m}+(1-g)^n b^2.$$',
-       'Probability of zero offers is '+f(100*empty)+'%. Try moving the pilot q toward p. The ordering depends on this design and the starting forecast.',
-       '[Explore the interactive comparison](https://nmohammad27.github.io/teaching/causal-inference/tmle/#exact)');
+       'Probability of zero offers is '+f(100*empty)+'%. Try changing the pilot q while keeping p fixed. The ordering depends on this design and the starting forecast.')};
    }
    if((!point||s.includes('threshold'))&&classify('cost',/false (alarm|positive) cost/.test(s))&&/\b(?:cost|costs)\b/.test(s)&&/\b(?:miss|negative)\b/.test(s)){
      const v=fields(s,{f:'false (?:positive|alarm) cost',m:'(?:false negative|miss) cost',p:'probability|risk'});

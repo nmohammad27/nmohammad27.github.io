@@ -454,7 +454,13 @@ function showMessage(c,m,i){
  }
  if(user)body.textContent=m.content;else if(m.content){
    rich(body,m.content);
-   if(!m.issue)StatTeaching.enhance(body,c.messages[i-1]?.content||"");
+   if(!m.issue&&(m.source!=="is3-local"||m.content.includes("\n\n"))){
+     const question=c.messages[i-1]?.content||"";
+     StatTeaching.enhance(body,question);
+     if(m.model==="is3"&&m.source==="is3-local"){
+       try{window.IS3Explore?.(body,question,m.content)}catch{ /* keep the full text calculation */ }
+     }
+   }
    if(!m.issue&&m.model==="is3"&&m.source==="is3-cf-lora"&&window.IS3Guide)
      IS3Guide.show(body,c.messages[i-1]?.content||"",rich,m.responseStyle,m===c.messages.at(-1)&&m.content.trim().split(/\s+/).length<85).catch(()=>{});
  }
