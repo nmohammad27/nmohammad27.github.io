@@ -2,6 +2,7 @@ import {slider,choice,stats,array,ticks,lines,table,pct,fixed,mean,bars} from '.
 export const lessons=[
 {
  id:'validation',label:'Validation error',title:'Should a route planner memorize yesterday’s delays?',
+ keywords:["overfitting", "overfit", "underfitting", "underfit", "cross validation", "training error", "data leakage", "ওভারফিটিং"],
  story:'Four bus stops have long-run delays of 6, 8, 10 and 12 minutes. Yesterday there was a local disruption. A planner can follow every bump or shrink each observation toward nine minutes. Tomorrow’s measurements are already in a sealed envelope.',
  task:'Choose how strongly to follow yesterday before inspecting the errors. Compare training loss with tomorrow’s loss.',
  controls:[slider('mix','Follow yesterday',100,0,100,5,'%'),choice('shock','Tomorrow','new',{new:'New disruptions',repeat:'Yesterday repeats'})],
@@ -20,6 +21,7 @@ Differentiate with respect to t. Divide the inner product of training deviations
 },
 {
  id:'threshold',label:'Classification decisions',title:'Which pupils should get a reminder?',
+ keywords:["classification threshold", "decision threshold", "false positive cost", "false negative cost"],
  story:'A teacher can send reminders to pupils predicted to miss a study session. Four risk groups each contain ten pupils. The teacher dislikes unnecessary messages, but missing a pupil who needs help costs more.',
  task:'Choose a threshold. Raise the cost of a missed case and compare the cheapest rule with the most accurate rule.',
  controls:[slider('t','Send at or above',50,0,100,5,'%'),slider('cost','Cost of missing a case',4,1,12)],
@@ -38,6 +40,7 @@ The observed cost is FP+c×FN. When c=4, the threshold is 20%. This classificati
 },
 {
  id:'calibration',label:'Calibration and ranking',title:'Can the best ranked forecast still mislead a school?',
+ keywords:["calibration", "Brier score", "calibrated probabilities", "ROC AUC", "AUC"],
  story:'The same forty pupils are ranked by predicted risk. A new model pushes the low scores lower and the high scores higher. The order looks identical. The school uses the scores to budget for transport.',
  task:'Increase the confidence multiplier. Check whether the predictions still match the observed group proportions.',
  controls:[slider('power','Confidence multiplier × 10',20,2,35)],

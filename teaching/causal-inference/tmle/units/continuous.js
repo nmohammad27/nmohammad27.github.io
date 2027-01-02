@@ -2,6 +2,7 @@ import {beta} from '../comparisons.js';
 import {choice,stats,bars,pct,fixed,table} from '../../../course/tools.js';
 export default {
  id:'continuous',label:'Cross-fitted case study',title:'Does the result survive a more realistic prediction problem?',
+ keywords:["continuous covariate", "cross fitted case"],
  story:'The district replaces its two neighborhoods with continuous travel and household scores plus a binary indicator. Mina can no longer use two cell averages. She tries five-fold logistic ridge predictions and compares corrections on exactly the same simulated registers.',
  task:'Compare known and learned access. Stress the assignment mechanism. Does clipping the raw answer or flooring fitted probabilities change your conclusion?',
  controls:[choice('n','Sample size','100',{100:'100',500:'500'}),choice('alpha','Outcome intercept','-2.5',{'-2.5':'−2.5 (lower risk)','-0.5':'−0.5 (higher risk)'}),choice('mode','Access','Original',{Original:'Original',Stress:'Poor overlap'}),choice('fit','Prediction scheme','FitBoth',{Oracle:'Both true',NearTrue:'Near risk, true access',NearFit:'Near risk, fitted access',FitTrue:'Fitted risk, true access',FitBoth:'Both fitted',FitFloor:'Both fitted, 5% floor'})],

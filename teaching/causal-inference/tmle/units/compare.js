@@ -4,6 +4,7 @@ import {slider} from '../../../course/tools.js';
 
 export default {
  id:'compare',label:'Confounding',title:'Did the bus pass prevent exam absences?',
+ keywords:["causal inference", "confounding", "bus pass", "কার্যকারণ"],
  story:'Mina organizes exam transport in Dhaka. Half the students live far from school. Only 5% of them get an offer, compared with 55% of nearby students. Her register shows far fewer absences among students with an offer. Should she credit the whole difference to the pass?',
  task:'Move the passes toward distant students. Can the crude comparison reverse even when a pass helps in both groups?',
  controls:[slider('remote','Distant offer rate',5,1,99,1,'%'),slider('near','Nearby offer rate',55,1,99,1,'%')],

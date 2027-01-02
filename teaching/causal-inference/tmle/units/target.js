@@ -3,6 +3,7 @@ import {lines,pct,stat,table} from '../plots.js';
 import {slider,choice,array,f2,short} from '../../../course/tools.js';
 
 export default {id:'target',label:'Logistic targeting',title:'Can one student move an entire prediction curve?',
+ keywords:["TMLE", "targeted maximum likelihood estimation", "targeted learning", "clever covariate", "টিএমএলই"],
  story:'A second school sends Mina a tiny register. Only one distant student received a pass, and that student missed the exam. Nearby, all 21 recipients attended. The old forecast says 32% and 12% will be absent. Which forecast will the targeting step move further?',
  task:'Slide from the initial forecast to the fitted update. Watch the weighted residual approach zero. Switch registers to see the direction change.',
  controls:[choice('draw','Register','1',{'1':'One distant offer','2':'Two distant offers','3':'Three distant offers'}),choice('g','Offer probabilities','train',{train:'Estimated separately',known:'Known probabilities'}),slider('progress','Fraction of fitted update',0,0,100,1,'%')],

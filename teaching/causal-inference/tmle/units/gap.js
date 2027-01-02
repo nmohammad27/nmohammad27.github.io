@@ -2,6 +2,7 @@ import {paired} from '../comparisons.js';
 import {choice,sampleSize,stats,pct,signed,fixed,table} from '../../../course/tools.js';
 export default {
  id:'gap',label:'Where the MSE gap comes from',title:'Which part of the update cost us accuracy?',
+ keywords:["MSE gap", "cross term", "squared shift"],
  story:'Mina compares the same 20,000 simulated registers twice. Her colleague sees a larger second-order remainder and blames it for every loss. Mina asks whether the update also counters some of the original sampling error.',
  task:'Start with true access and nearly correct predictions. Switch to poor predictions. Then choose the decomposition by source. Can TMLE lose when the product remainder is zero?',
  controls:[sampleSize,choice('q','Starting risk','Near',{Near:'2 pp too high',Far:'25 pp too high',Oracle:'True risks',Train:'Independent training'}),choice('g','Access used','True',{True:'True 5% and 55%',Under:'2.5% and 55%',Over:'12.5% and 55%',Train:'Independent training'}),choice('view','Decomposition','loss',{loss:'By change in loss',sources:'By error source'})],

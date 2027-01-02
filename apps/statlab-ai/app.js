@@ -9,6 +9,7 @@ const MODELS={
 };
 let toolsOnly = false, nativeStories = false;
 const STYLES={standard:"Story first",study:"Step by step",brief:"Concise",code:"Code first"};
+const aboutStatLab="Who created StatLab AI? Where can I explore the teaching material?";
 const prompts=[
   {label:"Explain a concept",icon:"lightbulb",color:"#d78a15",list:[
     StatTeaching.questions.compare,
@@ -255,7 +256,9 @@ function promptDialog(category){
  const w=modal(category?.label||"Prompt library",true);
  w.append(para("Choose a starting point, then edit it before sending."));
  const results=el("div","dialog-list");
- for(const x of (category?[category]:prompts)){
+ const groups=category?[category]:[...prompts];
+ if(!category&&activeModel==="is3"&&!toolsOnly)groups.unshift({label:"About StatLab",list:[aboutStatLab],icon:"book-open",color:"var(--blue)"});
+ for(const x of groups){
   if(!category)results.append(el("div","section-label",x.label));
   for(const p of x.list){const b=button(p,()=>{
     done();mobileSide(false);if(snapshot)fresh();input.value=(input.value?input.value+"\n":"")+p;sizeInput();input.focus()
@@ -263,6 +266,55 @@ function promptDialog(category){
  }
  w.append(results)
 }
+
+// Search published material locally. Opening a source or drafting a question
+// should never submit an AI request or replace an unsent message.
+async function courseDialog(){
+ const wrap=modal("Find a lesson",true),finder=el("div","course-finder");
+ const search=field("","Search topics");
+ search.type="search";search.maxLength=180;
+ const type=el("select","field");type.setAttribute("aria-label","Material type");
+ for(const [value,title] of [["","All types"],["Lesson","Lessons"],["Note","Notes"],["Resource","Resources"],["Publication","Publications"]]){
+   type.add(new Option(title,value))
+ }
+ const filters=el("div","course-filters"),count=el("div","course-count","Loading the course catalogue…"),results=el("div","course-results");
+ count.setAttribute("role","status");
+ filters.append(search,type);
+ finder.append(filters,count,results);wrap.append(finder);search.focus();
+ const index=await window.IS3Guide?.preload();
+ if(!dialog.open||!finder.isConnected)return;
+ if(!index){
+   count.textContent="The catalogue could not load. Reload the page to try again.";
+   const a=el("a","","Open the course outline ↗");a.href="../../teaching.html";a.target="_blank";a.rel="noopener";
+   results.append(a);return;
+ }
+ function draw(){
+   const rows=index.search(search.value).filter(r=>!type.value||r.kind===type.value);
+   results.replaceChildren();
+   count.textContent=rows.length?rows.length+" result"+(rows.length===1?"":"s")+" · Open a source or draft a question.":"No matches. Try a different topic or select All types.";
+   for(const ref of rows){
+     const card=el("div","course-entry"),info=el("div","course-info");
+     info.append(el("small","",ref.kind+" · "+(ref.course?ref.section:ref.subject)));
+     const link=el("a","",ref.course?ref.name:ref.title);
+     link.href=ref.href;link.target="_blank";link.rel="noopener noreferrer";
+     link.append(el("span",""," ↗︎"));info.append(link);
+     if(ref.course)info.append(el("div","",ref.title));
+     if(ref.kind==="Publication")info.append(el("div","",ref.section));
+     const draft=button("Ask IS-3",()=>{
+       if(input.value.trim()||file)return toast("Save or clear your current draft before choosing a lesson.");
+       if(pending||snapshot||activeModel!=="is3"||toolsOnly)return toast("Start an IS-3 chat to use this question.");
+       done();mobileSide(false);
+       input.value=IS3Guide.draft(ref);
+       sizeInput();input.focus();
+     },"course-ask");
+     draft.setAttribute("aria-label","Ask IS-3 about "+ref.name);
+     card.append(info,draft);results.append(card);
+   }
+   results.scrollTop=0;
+ }
+ search.oninput=draw;type.onchange=draw;draw()
+}
+$("findLesson").onclick=courseDialog;
 
 // Chat lifecycle
 function local(c){return c&&!c.temporary&&!c.shared}
@@ -279,6 +331,7 @@ function openChat(c,temp=false){
  if(snapshot){thread.scrollTop=0;$("jump").hidden=nearEnd()}else scrollEnd()
 }
 function topUI(){
+ $("findLesson").hidden=activeModel!=="is3"||toolsOnly||snapshot;
  if(activeModel==="is3"&&!toolsOnly)window.IS3Guide?.preload();
  updateShortcuts();
  const empty=!chat?.messages.length;
@@ -320,15 +373,16 @@ function updateShortcuts(){
   ["One-step vs. TMLE","Compare raw one-step and TMLE MSE. n=100, g=.05, p=.6, q=.6. Use a story and derive both risks."],
   ["Score orthogonality","Derive the orthogonality slope for a treated mean. g=.2, h=.2, c=.8, u=2. Explain why cancellation fails."],
   ["Model validation","Use the bus stop story to explain overfitting. Why can training error fall while tomorrow’s error rises? Show the calculation and give me a prediction to test."],
-  ["About StatLab","Who created StatLab AI? Where can I explore the teaching material?"]
+  ["Find a lesson",null]
  ];
  prompts.forEach((x,index)=>{
    const [name,example]=(mode==="lessons"?lessons:commands)[index];
    const b=button(mode==="chat"?x.label:name,()=>{
      if(mode==="chat")return promptDialog(x);
+     if(!example)return courseDialog();
      if(input.value.trim())return toast("Clear the draft to insert the example.");
      input.value=example; sizeInput(); input.focus();
-   },"chip",x.icon);
+   },"chip",mode==="lessons"&&!example?"book-open":x.icon);
    b.style.setProperty("--color",x.color);box.append(b);
  });
 }
@@ -456,12 +510,13 @@ function showMessage(c,m,i){
    rich(body,m.content);
    if(!m.issue&&(m.source!=="is3-local"||m.content.includes("\n\n"))){
      const question=c.messages[i-1]?.content||"";
-     StatTeaching.enhance(body,question);
+     StatTeaching.enhance(body,question,m.model!=="is3");
      if(m.model==="is3"&&m.source==="is3-local"){
        try{window.IS3Explore?.(body,question,m.content)}catch{ /* keep the full text calculation */ }
      }
    }
-   if(!m.issue&&m.model==="is3"&&m.source==="is3-cf-lora"&&window.IS3Guide)
+   if(!m.issue&&m.model==="is3"&&window.IS3Guide&&
+      (m.source==="is3-cf-lora"||(m.source==="is3-local"&&m.content.includes("\n\n")&&!m.content.startsWith("I need "))))
      IS3Guide.show(body,c.messages[i-1]?.content||"",rich,m.responseStyle,m===c.messages.at(-1)&&m.content.trim().split(/\s+/).length<85).catch(()=>{});
  }
  if(m.issue)row.append(el("div","issue",m.issue));
@@ -685,7 +740,7 @@ function review(c,msgs,rating){
 function privacy(){
  const w=modal("Privacy and data",true);
  w.append(el("h3","","Learning and statistics"),para("Story first asks for an example, a visual comparison, then the mathematics. Charts use the numbers in the response. Check them before relying on them."),para("For anonymous page counts, see the academic website’s Privacy page."),el("h3","","Chat history"),para("Saved chats live in this browser profile. Other people using the same profile can see them. Temporary chats skip history. Clearing site data removes local history and review withdrawal receipts."),
- el("h3","","How answers work"),para("IS-3 first checks for supported calculations on this device. Local calculations skip the chat API for that turn. They can be included in follow-up context or reviews you choose to send. Other requests send your message, attached text and recent context to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
+ el("h3","","How answers work"),para("IS-3 searches the public course catalogue in your browser. When you send a question, a matching lesson excerpt, note or summary may be included with it. Browsing the catalogue sends no chat request. IS-3 first checks for supported calculations on this device. Local calculations skip the chat API for that turn. They can be included in follow-up context or reviews you choose to send. Other requests send your message, attached text and recent context to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
  el("h3","","Usage and feedback"),para("When enabled, usage counts include temporary requests and are grouped by date and model. Only snapshots you explicitly send for review go to the owner inbox. Deleting a local chat leaves submitted snapshots intact. Withdrawals remove the inbox copy. People may already have read or copied it."),
  el("h3","","Shared links"),para("A shared link contains the chat itself. It can appear in browser history and be forwarded. Anyone with it can read the snapshot."));
  if(receipts.length){
@@ -729,7 +784,7 @@ if(!snapshot&&!chat&&new URLSearchParams(location.search).get("model")==="is3"){
  activeModel="is3";topUI();
 }
 const lesson=new URLSearchParams(location.search).get("lesson");
-if(!snapshot && Object.hasOwn(StatTeaching.questions,lesson)){
+if(!snapshot && activeModel!=="is3" && Object.hasOwn(StatTeaching.questions,lesson)){
  style="standard";input.value=StatTeaching.questions[lesson];topUI();sizeInput();
  history.replaceState(null,"",location.pathname);
 }else if(lesson && !snapshot && !input.value){
@@ -740,7 +795,7 @@ if(!snapshot && Object.hasOwn(StatTeaching.questions,lesson)){
   if(!row||input.value||pending||snapshot||chat||location.href!==originalURL)return;
   const l=row.lesson;
   style="standard";
-  input.value=[l.label+" — "+l.title,l.story,l.task,"Work through the following question using the lesson's assumptions. Explain the reasoning visually, derive the formula and check the numbers.",l.check,"Lesson context",l.math].join("\n\n");
+  input.value=activeModel==="is3"&&window.IS3Guide?IS3Guide.draft({course:true,name:l.label,title:l.title}):[l.label+" — "+l.title,l.story,l.task,"Work through the following question using the lesson's assumptions. Explain the reasoning visually, derive the formula and check the numbers.",l.check,"Lesson context",l.math].join("\n\n");
   topUI();sizeInput();history.replaceState(null,"",location.pathname);
  }).catch(()=>toast("The lesson could not load. You can still type a question."));
 }

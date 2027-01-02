@@ -8,6 +8,7 @@ export function cdf(x){
 export const lessons=[
 {
  id:'coverage',label:'Bias and coverage',title:'Can more measurements make an interval less reliable?',
+ keywords:["interval coverage", "coverage probability", "confidence interval", "আস্থা ব্যবধান"],
  story:'Every reading of a rainfall gauge is 0.2 mm too high on average. Independent measurement noise is normal with standard deviation 2 mm. The engineer reports a conventional 95% interval for the true monthly level from repeated measurements of the same quantity.',
  task:'Increase the sample size with bias fixed. Then calibrate the gauge to zero bias. Why does one coverage curve stay flat?',
  controls:[slider('count','Readings',100,10,1000,10),slider('bias','Bias',.2,0,.6,.01,' mm')],
@@ -26,6 +27,7 @@ This exact normal model illustrates why a remainder that merely tends to zero ne
 },
 {
  id:'clusters',label:'Intraclass correlation',title:'Should the survey visit another school?',
+ keywords:["intraclass", "cluster sampling", "design effect", "ICC"],
  story:'A team can interview 240 pupils. Visiting fewer schools is cheaper, but students at one school share teachers and resources. Two plans with the same total head count may carry very different amounts of information.',
  task:'Increase the pupils per school while keeping 240 interviews. Try removing within-school correlation.',
  controls:[slider('rho','Within-school correlation × 100',15,0,90),choice('size','Pupils per school','4',['1','2','4','6','10','15','20','30'])],

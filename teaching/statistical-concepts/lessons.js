@@ -2,6 +2,7 @@ import {slider,stats,lines,array,ticks,fixed,pct,table,bars} from '../course/too
 export const lessons=[
 {
  id:'sampling',label:'Spread and standard error',title:'Does timing more walks make the walk more predictable?',
+ keywords:["standard error", "standard deviation", "sampling variability", "প্রমিত ত্রুটি"],
  story:'Rafi walks to campus on independent mornings. His journey takes 20 minutes on average, with a standard deviation of six minutes. He records more trips to decide when to leave.',
  task:'Quadruple the number of walks. Compare uncertainty in the mean with the variability of a single trip.',
  controls:[slider('n','Independent mornings',9,1,100),slider('sd','Trip standard deviation',6,1,12,1,' min')],
@@ -19,6 +20,7 @@ The graph uses a known population spread. With observations we typically estimat
 },
 {
  id:'bayes-counts',label:'Conditional probability',title:'How many flagged books really are overdue?',
+ keywords:["base rate", "positive predictive value", "শর্তাধীন সম্ভাবনা"],
  story:'A library scanner flags 90% of overdue books but also flags 10% of books on time. Only a few books are overdue. The librarian sees a warning and wonders whether it is reliable.',
  task:'Imagine 1,000 returns. Predict how many alerts are false before changing the overdue rate.',
  controls:[slider('rate','Overdue rate',5,1,90,1,'%'),slider('falseRate','False alarm rate',10,0,50,1,'%')],

@@ -4,6 +4,35 @@ Personal academic website for research, publications, projects, teaching resourc
 
 The site runs directly on GitHub Pages. Preview it with `python3 -m http.server 8080` from the repository root. Shared pages use the Midnight, Paper and Dusk themes. The homepage density plot supports keyboard controls and respects reduced motion.
 
+## How IS-3 learns from the website
+
+Publish each teaching idea once. A student should be able to start with a real decision, predict the outcome, change a graph, derive the equation and check whether the result makes sense. [StatLab AI with IS-3](https://nmohammad27.github.io/apps/statlab-ai/?model=is3) connects the conversation to that same worked example.
+
+**Try it.** Ask “When does one-step beat TMLE?” Open **Try it yourself** in the reply and change the starting forecast in the [interactive lesson](https://nmohammad27.github.io/teaching/causal-inference/tmle/#exact). Or choose **Find a lesson**, search for “score orthogonality” or “স্কোর অর্থোগোনালিটি”, then select **Ask IS-3**. You can edit the question before sending it.
+
+### Add or revise material
+
+| What you publish | Where to edit | What IS-3 can use |
+| --- | --- | --- |
+| Interactive problem | The subject’s `lessons.js` and its section in [the course map](teaching/course/map.js). For TMLE, edit a [unit](teaching/causal-inference/tmle/units/) and import new units in [lessons.js](teaching/causal-inference/tmle/lessons.js). | Concept, question, story, task, math, self-check, answer and link to the working experiment |
+| Standalone note | Add a `notes` entry in [data/content.js](data/content.js) and put its ID in the group’s `notes` list. | Title, paragraphs and link to the note |
+| Slides, worksheet, code or separate HTML lesson | Add a `materials` entry in the same file and put its ID in the group’s `extras` list. | Title, description, context and link to the resource or its Teaching entry |
+| Research publication | Add its `publications` entry with a clear `summary` and a stable ID in the same file. | Citation, summary and link to the publication record |
+
+Keep IDs stable. Write a descriptive label and title. Optional search phrases belong on the record beside the content. For example, a future lesson can include the following fields.
+
+```js
+label: "Survival analysis",
+title: "Which saplings survived the dry season?",
+keywords: ["Kaplan–Meier", "right censoring", "সারভাইভাল বিশ্লেষণ"],
+```
+
+Follow the [course authoring guide](teaching/README.md) for the rest of the lesson. Run `node apps/statlab-ai/is3/test.mjs` from the repository root. Publish through GitHub Pages, then reload StatLab AI and try the new question. An open tab keeps its existing index until reloaded. If the previous version is still cached, wait for Pages to finish deploying and hard-refresh.
+
+**What updates automatically?** On a fresh page load, IS-3 builds a local search index from the public records above. For a strong match it can send one short excerpt along with the question and show a source card. This requires no new training, API key, database or extra inference request. Normal model usage still counts toward the existing Worker limits.
+
+Search uses words and phrases. Unsupported questions can have no match. Check a generated answer against the linked source. Adding a file by itself does not register it. The app does not crawl the site or read inside PDFs, external pages, Google Drive or private chats. Keep unpublished information out of this public repository. See the [StatLab maintenance guide](apps/statlab-ai/README.md) for matching, privacy and verification.
+
 ## GitHub Pages
 
 When adding or removing a public HTML page, update [sitemap.xml](sitemap.xml). Use the full HTTPS address and the directory URL for each index page. Omit redirects and the error page. [robots.txt](robots.txt) points to this sitemap.
@@ -14,7 +43,7 @@ The [custom 404 page](404.html) lists moved documents and handles old browser bo
 
 Add an entry to the releases array in data/content.js with a unique id, kind, version, title, text, stack and links. Each link is a pair containing a label and a site-relative path or HTTPS URL. Copy the PAOD entry for an R package or the StatLab entry for a model. Use the specific Hugging Face model card, CRAN package or PyPI project URL once published. The catalog at apps/index.html renders these records automatically.
 
-The demonstrations in lab.html use assets/js/lab.js. Add a record to materials with a link to the matching experiment when adding a lesson.
+The original standalone experiments in `lab.html` use `assets/js/lab.js`. New interactive course problems follow the [course guide](teaching/README.md) and automatically appear in the lab.
 
 ## Folder map
 
@@ -22,6 +51,8 @@ The demonstrations in lab.html use assets/js/lab.js. Add a record to materials w
 .
 ├── index.html, research.html, publications.html, projects.html
 ├── teaching.html, notes.html, lab.html, apps/index.html, cv.html
+├── apps/statlab-ai/             # Chat, lesson finder and IS-3 guide
+├── statlab-ai-engine/worker/    # Separately deployed Cloudflare Worker
 ├── assets/
 │   ├── css/style.css             # Shared site styles and design tokens
 │   ├── js/site.js                # Navigation, filters and interactions
@@ -43,7 +74,7 @@ The demonstrations in lab.html use assets/js/lab.js. Add a record to materials w
 │   ├── academic-service/
 │   └── workshops/
 ├── teaching/
-│   ├── course/                   # Shared course map, reader and tests
+│   ├── course/                   # Shared course map, reader, search and tests
 │   ├── causal-inference/         # Foundations, TMLE and DML
 │   ├── seminar-conference-talks/
 │   ├── statistical-concepts/

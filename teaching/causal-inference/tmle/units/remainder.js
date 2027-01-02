@@ -5,6 +5,7 @@ export function disjoint(error,access){
 }
 export default {
  id:'remainder',label:'When targeting fails',title:'Can a solved score move a correct answer away from the truth?',
+ keywords:["solved score", "solving an estimating equation", "wrong nuisance functions", "both nuisance models wrong", "targeting failure", "targeting counterexample", "targeting fails", "TMLE fail both models", "TMLE fails both models"],
  story:'Mina’s distant risk prediction is exactly right, but her estimate of distant access is wrong. Nearby she has the opposite problem. Her one-step answer happens to be exactly 20%. A colleague asks her to solve the targeting equation anyway.',
  task:'At 12.5% distant access and a nearby forecast four points too high, inspect the targeted risks. Then restore true access to 5%.',
  controls:[slider('access','Distant access used',12.5,2.5,25,.5,'%'),slider('error','Nearby risk error',4,-8,12,1,' pp')],

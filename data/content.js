@@ -93,6 +93,7 @@ const news = [
 const publications = [
   {
     id: "air-pollution",
+    keywords: ["BEAST", "Dhaka air pollution", "air quality in Dhaka", "change point analysis"],
     selected: true,
     kind: "Journal article",
     year: 2026,
@@ -160,6 +161,7 @@ const materials = [
   },
   {
     id: "ridge-regression", type: "ML Concept",
+    keywords: ["ridge regression", "ridge penalty", "L2 regularization"],
     context: "Machine learning · Regularization",
     title: "What does a ridge penalty do?",
     description: "Fit a curve to 24 noisy observations. Vary the penalty and resample the noise to see why the fit with the lowest training error can miss the underlying signal.",
@@ -167,6 +169,7 @@ const materials = [
   },
   {
     id: "token-temperature", type: "ML Concept",
+    keywords: ["token temperature", "softmax", "sampling temperature"],
     context: "Language models · Softmax",
     title: "How does temperature change the next word?",
     description: "Start with five fixed token scores. Adjust the temperature to reshape the probability distribution, then sample the end of a sentence.",
@@ -188,6 +191,7 @@ const materials = [
   },
   {
     id: "mouse-in-a-maze",
+    keywords: ["mouse maze", "mouse in a maze"],
     type: "Statistical Concept",
     context: "Probability · Expected value · First-step analysis",
     title: "Mouse in a Maze: How Long Until It Escapes?",
@@ -283,6 +287,7 @@ const materials = [
   },
   {
     id: "beast-slides",
+    keywords: ["BEAST slides", "Dhaka air pollution slides"],
     type: "Seminar & Conference Talks",
     title: "Separating trend and seasonality in air pollution",
     description: "My B.S. project. Follow a Bayesian analysis of six air pollutants in Greater Dhaka.",
@@ -291,6 +296,7 @@ const materials = [
   },
   {
     id: "random-sample-method-of-moments",
+    keywords: ["method of moments"],
     type: "Statistical Concept",
     title: "Random Samples and the Method of Moments",
     description:
@@ -300,6 +306,7 @@ const materials = [
   },
   {
       id: "likelihood-function-mle",
+    keywords: ["MLE", "maximum likelihood estimation", "likelihood function"],
       type: "Statistical Concept",
       context: "Statistical inference · Parameter estimation",
       title: "Likelihood Function and Maximum Likelihood Estimation",
@@ -310,6 +317,7 @@ const materials = [
   },
   {
     id: "uniform-distribution-mle",
+    keywords: ["uniform MLE", "uniform distribution"],
     type: "Advanced Statistical Concept",
     context: "Statistical inference · Parameter estimation",
     title: "Uniform Distribution and Maximum Likelihood Estimation",
@@ -342,6 +350,7 @@ const materials = [
   
   {
     id: "bayesian-method",
+    keywords: ["Bayesian inference", "prior posterior", "Bayes theorem"],
     type: "Statistical Concept",
     context: "Statistical inference · Bayesian inference",
     title: "Bayesian Method: From Prior to Posterior",
@@ -352,6 +361,7 @@ const materials = [
   },
   {
     id: "bayesian-problem-solving",
+    keywords: ["Gamma Poisson", "Poisson Gamma"],
     type: "Advanced Statistical Concept",
     context: "Statistical inference · Bayesian problem solving",
     title: "Bayesian Problem Solving: Discrete Bayes and Poisson–Gamma",
@@ -406,6 +416,7 @@ const notes = [
   },
   {
     id: "change-points",
+    keywords: ["p-value", "p-values", "pvalue", "পি ভ্যালু"],
     topic: "Statistical inference",
     title: "What does a p-value actually tell us?",
     paragraphs: [
@@ -439,6 +450,7 @@ const notes = [
   },
   {
     id: "outliers",
+    keywords: ["correlation and causation", "correlation does not imply causation"],
     topic: "Statistical reasoning",
     title: "Why does correlation not prove causation?",
     paragraphs: [
@@ -450,6 +462,7 @@ const notes = [
   },
   {
     id: "mean-median-outliers",
+    keywords: ["mean vs median", "median and outliers"],
     topic: "Descriptive statistics",
     title: "Why can one extreme observation move the mean more than the median?",
     paragraphs: [
@@ -462,6 +475,7 @@ const notes = [
   },
   {
     id: "simpsons-paradox",
+    keywords: ["Simpson paradox", "সিম্পসনের প্যারাডক্স"],
     topic: "Statistical reasoning",
     title: "Simpson's Paradox: When the overall story reverses",
     paragraphs: [

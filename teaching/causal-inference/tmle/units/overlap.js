@@ -4,6 +4,7 @@ import {lines,pct,pp,stat,table} from '../plots.js';
 import {choice,sampleSize,truth,short} from '../../../course/tools.js';
 
 export default {id:'overlap',label:'Overlap and coverage',title:'Why did the 95% interval miss so often?',
+ keywords:["positivity", "poor overlap", "lack of overlap", "overlap", "পজিটিভিটি"],
  story:'A testing service offers a reminder before an exam. It reaches 30% of students overall, but almost all reminders go to nearby students. The analyst reports a narrow interval for the absence rate if everyone received one. How well did the service actually learn about distant students?',
  task:'Reduce access in the distant group without changing the overall 30% rate. Try the rare-event setting. Compare the nominal 95% with how often intervals contain the truth.',
  controls:[sampleSize,choice('rate','True absence risk','20',{'20':'20% overall','2':'2% overall'}),choice('level','Distant access','3',{'0':'30%','1':'10%','2':'2.5%','3':'1%'})],

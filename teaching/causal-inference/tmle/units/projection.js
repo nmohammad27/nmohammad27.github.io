@@ -2,6 +2,7 @@ import {cells} from './eif.js';
 import {slider,stats,fixed,svg,path,text,dot} from '../../../course/tools.js';
 export default {
  id:'projection',label:'Efficient projection',title:'Why do two analysts give the same record different weight?',
+ keywords:["projection", "tangent space", "efficiency bound"],
  story:'The tutoring lottery probabilities are known. One analyst averages inverse-weighted successes. A second removes the noise from who happened to win the lottery. For one successful student the first influence is 3.64 and the second is 1.84. Which direction carries the missing 1.80?',
  task:'Slide from the raw inverse-weighted influence toward its projection. Then remove more than the full component. Watch the variance.',
  controls:[slider('removed','Assignment component removed',0,0,150,5,'%')],

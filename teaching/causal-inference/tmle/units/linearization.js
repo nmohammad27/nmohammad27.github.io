@@ -23,6 +23,7 @@ export function intervals(n,mode){
 }
 export default {
  id:'linearization',label:'From influence to inference',title:'How can a vanishing error spoil a confidence interval?',
+ keywords:["asymptotic linearity", "asymptotically linear", "linearization", "influence function inference"],
  story:'Return to the tutoring district. Universal offers give a true pass rate of 36%. Mina draws 24 school registers from the eight possible student records. A colleague adds a small upward correction to each estimate. It gets smaller as the schools grow. Is that enough for accurate intervals?',
  task:'Compare no extra shift with a shift of 0.5/√n. Increase the school size. Watch the shift in standard errors and count which intervals miss the vertical line.',
  controls:[sampleSize,choice('mode','Added shift','none',{none:'None',fast:'0.5/n',edge:'0.5/√n',fixed:'Fixed at 4 pp'})],

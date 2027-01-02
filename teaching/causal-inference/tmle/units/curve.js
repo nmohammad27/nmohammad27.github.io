@@ -4,6 +4,7 @@ import {lines,pct,stat,table} from '../plots.js';
 import {slider,choice,truth,array,f2,short} from '../../../course/tools.js';
 
 export default {id:'curve',label:'Risk curves',title:'Did the prediction get better everywhere?',
+ keywords:["risk curve", "halving propensities", "halving fitted propensities"],
  story:'A district now models absence using a continuous travel score. Only four of 34 pass recipients missed the exam. The team targets a population mean. A teacher wants to know whether the updated curve is more accurate for students with a long commute.',
  task:'Move along the travel scale and compare predictions to the simulated truth. Then halve every propensity. Watch what changes and what stays fixed.',
  controls:[choice('mode','Access used for targeting','True',{True:'True access',HalfAll:'Halve every probability',Tilt:'Tilt by travel score'}),slider('u','Travel score × 100',65,0,100)],

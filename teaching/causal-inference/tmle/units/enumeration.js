@@ -3,6 +3,7 @@ import {pilot} from '../comparisons.js';
 const cases=[[.3,.1],[.1,.3],[.2,.1],[.1,.2]];
 export default {
  id:'enumeration',label:'Two-group enumeration',title:'Can moving the higher risk reverse the winner?',
+ keywords:["two-group enumeration"],
  story:'Ten pupils live far away and ten live nearby. Pass offers reach 10% and 50% respectively. Mina tries to generalize the one-school result. She swaps which group has the higher risk while keeping the population mean fixed within each pair.',
  task:'Start with the smoothed pilot. Compare the first two rows. Then change the comparator from raw to normalized one-step.',
  controls:[choice('q','Initial forecast','Pilot',{Pilot:'Smoothed within sample',Oracle:'True risks',Near:'2 pp too high',Far:'25 pp too high'}),choice('g','Distant access used','True',{True:'10% (true)',Under:'5%',Over:'25%'}),choice('other','Compare with','OS_mse',{OS_mse:'Raw one-step',Norm_mse:'Normalized correction',Clip_mse:'Clipped one-step'})],

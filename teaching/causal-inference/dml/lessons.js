@@ -11,6 +11,7 @@ export function heldOut(i,k){
 export const lessons=[
 {
  id:'partial',label:'Partialling out',title:'Does another hour of tutoring raise scores?',
+ keywords:["partially linear", "partialling out", "partial linear regression"],
  story:'Students with more prior preparation both choose longer tutoring and score higher. Mina has six records. The raw slope compares very different pupils. She tries subtracting the usual hours and usual score within each preparation group.',
  task:'Switch between raw and residual coordinates. Increase the preparation advantage. Which slope changes?',
  controls:[choice('mode','Plot','raw',{raw:'Observed hours and score',net:'Residuals within groups'}),slider('bonus','Background advantage',12,0,25,1,' pts')],
@@ -34,6 +35,7 @@ At the truth, perturbing ℓ contributes a term proportional to E[V|W]=0. Pertur
 },
 {
  id:'folds',label:'Cross-fitting',title:'Can a pupil grade their own forecast?',
+ keywords:["cross fitting", "cross fit", "out of fold", "ক্রস ফিট", "ক্রস ফিটিং"],
  story:'Eight students are sorted by school W. A is a tutoring offer and Y is passing. A very flexible learner could memorize every A and Y and leave only zeros to regress. Mina puts pairs aside, fits school means on other pairs and brings back predictions for the hidden pair.',
  task:'Move the highlighted fold. Inspect the held-out predictions. Switch to memorization and watch the denominator disappear.',
  controls:[choice('mode','Prediction rule','honest',{honest:'Out of fold',memorize:'Memorize each row'}),choice('k','Number of folds','4',{2:'2 folds',4:'4 folds'}),slider('row','Follow student',1,1,8)],
@@ -56,6 +58,7 @@ Double machine learning (DML) combines this sample separation with an orthogonal
 },
 {
  id:'rates',label:'Product rates',title:'How fast must two prediction errors shrink?',
+ keywords:["product rate", "rate double robustness", "nuisance rate", "remainder bound"],
  story:'Two teams improve the bus-pass forecasts as the sample grows. The risk team reports a learning rate n to the power −α. The access team reports n to the power −β. Mina needs their joint error to fade relative to the usual sampling scale.',
  task:'Try α=0.15 and β=0.40. Then set both to 0.25. Does matching the sampling scale make the residual negligible?',
  controls:[slider('a','Risk exponent × 100',15,5,55),slider('b','Access exponent × 100',40,5,55),slider('power','Sample size exponent (base 10)',4,2,7)],
@@ -74,6 +77,7 @@ A sum above 1/2 suffices for this product to be little-o of n⁻¹ᐟ² under th
 },
 {
  id:'estimands',label:'DML for treatment effects',title:'Why do two careful analyses report different effects?',
+ keywords:["DML", "double machine learning", "debiased machine learning", "ডিএমএল"],
  story:'The school board wants the effect of universal offers. Two analysts adjust for distance. One reports the average treatment effect, the other a partially linear slope. Offers are much rarer far away, where the benefit is larger.',
  task:'Equalize offer chances. Then make the two effects equal. Which change makes the estimates agree?',
  controls:[slider('g','Distant offer chance',5,1,90,1,'%'),slider('benefit','Distant reduction',20,0,40,1,' pp')],

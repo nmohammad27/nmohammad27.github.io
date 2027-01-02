@@ -42,7 +42,7 @@ function entries(g){
   const {url,index}=findLesson(lesson.id);
   const id='note-'+lesson.id;
   result.push({
-   key:lesson.id,search:[lesson.label,lesson.title,lesson.story,lesson.check,lesson.answer,lesson.math].join(' '),
+   key:lesson.id,search:[lesson.label,lesson.title,...(lesson.keywords||[]),lesson.story,lesson.task,lesson.check,lesson.answer,lesson.math].join(' '),
    draw:()=>isNotes?makeNote({id,topic:lesson.label,title:lesson.check,paragraphs:[lesson.story,lesson.answer],related:['See the worked problem',url]}):
     linkRow('topic-'+lesson.id,url,isLab?lesson.title:lesson.label,isLab?lesson.label:lesson.title,pad(index+1),'')
   });

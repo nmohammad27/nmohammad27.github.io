@@ -8,6 +8,7 @@ for(const w of [0,1]) for(const a of [1,0]) for(const y of [1,0]){
 }
 export default {
  id:'eif',label:'EIF for the mean and ATE',title:'Why does a student without an offer still count?',
+ keywords:["EIF", "efficient influence function", "efficient influence curve", "দক্ষ প্রভাব"],
  story:'A second district records tutoring offers A and exam passes Y. Forty percent of students are in group W=1. Their offer chance is 25%, versus 50% in group 0. With tutoring the pass rates are 60% and 20% respectively. Without it they are 30% and 10%.',
  task:'Choose a record. Turn off the offer. Which term still carries information about the success rate under universal offers?',
  controls:[choice('w','Group W','1',{0:'0',1:'1'}),choice('a','Tutoring offer A','1',{0:'No',1:'Yes'}),choice('y','Passed Y','1',{0:'No',1:'Yes'}),choice('estimand','Target','arm',{arm:'Pass rate with offers',ate:'Offer effect (ATE)'})],

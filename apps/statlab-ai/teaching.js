@@ -60,8 +60,10 @@ window.StatTeaching = (() => {
     }
     select.onchange=draw;draw();table.parentElement.after(fig);
   }
-  function enhance(body,question) {
+  function enhance(body,question,suggest=true) {
     for(const table of Array.from(body.querySelectorAll('table')).slice(0,2))plot(table);
+    // IS-3 gets its links from the shared catalogue instead.
+    if(!suggest)return;
     const topic=/orthogonal/i.test(question)?'orthogonality':
       /one.step.*(?:beat|win|mse)|finite.sample risk/i.test(question)?'exact':
       /efficient influence|\bEIF\b/i.test(question)?'eif':

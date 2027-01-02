@@ -1,6 +1,7 @@
 import {choice,slider,array,stats,ticks,lines,pp,fixed} from '../../../course/tools.js';
 export default {
  id:'orthogonality',label:'Score orthogonality',title:'Why does a small mistake sometimes barely matter?',
+ keywords:["Neyman orthogonality", "orthogonal score", "orthogonality", "Neyman score", "অর্থোগোনালিটি", "স্কোর অর্থোগোনালিটি"],
  story:'Mina changes two spreadsheet cells for distant students. At the truth their absence risk is 30% and access is 5%. Nearby predictions stay correct. Her colleague claims the correction makes every small forecasting mistake harmless.',
  task:'Compare a small joint perturbation with a broken correction. Halve the perturbation twice. Does the error shrink by about two or four each time?',
  controls:[choice('mode','Correction','correct',{correct:'Correct at the starting point',wrong:'Access stuck at 12.5%',half:'Only half the residual',direct:'Plug-in only'}),slider('t','Perturbation t × 100',20,-40,40,1)],

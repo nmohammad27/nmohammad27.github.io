@@ -3,6 +3,7 @@ import {choice,slider,bars,stats,table,pp,pct,lines,ticks,array,svg,path,text,do
 export const lessons=[
 {
  id:'worlds',label:'Potential outcomes',title:'Would Rina have reached the exam without a pass?',
+ keywords:["counterfactual", "potential outcome", "প্রতিকল্প"],
  story:'A teacher gives two of four students bus passes. Both recipients attend. One of the two other students misses the exam. The teacher credits the passes. Her register has only four outcomes. Can we tell what would have happened to those same students under the other policy?',
  task:'Choose a possible world. First look only at the observed register. Reveal the missing outcomes, then compare the conclusions across worlds.',
  controls:[choice('world','Unseen outcomes','help',{help:'World A',none:'World B',harm:'World C'}),choice('reveal','Show','observed',{observed:'Observed register',both:'Reveal both worlds'})],
@@ -22,6 +23,7 @@ World A gives (−1−1−1+0)/4. World B gives zero. World C gives +1/4. To mov
 },
 {
  id:'paths',label:'Confounders and colliders',title:'Should Mina control for every variable on the form?',
+ keywords:["collider", "confounder", "backdoor", "back door", "causal graph", "causal DAG", "কনফাউন্ডার", "কনফাউন্ডিং"],
  story:'In the first school, travel distance W affects both who is offered a pass A and who misses the exam Y. In a second school A and Y are independent fair binary variables. The office opens a file C for anyone who got an offer or missed the exam.',
  task:'Switch between schools. Before restricting the comparison, predict whether adjusting for the middle variable closes a path or opens it.',
  controls:[choice('type','School','fork',{fork:'Distance before the offer',collider:'File opened afterwards'}),choice('control','Comparison','all',{all:'All students',yes:'Adjust or select'})],
@@ -45,6 +47,7 @@ Decide what to measure using timing and plausible causes. A highly predictive ad
 },
 {
  id:'population',label:'Standardization and transport',title:'Would the same policy work at a different school?',
+ keywords:["transportability", "target population", "causal standardization", "standardization"],
  story:'Mina finds that an offer cuts absence by 20 percentage points for distant students and 10 for nearby ones. Another school has many more distant students. Its head teacher asks whether Mina’s overall 15-point estimate applies there.',
  task:'Change the destination school’s mix of students. Then make access impossible in one group at the source. Which part now requires extrapolation?',
  controls:[slider('mix','Distant students at destination',80,0,100,1,'%'),choice('access','Source support','both',{both:'Both groups have offers',none:'No distant offers'})],

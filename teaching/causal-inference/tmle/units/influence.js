@@ -2,6 +2,7 @@ import {array,choice,slider,lines,ticks,stats,fixed,table} from '../../../course
 
 export default {
  id:'influence',label:'Influence functions',title:'How much can one late bus change the average?',
+ keywords:["influence function", "influence curve", "contamination weight", "ইনফ্লুয়েন্স ফাংশন"],
  story:'Mina’s morning register has trips of 10, 20 and 30 minutes, equally common. A driver reports a new delay. Before revising her schedule, she wants to know how sensitive three different summaries are to that trip.',
  task:'Predict what a 50-minute report does to the mean. Switch to variance and watch the tangent line as the new report gets less weight.',
  controls:[choice('kind','Quantity to estimate','mean',{mean:'Mean time',late:'Probability over 25 min',variance:'Variance'}),slider('y','New trip',50,5,60,1,' min'),slider('mass','Weight of report',10,1,30,1,'%')],

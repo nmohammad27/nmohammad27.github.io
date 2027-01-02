@@ -4,6 +4,7 @@ import {lines,pp,stat,table} from '../plots.js';
 import {choice,sampleSize,truth,sizes,f2} from '../../../course/tools.js';
 
 export default {id:'samples',label:'Bias and sample size',title:'Will a bigger register fix a bad forecast?',
+ keywords:["misspecification", "misspecified", "sample size and bias", "বায়াস নমুনা"],
  story:'Mina wants to expand to more schools. A vendor’s forecast overstates both risks by 25 percentage points. The district can supply accurate offer probabilities. Her colleague suggests waiting until 2,000 students enroll. Is collecting more records enough?',
  task:'Compare 100, 500 and 2,000 students. Then change the offer model to a flat 30% and switch from bias to root mean squared error.',
  controls:[choice('q','Risk forecast','Far',{Far:'25 pp too high',Near:'2 pp too high',Oracle:'True risks',Train:'Separate training sample'}),choice('g','Offer model','True',{True:'True 5% and 55%',Flat:'Flat 30% for all',Train:'Separate training sample',Under:'2.5% and 55%'}),choice('metric','Show','bias',{bias:'Signed bias',rmse:'Root mean squared error'}),sampleSize,choice('scope','Plot range','all',{all:'All estimators',corrected:'Zoom to TMLE and one-step'})],

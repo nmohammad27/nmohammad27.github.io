@@ -4,6 +4,7 @@ import {lines,pct,pp,stat,table} from '../plots.js';
 import {slider,truth,array} from '../../../course/tools.js';
 
 export default {id:'robustness',label:'Double robustness',title:'What if the map of bus routes is wrong?',
+ keywords:["doubly robust", "double robust", "ডাবল রোবাস্ট"],
  story:'The planning team gives Mina two spreadsheets. One forecasts absences. The other estimates how often a pass reaches each area. A broken formula adds the same error to both absence forecasts. An old route map overstates access in distant areas. Which spreadsheet should she repair first?',
  task:'Set either error to zero, then make both wrong. This is the population calculation, with sampling noise removed.',
  controls:[slider('dq','Error in both risk forecasts',15,-8,30,1,' pp'),slider('dg','Error in distant offer probability',15,-4,45,1,' pp')],

@@ -13,6 +13,7 @@
 | Course lists, search, bookmarks, last lesson and notes | [directory.js](course/directory.js) and [directory.css](course/directory.css) |
 | Controls, equations, solution and navigation | [reader.js](course/reader.js), [reader.css](course/reader.css), and each subject's index.html |
 | Plots and numerical helpers | [tools.js](course/tools.js), [plots.js](causal-inference/tmle/plots.js), [methods.js](causal-inference/tmle/methods.js) |
+| IS-3 source ranking and checks | [search.js](course/search.js) and [test.mjs](../apps/statlab-ai/is3/test.mjs) |
 | Standalone notes and resources | [data/content.js](../data/content.js) |
 
 ## Adding one interactive problem
@@ -24,9 +25,18 @@
 5. Causal sections take their order directly from their lesson arrays. The TMLE section can start a new part at any stable lesson ID via `breaks` in `course/map.js`. For the other subjects include the ID in the section's `select(...)` call. The reader, sequence, Lab listing, Notes entry and editable StatLab prompt then follow automatically. If changing the first lesson on a page, update its `data-start` attribute.
 6. Add a numerical checkpoint in [course/test.mjs](course/test.mjs). Test at least one case that challenges the story's intuition. Keep simulation inputs, research drafts and student information outside this public repository.
 
+## Connect a problem to IS-3
+
+Once the problem is in the course map, its existing record supplies the StatLab reference. Keep the core explanation and assumptions in the text fields so students can understand them even without the chart. Choose a descriptive label such as `Score orthogonality` and a story question for the title. Put common alternate names beside the lesson, for example `keywords: ["Neyman orthogonality", "orthogonal score", "স্কোর অর্থোগোনালিটি"]`. These phrases are optional. See the [worked unit](causal-inference/tmle/units/orthogonality.js).
+
+Check the link in **Find a lesson** and try an ordinary question in a fresh IS-3 chat. The public text updates after publication and reload. Only a short excerpt can travel with a model question. A complete derivation and experiment remain available at the linked lesson. The [IS-3 guide](../apps/statlab-ai/README.md) explains what gets indexed and how to test it.
+
+## Check your changes
+
 No compilation step is needed. From the repository root with Node 24 and Python 3, run
 
 ```sh
+node apps/statlab-ai/is3/test.mjs
 node teaching/course/test.mjs
 node teaching/causal-inference/tmle/test.mjs
 python3 -m http.server 8000

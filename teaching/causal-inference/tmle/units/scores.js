@@ -1,6 +1,7 @@
 import {slider,choice,stats,table,lines,ticks,array,fixed,pct} from '../../../course/tools.js';
 export default {
  id:'scores',label:'Scores and derivatives',title:'Which change in the timetable moves the mean?',
+ keywords:["pathwise derivative", "score direction", "parametric submodel"],
  story:'Mina can reassign departures among three equally common trip lengths. One plan trades short trips for long ones. A second replaces medium trips with equal numbers of short and long trips. Both change the distribution. Does either leave the average alone?',
  task:'Choose a direction and shift the probabilities. Compare the mean with the chance of waiting over 25 minutes.',
  controls:[choice('path','Score direction','tilt',{tilt:'Shift toward long trips',spread:'Move toward both ends'}),slider('step','Path parameter × 100',20,-40,40)],

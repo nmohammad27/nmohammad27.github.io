@@ -3,6 +3,7 @@ import {bars,pp,stat,table} from '../plots.js';
 import {slider,truth,f2} from '../../../course/tools.js';
 
 export default {id:'weights',label:'Inverse weighting',title:'How many students does one absence represent?',
+ keywords:["IPW", "IPTW", "inverse probability weighting", "inverse propensity weights"],
  story:'The school has 100 distant and 100 nearby students. Mina offers passes to 5 distant students and 55 nearby students. Two of the five distant recipients miss the exam. One more calls in sick. How much can a single phone call move the result?',
  task:'Change the number of absences, then raise the minimum propensity used for weighting. The register stays fixed when you change the weights.',
  controls:[slider('events','Distant absences among 5 offers',2,0,5),slider('floor','Minimum propensity',5,1,30,1,'%')],

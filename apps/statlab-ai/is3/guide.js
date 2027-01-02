@@ -1,53 +1,37 @@
-// IS-3 only. Public course material and fitted method weights stay in this browser.
+// IS-3 only. Search locally and pass at most one public excerpt with the question.
 // The active Worker sees one ordinary request. Never submit an extra model call.
 window.IS3Guide=(()=>{
  const home='https://nmohammad27.github.io/';
  const site=[
    ['Nur Mohammad','', 'Nur Mohammad created StatLab AI for learning statistics, statistical computing and research. He is a student tutor at the Institute of Applied Statistics and Data Science, University of Dhaka. The website lists an MS in progress and a B.S. in Applied Statistics.'],
    ['Research','research.html#tmle','His MS research studies targeted maximum likelihood estimation (TMLE). Other interests include Bayesian methods, machine learning, time series and statistical computing.'],
-   ['Publications','publications.html','His Greater Dhaka study examines 146 months of six pollutants using Bayesian change-point analysis. Patterns alone do not establish causes. The Environmental Pollution paper has DOI 10.1016/j.envpol.2026.129696.'],
+   ['Publications','publications.html','The Publications page lists papers and presentations with links to their sources.'],
    ['StatLab AI','apps/#statlab','Nur built the app and its teaching tools. IS-1 Flash uses GLM-4.7 Flash, IS-2 Reasoning uses GPT-OSS 120B and IS-3 uses Mistral 7B Instruct v0.2 with a statistics LoRA plus separate calculation tools.'],
    ['Teaching','teaching.html','Use Teaching for course order, Notes for short answers and Lab for experiments. Causal inference includes foundations, TMLE and DML. Other subjects are machine learning, basic statistics and advanced statistics.'],
    ['Notes','notes.html','Study questions and answers.'],['Lab','lab.html','Interactive graphs and worked problems.'],['CV','cv.html','Academic CV.'],['Projects','projects.html','Research projects.']
  ];
- const topics=[
-  ['paths',/collider|confounder|backdoor|causal (?:graph|dag)|কনফাউন্ড/],
-  ['worlds',/counterfactual|potential outcome/],
-  ['population',/transportability|target population|standardiz.*(?:causal|population)/],
-  ['orthogonality',/orthogonal|neyman score|অর্থোগোনাল/],
-  ['projection',/projection|tangent space|efficiency bound/],
-  ['scores',/pathwise|score direction|parametric submodel/],
-  ['eif',/\beif\b|efficient influence|দক্ষ প্রভাব/],
-  ['influence',/influence (?:function|curve)|ইনফ্লুয়েন্স/],
-  ['remainder',/targeting (?:fails|failure)|targeting counterexample|solved score|solv\w* (?:an? |the )?(?:estimating equation|score equation)|both nuisance (?:models|functions|fits).*(?:wrong|incorrect|misspecif)/],
-  ['gap',/mse gap|cross term|squared shift/],
-  ['noise',/sparse cells|noisy weights/],
-  ['enumeration',/two.group enumeration/],
-  ['exact',/one.step.*(?:beat|win|tmle|mse|better)|tmle.*one.step|finite.sample risk/],
-  ['one-step',/one.step (?:correction|estimat)|raw one.step/],
-  ['robustness',/doubl[ey] robust|ডাবল রোবাস্ট/],
-  ['curve',/halv.*propensit|risk curves?/],
-  ['samples',/misspecif|sample size.*bias|bias.*sample size|বায়াস.*নমুনা/],
-  ['linearization',/asymptotic.*linear|linearization|influence.*inference/],
-  ['overlap',/positivity|poor overlap|lack of overlap/],
-  ['continuous',/cross.fitted case|continuous covariate/],
-  ['partial',/partialling out|partial(?:ly)? linear/],
-  ['folds',/cross.fitting|cross.fit |out.of.fold|ক্রস ফিট/],
-  ['rates',/product rate|rate double robust|nuisance rate|remainder bound/],
-  ['estimands',/\bdml\b|double machine learning|debiased machine learning|ডিএমএল/],
-  ['weights',/\bipw\b|inverse probability weight/],
-  ['compare',/confounding|bus pass|causal inference|কার্যকারণ/],
-  ['target',/\btmle\b|targeted (?:maximum|learning)|clever covariate|টিএমএলই/],
-  ['calibration',/calibration|calibrated probabilities|brier score/],
-  ['threshold',/classification (?:threshold|decision)|false (?:positive|negative) cost/],
-  ['validation',/overfit|underfit|cross.validation|training error|data leakage/],
-  ['bayes-counts',/base rate|conditional probability|positive predictive value|শর্তাধীন সম্ভাবনা/],
-  ['clusters',/intraclass|cluster sampl|design effect/],
-  ['coverage',/interval coverage|coverage probability|confidence interval/],
-  ['sampling',/standard error|standard deviation|sampling variability|প্রমিত ত্রুটি/]
- ];
- let courses;
- const catalog=()=>courses??=import('../../../teaching/course/map.js').then(m=>m.catalog).catch(()=>[]);
+ // The same records power the public directories and the chat. Cache only in this tab.
+ let pendingIndex;
+ function library(){
+   return pendingIndex??=Promise.all([
+     import('../../../teaching/course/map.js'),import('../../../teaching/course/search.js')
+   ]).then(([map,{createIndex}])=>createIndex(map,{
+     notes:typeof notes==='undefined'?[]:notes,
+     materials:typeof materials==='undefined'?[]:materials,
+     publications:typeof publications==='undefined'?[]:publications
+   },typeof document==='undefined'?home:new URL('../../',document.baseURI))).catch(()=>{
+     pendingIndex=null;
+     return null;
+   });
+ }
+ const headingFor=ref=>(ref.course?ref.name:ref.section)+' — '+ref.title;
+ function draft(ref){
+   const start=headingFor(ref);
+   const task=ref.course?'Begin with the story and ask me to predict what will happen. Show a small example, derive the formula and check the result.':
+     ref.kind==='Publication'?'Explain the research question, method and limitations using the published summary.':
+     'Teach the main idea with an example. Connect the story to the mathematics and help me check my understanding.';
+   return start+'\n\n'+task;
+ }
  function profile(q){
    if(!/nur moha(?:mm|m)ad|nmohammad27|নূর মোহাম্মদ|নুর মোহাম্মদ|(?:who|whose).{0,42}(?:made|created|built|founded|developed|creator|owner|author|behind).{0,32}(?:you|statlab|website|is-?3)|(?:your|this) (?:creator|developer|website|owner)|statlab ai|(?:this|the|your) (?:public )?site\b|(?:is-?3|তোমাকে|আপনাকে).{0,25}কে (?:বানিয়েছে|তৈরি)|এই ওয়েবসাইট/.test(q))return null;
    const index=/paper|publication|pollution|air quality|beast|প্রবন্ধ/.test(q)?2:/research|thesis|গবেষণা/.test(q)?1:/teach|course|lesson/.test(q)?4:/\bcv\b/.test(q)?7:/project/.test(q)?8:/statlab|model|created|built/.test(q)?3:0;
@@ -74,15 +58,16 @@ window.IS3Guide=(()=>{
    const q=raw.trim().toLowerCase().replace(/[–—]/g,'-');
    if(!q||q.startsWith('/')||q.includes('[file ·'))return null;
    const info=profile(q);
-   if(info&&(!/\btmle\b|one.step|orthogonality|influence function/.test(q)||/research|thesis|publication/.test(q)))return info;
-   const draft=Object.entries(window.StatTeaching?.questions||{}).find(([,text])=>text.toLowerCase().replace(/[–—]/g,'-')===q);
-   const id=draft?.[0]||topics.find(([,pattern])=>pattern.test(q))?.[0];
-   const rows=await catalog();
-   const row=rows.find(r=>q.startsWith(r.lesson.label.toLowerCase()+' - ')||q.includes(r.lesson.title.toLowerCase()))||rows.find(r=>r.lesson.id===id);
-   if(!row)return info||method(q);
-   const l=row.lesson;
-   return {name:l.label,desc:l.title,lesson:l,href:home+row.url,course:true,
-     context:(info?'This course and StatLab AI were designed by Nur Mohammad. Lesson URL '+home+row.url+' ':'')+'Course example only. Keep the actual question and its inputs separate. '+l.title+' '+l.story+'\n'+l.math+'\nCheck: '+l.check+' '+l.answer};
+   if(info&&/(?:who|whose).{0,42}(?:made|created|built|founded|developed|creator|owner|author|behind)|(?:your|this) (?:creator|developer|owner)|কে (?:বানিয়েছে|তৈরি)/.test(q))return info;
+   const index=await library();
+   if(!index)return info||method(q);
+   const preset=Object.entries(window.StatTeaching?.questions||{}).find(([,text])=>text.toLowerCase().replace(/[–—]/g,'-')===q);
+   // A draft with an explicit lesson title takes precedence over words in its story.
+   const item=preset&&index.all.find(r=>r.course&&r.id===preset[0]);
+   const heading=q.split('\n\n')[0];
+   const selected=heading.includes(' - ')&&index.all.find(r=>headingFor(r).toLowerCase().replace(/[–—]/g,'-')===heading);
+   const match=selected||item||index.match(q);
+   return match||info||method(q);
  }
  const teaching="For a teaching question, give a worked explanation in the student's language. Start with a concrete problem and ask what they predict. Use small numbers or a comparison table. Define the symbols, show how the equation follows, and check the result. Change one assumption and explain what fails. End by answering the original question. Use only the steps relevant to the request.";
  const concise=q=>/\b(?:brief(?:ly)?|short answer|just (?:give |tell me )?(?:the )?(?:answer|result|number|formula)|one (?:sentence|line|word)|\d+ (?:words?|sentences?)|(?:answer|number|formula|letter) only|no explanation)\b|সংক্ষেপে|শুধু উত্তর/i.test(q);
@@ -100,9 +85,9 @@ window.IS3Guide=(()=>{
    const ref=await lookup(q);
    // Never wrap a calculator input, a file or a fully drafted lesson twice.
    if(q.includes('Lesson context')||/(?:\b(?:mean|median|average|variance|sd|standard deviation)\b|গড়|মধ্যক)\s*(?:of|is|for|:)?\s*[:=]?\s*\[?[-+−.\d০-৯][\s,+−.\d০-৯\]-]*(?:and\s+[-+−.\d০-৯]+)?[?.।]?$/i.test(q.trim()))return;
-   const detailed=shouldTeach(q,style,ref?.course);
+   const detailed=shouldTeach(q,style,ref?.course||ref?.kind==='Note');
    if(!ref?.context&&!detailed)return;
-   const hint=ref?.context?'[StatLab reference]\n'+ref.context.slice(0,2800)+'\n':'';
+   const hint=ref?.context?'[StatLab reference]\n'+ref.context+'\n':'';
    const instruction=detailed?teaching:'Answer in the language of the student. Respect the requested format.';
    const content=hint+instruction+'\n\n[Student question]\n'+q;
    if(new TextEncoder().encode(content).length<9700 && messages.reduce((s,v)=>s+v.content.length,0)-q.length+content.length<29500)m.content=content;
@@ -124,8 +109,13 @@ window.IS3Guide=(()=>{
      add('p','Check before using it. '+ref.caution+' This suggestion does not validate your inputs.',fold);
      body.append(block);return;
    }
-   add('strong',(ref.course?'Try it yourself · ':'From the website · ')+ref.name);
-   add('p',ref.desc);
+   if(ref.kind)add('small',ref.course?ref.subject+' · '+ref.section:ref.kind+' · '+ref.subject);
+   add('strong',(ref.course?'Try it yourself · ':ref.kind?'':'From the website · ')+ref.name);
+   if(ref.desc)add('p',ref.desc);
+   if(ref.href){
+     const a=document.createElement('a');a.textContent=(ref.action||'Visit source')+' ↗︎';
+     a.href=ref.href;a.target='_blank';a.rel='noopener noreferrer';block.append(a);
+   }
    if(ref.course){
      const l=ref.lesson,exercise=add('details','');
      add('summary','Make a prediction',exercise);
@@ -155,10 +145,6 @@ window.IS3Guide=(()=>{
      });
      if(expand)reveal.open=true;
    }
-   if(ref.href){
-     const a=document.createElement('a');a.textContent=ref.course?'Open interactive lesson ↗':'Visit source ↗';
-     a.href=ref.href;a.target='_blank';a.rel='noopener noreferrer';block.append(a);
-   }
    const pane=body.closest('#thread');
    const atEnd=pane&&pane.scrollHeight-pane.scrollTop-pane.clientHeight<65;
    body.querySelector('.story-link')?.remove();body.append(block);
@@ -167,5 +153,5 @@ window.IS3Guide=(()=>{
      if(article)pane.scrollTop+=Math.min(0,article.getBoundingClientRect().top-pane.getBoundingClientRect().top-12);
    }
  }
- return {prepare,show,lookup,method,preload:catalog};
+ return {prepare,show,lookup,method,preload:library,draft};
 })();

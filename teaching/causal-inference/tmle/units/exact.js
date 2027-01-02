@@ -18,6 +18,7 @@ export function risk(n,g,p,h=g){
 }
 export default {
  id:'exact',label:'One-step vs. TMLE',title:'When does one-step beat TMLE?',
+ keywords:["one-step TMLE", "one-step estimator TMLE", "finite sample risk", "one-step better", "one-step win", "one-step MSE", "ওয়ান স্টেপ টিএমএলই"],
  story:'A small school runs a lottery for breakfast vouchers. Each student independently has a 5% chance of an offer. Among students with offers the probability of eating breakfast is 60%. A pilot gives a fixed forecast q. Should the school trust the observed fraction or correct the pilot estimate?',
  task:'Start with q equal to the truth. Move the pilot forecast away from the truth and find where the two curves cross. Change the offer probability.',
  controls:[choice('n','Students','100',{20:'20',100:'100',500:'500'}),choice('g','True offer probability','5',{1:'1%',5:'5%',20:'20%'}),choice('p','True outcome risk','60',{5:'5%',60:'60%'}),slider('q','Initial forecast',60,1,99,1,'%')],

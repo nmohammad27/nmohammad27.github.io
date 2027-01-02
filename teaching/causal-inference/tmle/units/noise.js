@@ -2,6 +2,7 @@ import {noise} from '../comparisons.js';
 import {choice,stats,pct,table,fixed,signed} from '../../../course/tools.js';
 export default {
  id:'noise',label:'Sparse cells and noisy weights',title:'Do the rarest registers explain the whole gap?',
+ keywords:["sparse cells", "noisy weights"],
  story:'A data-entry error perturbs the odds of a bus offer in just one neighborhood. Mina groups her 100-student registers by the number of distant students who received an offer. The worst group might also be uncommon.',
  task:'Switch between error within each group and its contribution to the total. Then move the noise to nearby students. Compare the gap with the change in TMLE’s own MSE.',
  controls:[choice('q','Starting risk','Near',{Oracle:'Truth',Near:'2 pp too high',Far:'25 pp too high'}),choice('where','Perturb access for','1',{1:'Distant students',2:'Nearby students'}),choice('size','Log-odds shock','0.7',{'0':'None','0.35':'±0.35','0.7':'±0.70','1.4':'±1.40'}),choice('scale','Show','contribution',{gap:'Within-group MSE gap',contribution:'Weighted contribution'})],

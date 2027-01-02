@@ -37,7 +37,7 @@ function show(){
   byId('unit-link').href=root+'teaching.html#'+group.id;
   byId('number').textContent=title+' · '+pad(index+1)+' of '+pad(group.items.length);
   byId('progress').style.width=(100*(index+1)/group.items.length)+'%';
-  byId('ask').href=root+'apps/statlab-ai/?lesson='+lesson.id;
+  byId('ask').href=root+'apps/statlab-ai/?model=is3&lesson='+lesson.id;
   byId('memo').href=root+'notes.html#note-'+lesson.id;
   byId('back').textContent=prev?'← '+prev.lesson.label:'← Course outline';
   byId('back').href=prev?url(prev):root+'teaching.html#'+subject.id;

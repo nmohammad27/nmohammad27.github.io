@@ -1,6 +1,7 @@
 import {slider,choice,stats,pp,pct,table,signed,target} from '../../../course/tools.js';
 export default {
  id:'one-step',label:'One-step correction',title:'Should Mina add the missed absences straight to the forecast?',
+ keywords:["one-step estimator", "one-step update", "raw one-step"],
  story:'Return to the bus pass. Of 100 students, 50 live far away and 50 nearby. The model predicts 32% and 12% absence under an offer. There are 21 nearby offers with no absences and just one distant offer. Mina wants to correct her 22% forecast using those observations.',
  task:'Change the lone distant outcome. Then lower the estimated offer chance to 0.5%. Will a corrected probability always stay below 100%?',
  controls:[choice('event','Distant recipient','1',{0:'Attended',1:'Missed the exam'}),slider('h','Distant offer probability',5,.5,20,.5,'%')],
