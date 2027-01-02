@@ -317,8 +317,8 @@ function updateShortcuts(){
  box.replaceChildren();
  const commands=[["Summary","/summary 2 4 6"],["95% interval","/ci 1.8 1.1"],["Fit a line","/ols 1 3 2 5 3 7"],["All tools","/help"]];
  const lessons=[
-  ["One-step vs. TMLE","In a school with very few breakfast voucher offers, can one-step beat TMLE? Let me predict first. Then compare the errors and derive when this happens."],
-  ["Score orthogonality","Tell me a story about score orthogonality. Can a small error in the weights matter? Derive the slope and give a counterexample."],
+  ["One-step vs. TMLE","Compare raw one-step and TMLE MSE. n=100, g=.05, p=.6, q=.6. Use a story and derive both risks."],
+  ["Score orthogonality","Derive the orthogonality slope for a treated mean. g=.2, h=.2, c=.8, u=2. Explain why cancellation fails."],
   ["Model validation","Use the bus stop story to explain overfitting. Why can training error fall while tomorrow’s error rises? Show the calculation and give me a prediction to test."],
   ["About StatLab","Who created StatLab AI? Where can I explore the teaching material?"]
  ];
@@ -443,7 +443,7 @@ function showMessage(c,m,i){
  const row=el("article","message "+m.role),user=m.role==="user",body=el("div","body"),tools=el("div","action-line");
  if(!user){
   const bar=el("div","bar"),logo=el("img");logo.src="assets/mark.svg";logo.alt="";
-  const source=m.model==="is3"?({"is3-tools":" · Tools","is3-r3":" · R3 model","is3-cf-lora":" · Mistral LoRA"})[m.source]||"":"";
+  const source=m.model==="is3"?({"is3-local":" · Local calculation","is3-tools":" · Tools","is3-r3":" · R3 model","is3-cf-lora":" · Mistral LoRA"})[m.source]||"":"";
   bar.append(logo,"StatLab AI",el("small","",(MODELS[m.model]?.name||"")+source));row.append(bar)
  }
  row.append(body);
@@ -571,6 +571,12 @@ async function send(){
  input.value="";setFile(null);topUI();render();sizeInput();scrollEnd();
  try{
   if(guideAllowed){
+    let worked;
+    try{worked=window.IS3Solve?.solve(text,payload.style)}catch{ /* optional calculator */ }
+    if(worked){
+      m.source="is3-local";m.content=worked.text;
+      finish(state,"");return;
+    }
     const copy=payload.messages.map(m=>({...m}));
     try{
       const ready=await Promise.race([IS3Guide.prepare(copy,payload.style).then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),1800))]);
@@ -606,9 +612,9 @@ async function copy(value){
 function download(name,value){
  const a=el("a");a.href=URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-function clean(messages){return messages.filter(m=>m.content).map(m=>({role:m.role,content:m.content,...(m.role==="assistant"&&Object.hasOwn(MODELS,m.model)?{model:m.model,...(m.model==="is3"&&["is3-tools","is3-r3","is3-cf-lora"].includes(m.source)?{source:m.source}:{})}:{})}))}
+function clean(messages){return messages.filter(m=>m.content).map(m=>({role:m.role,content:m.content,...(m.role==="assistant"&&Object.hasOwn(MODELS,m.model)?{model:m.model,...(m.model==="is3"&&["is3-local","is3-tools","is3-r3","is3-cf-lora"].includes(m.source)?{source:m.source}:{})}:{})}))}
 function transcript(c){
- return "# "+c.title+"\n\n"+clean(c.messages).map(m=>"## "+(m.role==="user"?"You":"StatLab AI"+(m.model?" · "+MODELS[m.model].name+(m.source==="is3-tools"?" · Tools":m.source==="is3-r3"?" · R3 model":m.source==="is3-cf-lora"?" · Mistral LoRA":""):""))+"\n\n"+m.content).join("\n\n")
+ return "# "+c.title+"\n\n"+clean(c.messages).map(m=>"## "+(m.role==="user"?"You":"StatLab AI"+(m.model?" · "+MODELS[m.model].name+(m.source==="is3-local"?" · Local calculation":m.source==="is3-tools"?" · Tools":m.source==="is3-r3"?" · R3 model":m.source==="is3-cf-lora"?" · Mistral LoRA":""):""))+"\n\n"+m.content).join("\n\n")
 }
 function shareURL(c){
  if(!/^https?:$/.test(location.protocol))return "";
@@ -673,7 +679,7 @@ function review(c,msgs,rating){
 function privacy(){
  const w=modal("Privacy and data",true);
  w.append(el("h3","","Learning and statistics"),para("Story first asks for an example, a visual comparison, then the mathematics. Charts use the numbers in the response. Check them before relying on them."),para("For anonymous page counts, see the academic website’s Privacy page."),el("h3","","Chat history"),para("Saved chats live in this browser profile. Other people using the same profile can see them. Temporary chats skip history. Clearing site data removes local history and review withdrawal receipts."),
- el("h3","","How answers work"),para("Your message, attached text and recent context go to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
+ el("h3","","How answers work"),para("IS-3 first checks for supported calculations on this device. Local calculations skip the chat API for that turn. They can be included in follow-up context or reviews you choose to send. Other requests send your message, attached text and recent context to the StatLab API. For IS-3, the Worker can answer supported calculations and forecast checks directly. Tools mode declines other questions. With the adapter enabled, IS-3 sends open questions and recent context to Mistral with a statistics adapter on Cloudflare Workers AI. Switching models in a chat can send earlier messages to the new provider. Start a new chat to keep the contexts separate. The other model choices use Cloudflare Workers AI. Avoid confidential material. Rate limits use your IP address transiently. Your browser may use external speech services for voice features. The StatLab app does not add regular chat text to the owner dashboard."),
  el("h3","","Usage and feedback"),para("When enabled, usage counts include temporary requests and are grouped by date and model. Only snapshots you explicitly send for review go to the owner inbox. Deleting a local chat leaves submitted snapshots intact. Withdrawals remove the inbox copy. People may already have read or copied it."),
  el("h3","","Shared links"),para("A shared link contains the chat itself. It can appear in browser history and be forwarded. Anyone with it can read the snapshot."));
  if(receipts.length){
